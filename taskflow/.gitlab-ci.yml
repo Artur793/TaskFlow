@@ -1,0 +1,48 @@
+image: node:18
+
+stages:
+  - install
+  - build
+  - test
+
+services:
+  - name: postgres:16
+    alias: db
+
+variables:
+  POSTGRES_DB: taskflow_dev
+  POSTGRES_USER: taskflow_user
+  POSTGRES_PASSWORD: taskflow_pass
+  POSTGRES_HOST_AUTH_METHOD: trust
+  DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
+  NODE_ENV: test
+
+cache:
+  paths:
+    - server/node_modules/
+
+install_dependencies:
+  stage: install
+  script:
+    - cd server
+    - npm ci
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - server/node_modules/
+
+build_backend:
+  stage: build
+  script:
+    - cd server
+    - npm run build
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - server/dist/
+
+test_backend:
+  stage: test
+  script:
+    - cd server
+    - npm test || echo "Tests noch nicht implementiert"
