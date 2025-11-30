@@ -32,6 +32,19 @@ DATABASE_URL=postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev
 
 Diese Angaben werden vom Backend verwendet, um mit der PostgreSQL‑Datenbank im Docker‑Netzwerk zu kommunizieren.
 ```
+
+### 3. Pakete herunterladen
+```bash
+
+Starten Sie den Terminal im Ordner ../server und ../client und führen Sie folgenden Befehl aus: 
+
+npm install
+
+Gehen Sie in den Ordner ../server und führen Sie folgenden Befehl aus:
+
+npm run build
+```
+
 ### 4. Docker starten (Backend + Frontend + Datenbank)
 ```bash
 Starten Sie das gesamte Projekt aus dem Wurzelverzeichnis mit:
