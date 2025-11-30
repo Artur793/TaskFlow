@@ -1,29 +1,24 @@
-# 1. Erster Build-Stage: Node.js wird genutzt, um die App zu bauen
-FROM node:22 AS build
-# Nutzt Node.js v18 als Basis-Image, Stage heißt "build"
+# 1. Base image
+FROM node:20-alpine
 
+# 2. Arbeitsverzeichnis (working directory)
 WORKDIR /app
-# Setzt das Arbeitsverzeichnis im Container auf /app
 
+# 3. Install dependencies
 COPY package*.json ./
-# Kopiert package.json und package-lock.json ins Container-Verzeichnis
-RUN npm install         # Installiert alle Abhängigkeiten (bleibt im Cache, wenn sich nur der Code ändert)
+RUN npm install
 
+# 4. Ensure correct permissions for node_modules/.bin where vite and other binaries reside
+RUN find /app/node_modules/.bin -type f -exec chmod +x {} \;
+
+# 5. Quellcode kopieren (copy source code)
 COPY . .
-# Kopiert den gesamten Quellcode ins Container-Verzeichnis
-RUN npm run build
-# Baut die App (z. B. React/Vue/Angular) → erzeugt statische Dateien im dist-Ordner
 
+# 6. Fix permissions on the entire project (sometimes necessary for copied files)
+RUN chmod -R 755 /app
 
-# 2. Zweiter Stage: Nginx wird genutzt, um die fertigen Dateien auszuliefern
-FROM nginx:alpine
-# Schlankes Nginx-Image (Alpine = sehr klein und effizient)
+# 7. Port freigeben (Vite läuft auf 5173)
+EXPOSE 5173
 
-# Kopiert die gebauten Dateien aus dem ersten Stage ins Standard-HTML-Verzeichnis von Nginx
-COPY --from=build /app/dist /usr/share/nginx/html
-
-EXPOSE 80
-# Deklariert Port 80 als offenen Port (Standard für HTTP)
-
-# Startet Nginx im Vordergrund (wichtig, damit der Container nicht sofort beendet wird)
-CMD ["nginx", "-g", "daemon off;"]
+# 8. Startbefehl (start command)
+CMD ["npm", "run", "dev", "--", "--host"]

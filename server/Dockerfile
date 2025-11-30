@@ -1,20 +1,24 @@
-FROM node:18
+# 1. Base image
+FROM node:20-alpine
 
-# Arbeitsverzeichnis im Container
+# 2. Arbeitsverzeichnis (working directory)
 WORKDIR /app
 
-# Abhängigkeiten kopieren und installieren
+# 3. Install dependencies
 COPY package*.json ./
 RUN npm install
 
-# Restliche Dateien (inkl. src/)
+# 4. Ensure correct permissions for node_modules/.bin (where executables like npm are located)
+RUN find /app/node_modules/.bin -type f -exec chmod +x {} \;
+
+# 5. Quellcode kopieren (copy source code)
 COPY . .
 
-# TypeScript kompilieren
-RUN npm run build
+# 6. Fix permissions on the entire project (sometimes necessary for copied files)
+RUN chmod -R 755 /app
 
-# Port für Express öffnen
+# 7. Port freigeben (Backend läuft z. B. auf Port 5000)
 EXPOSE 5000
 
-# Startbefehl
-CMD ["node", "dist/index.js"]
+# 8. Startbefehl (start command)
+CMD ["npm", "run","dev"]
