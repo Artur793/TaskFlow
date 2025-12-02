@@ -2,9 +2,9 @@
 import { Routes, Route, Outlet } from 'react-router-dom';
 import BaseLayout from './layout/BaseLayout';
 import Homepage from './pages/Homepage';
-// import Projects from './pages/Projects';
-// import Tasks from './pages/Tasks';
-// import Team from './pages/Team';
+import Projects from './pages/Projects';
+import Tasks from './pages/Tasks'
+// import Team from './pages/Teams'
 
 export default function App() {
   return (
@@ -17,9 +17,10 @@ export default function App() {
         }
       >
         <Route path="/" element={<Homepage />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/tasks" element={<Tasks />} />
+
         {/* Später: */}
-        {/* <Route path="/projects" element={<Projects />} /> */}
-        {/* <Route path="/tasks" element={<Tasks />} /> */}
         {/* <Route path="/team" element={<Team />} /> */}
       </Route>
     </Routes>
