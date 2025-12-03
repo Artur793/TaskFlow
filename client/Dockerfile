@@ -6,19 +6,13 @@ WORKDIR /app
 
 # 3. Install dependencies
 COPY package*.json ./
-RUN npm install
+RUN npm ci
 
-# 4. Ensure correct permissions for node_modules/.bin where vite and other binaries reside
-RUN find /app/node_modules/.bin -type f -exec chmod +x {} \;
-
-# 5. Quellcode kopieren (copy source code)
+# 4. Quellcode kopieren (copy source code)
 COPY . .
 
-# 6. Fix permissions on the entire project (sometimes necessary for copied files)
-RUN chmod -R 755 /app
-
-# 7. Port freigeben (Vite läuft auf 5173)
+# 5. Port freigeben (Vite läuft auf 5173)
 EXPOSE 5173
 
-# 8. Startbefehl (start command)
+# 6. Startbefehl (start command)
 CMD ["npm", "run", "dev", "--", "--host"]
