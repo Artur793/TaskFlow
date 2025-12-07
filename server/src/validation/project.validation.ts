@@ -4,7 +4,7 @@ import {projects} from "../database/schema/projects.schema";
 
 export  const selectProjectSchema = createSelectSchema(projects);
 // creates a zod schema that matches the shape of rows returned when selecting from "projects"
-// useful for validating database coming out of the database
+// useful for validating data coming out of the database
 // more useful for generating Typescript type with z.infer instead of writing interfaces
 
 export const createProjectSchema = createInsertSchema(projects, {

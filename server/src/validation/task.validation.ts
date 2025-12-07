@@ -14,10 +14,11 @@ export const selectTaskSchema = createSelectSchema(tasks);
 // CREATE
 // ------------------------------
 export const createTaskSchema = createInsertSchema(tasks, {
-    title: z.string().min(1, "Title shouldno tbe empty"),
+    title: z.string().min(1, "Title should not be empty"),
     priority: z.enum(PRIORITIES),
-    startDate: z.coerce.date(),
-    dueDate: z.coerce.date(),
+    // Drizzle expects a string for DATE columns → validate as string . error occurred with coerce date
+    startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
+    dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
     description: z.string().optional()
 })
     .refine((data) => data.dueDate >= data.startDate, {
@@ -32,8 +33,12 @@ export const updateTaskSchema = createInsertSchema(tasks, {
     title: z.string().min(1).optional(),
     status: z.enum(TASK_STATUSES).optional(),
     priority: z.enum(PRIORITIES).optional(),
-    startDate: z.coerce.date().optional(),
-    dueDate: z.coerce.date().optional(),
+    startDate: z.string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD")
+        .optional(),
+    dueDate: z.string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD")
+        .optional(),
     description: z.string().optional(),
 })
     .refine(

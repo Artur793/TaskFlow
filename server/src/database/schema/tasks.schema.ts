@@ -30,10 +30,13 @@ export const tasks = pgTable("tasks", {
 
 // Relationen
 export const taskRelations = relations(tasks, ({ many, one }) => ({
+    // Each task belongs to one project
     project: one(projects, {
         fields: [tasks.projectId],
         references: [projects.id],
     }),
+    // A task can have many comments linked to it
     comments: many(comments),
+    // A task can have many taskAssignments , which connect tasks to users
     assignments: many(taskAssignments),
 }));
