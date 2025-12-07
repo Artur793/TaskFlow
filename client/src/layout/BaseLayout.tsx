@@ -1,6 +1,6 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Home,
   FolderOpen,
@@ -23,6 +23,7 @@ const navigation = [
 
 export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate();
 
   // Hier kannst du den aktuell angemeldeten User holen (z. B. aus Context/Auth)
   const currentUser = {
@@ -33,6 +34,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
   const handleLogout = () => {
     // Logout-Logik hier einfügen
     console.log('Logout');
+    navigate('/auth/login');
   };
 
   return (
@@ -71,7 +73,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
           {/* User + Logout unten */}
           <div className="border-t border-gray-800 p-4">
             <div className="flex items-center gap-3">
-              <div className="flex-shrink-0">
+              <div className="shrink-0">
                 {currentUser.avatar ? (
                   <img
                     className="h-10 w-10 rounded-full"
