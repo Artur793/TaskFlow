@@ -41,7 +41,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const navigate = useNavigate();
-  const [user, setUser] = useLocalStorage<User | null>('user', null);
+  const [user, setUser] = useLocalStorage<User | null>('user', {id: '1', email: "alo@GiMailShirt.com", vorname: "Dan"});
   
   // Unsere "Benutzerdatenbank" im localStorage
   const [userDatabase, setUserDatabase] = useLocalStorage<StoredUser[]>('users_db', []);
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     // Finde den Benutzer in der "Datenbank"
     const foundUser = userDatabase.find(
-      (dbUser) => dbUser.email === loginData.email
+      (dbUser: User) => dbUser.email === loginData.email
     );
 
     // Prüfe, ob der Benutzer existiert und das Passwort stimmt
@@ -70,7 +70,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     console.log('Versuche Registrierung für:', registerData.email);
 
     // Prüfe, ob der Benutzer bereits existiert
-    if (userDatabase.some((dbUser) => dbUser.email === registerData.email)) {
+    if (userDatabase.some((dbUser: User) => dbUser.email === registerData.email)) {
       throw new Error('Ein Benutzer mit dieser E-Mail existiert bereits.');
     }
 
