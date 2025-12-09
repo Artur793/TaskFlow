@@ -1,35 +1,47 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+// src/App.tsx
+import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
+import { useAuth } from './providers/AuthProvider';
+import BaseLayout from './layout/BaseLayout';
+import Homepage from './pages/Homepage';
+import Projects from './pages/Projects';
+import Project from './pages/Project';
+import Tasks from './pages/Tasks';
+import Task from './pages/Task';
+import LoginPage from './pages/LoginPage';
 
-function App() {
-  const [count, setCount] = useState(0)
+// 1. Eine Komponente zum Schutz von Routen
+const ProtectedRoute = () => {
+  const { isLoggedIn } = useAuth();
 
+  // Wenn eingeloggt, zeige die untergeordneten Routen im BaseLayout an.
+  // Wenn nicht, leite zur Login-Seite weiter.
+  return isLoggedIn ? (
+    <BaseLayout>
+      <Outlet />
+    </BaseLayout>
+  ) : (
+    <Navigate to="/auth/login" replace />
+  );
+};
+
+export default function App() {
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <Routes>
+      {/* Öffentliche Route für die Login-Seite */}
+      <Route path="/auth/login" element={<LoginPage />} />
 
-export default App
+      {/* Geschützte Routen werden hier gruppiert */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<Homepage />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/project/:id" element={<Project />} />
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/task/:id" element={<Task />} />
+        {/* <Route path="/team" element={<Team />} /> */}
+      </Route>
+
+      {/* Fallback-Route: Leitet alles andere zur Startseite (wenn eingeloggt) oder Login weiter */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
