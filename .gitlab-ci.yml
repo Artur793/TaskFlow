@@ -17,6 +17,7 @@ variables:
   POSTGRES_HOST_AUTH_METHOD: trust
   DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
   NODE_ENV: test
+  JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
 
 cache:
   paths:
