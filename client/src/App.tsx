@@ -4,45 +4,44 @@ import { useAuth } from './providers/AuthProvider';
 import BaseLayout from './layout/BaseLayout';
 import Homepage from './pages/Homepage';
 import Projects from './pages/Projects';
-import Project from './pages/Project'
-import Tasks from './pages/Tasks'
-import Task from './pages/Task'
-// import Team from './pages/Teams'
+import Project from './pages/Project';
+import Tasks from './pages/Tasks';
+import Task from './pages/Task';
 import LoginPage from './pages/LoginPage';
 
-export default function App() {
+// 1. Eine Komponente zum Schutz von Routen
+const ProtectedRoute = () => {
   const { isLoggedIn } = useAuth();
 
-  return (
-      <Routes>
-      { !isLoggedIn ?
-        (
-          <>
-            <Route path="/auth/login" element={<LoginPage />} />
-            {<Route path ="*" element={<Navigate to ="/auth/login" replace />} />}
-          </>
-        ) : (
-          <>
-        {/* Route für die Login-Seite (ohne BaseLayout) */}
-          <Route
-            element={
-              <BaseLayout>
-                <Outlet />   {/* ← Das ist der entscheidende Punkt! */}
-              </BaseLayout>
-            }
-          >
-            <Route path="/" element={<Homepage />} />
-            <Route path="/projects" element={<Projects />} />
-            <Route path="/project/:id" element={<Project />} />
-            <Route path="/tasks" element={<Tasks />} />
-            <Route path="/task/:id" element={<Task />} />
+  // Wenn eingeloggt, zeige die untergeordneten Routen im BaseLayout an.
+  // Wenn nicht, leite zur Login-Seite weiter.
+  return isLoggedIn ? (
+    <BaseLayout>
+      <Outlet />
+    </BaseLayout>
+  ) : (
+    <Navigate to="/auth/login" replace />
+  );
+};
 
-            {/* Später: */}
-            {/* <Route path="/team" element={<Team />} /> */}
-          </Route>
-        </>
-        )
-      }
-      </Routes>
+export default function App() {
+  return (
+    <Routes>
+      {/* Öffentliche Route für die Login-Seite */}
+      <Route path="/auth/login" element={<LoginPage />} />
+
+      {/* Geschützte Routen werden hier gruppiert */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/" element={<Homepage />} />
+        <Route path="/projects" element={<Projects />} />
+        <Route path="/project/:id" element={<Project />} />
+        <Route path="/tasks" element={<Tasks />} />
+        <Route path="/task/:id" element={<Task />} />
+        {/* <Route path="/team" element={<Team />} /> */}
+      </Route>
+
+      {/* Fallback-Route: Leitet alles andere zur Startseite (wenn eingeloggt) oder Login weiter */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 }

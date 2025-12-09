@@ -1,8 +1,8 @@
 import { useParams } from "react-router-dom"
 
 export default function Project() {
-    let { id } = useParams();
-    let task = [
+    const { id } = useParams();
+    const task = [
 
     ]
 
@@ -36,6 +36,9 @@ export default function Project() {
                     </div>
                     <div className="rounded-lg bg-gray-100 p-5 shadow">
                         Aufgabe 3
+                    </div>
+                    <div className="rounded-lg bg-gray-100 p-5 shadow">
+                        Aufgabe 4
                     </div>
                 </div>
                 <div className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow">
