@@ -17,7 +17,7 @@ export const comments = pgTable("comments", {
     authorUserId: integer("author_user_id")
         .references(() => users.id)
         .notNull(),
-    text: text("text").notNull(),
+    content: text("content").notNull(),
     ...timestamps
 });
 
