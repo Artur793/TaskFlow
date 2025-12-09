@@ -8,6 +8,13 @@
       "when": 1765039541955,
       "tag": "0000_tired_thor",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1765277635533,
+      "tag": "0001_loose_stature",
+      "breakpoints": true
     }
   ]
 }
