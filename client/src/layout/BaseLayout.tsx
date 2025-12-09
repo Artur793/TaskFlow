@@ -1,6 +1,7 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useAuth } from '../providers/AuthProvider';
 import {
   Home,
   FolderOpen,
@@ -31,10 +32,16 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
     avatar: null, // oder URL zu einem Bild
   };
 
-  const handleLogout = () => {
+  let { actions } = useAuth();
+  const handleLogout = async () => {
     // Logout-Logik hier einfügen
-    console.log('Logout');
-    navigate('/auth/login');
+    try {
+      await actions.logout();
+      // Navigation wird vom AuthProvider übernommen
+    } catch (err) {
+      // 2. Fehler im Zustand speichern, damit er angezeigt werden kann
+      console.error("Login fehlgeschlagen:", err);
+    }
   };
 
   return (
