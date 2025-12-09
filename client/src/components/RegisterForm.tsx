@@ -47,7 +47,7 @@ export default function RegisterForm() {
           value={vorname}
           onChange={(e) => setVorname(e.target.value)}
           required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
         />
       </div>
       <div>
@@ -58,7 +58,7 @@ export default function RegisterForm() {
           value={nachname}
           onChange={(e) => setNachname(e.target.value)}
           required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
         />
       </div>
       <div>
@@ -69,7 +69,7 @@ export default function RegisterForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
         />
       </div>
       <div>
@@ -80,7 +80,7 @@ export default function RegisterForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
         />
       </div>
       <button

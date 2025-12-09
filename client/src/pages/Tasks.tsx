@@ -6,7 +6,7 @@ export default function Projects() {
     return (
         <div className="space-y-8">
             <div>
-                <h2 className="text-3xl font-bold text-gray-900">Projecten</h2>
+                <h2 className="text-3xl font-bold text-gray-900">Tasks</h2>
             </div>
 
             <div className="flex flex-col gap-4">

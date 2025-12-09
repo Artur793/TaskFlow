@@ -45,7 +45,7 @@ export default function LoginForm() {
           value={email}
           onChange={(e) => setEmail(e.target.value)}
           required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
         />
       </div>
       <div>
@@ -56,7 +56,7 @@ export default function LoginForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           required
-          className="mt-1 block w-full rounded-md border-gray-300 shadow-sm"
+          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
         />
       </div>
       <button

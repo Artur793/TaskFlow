@@ -15,7 +15,7 @@ export default function App() {
 
   return (
       <Routes>
-      { isLoggedIn ?
+      { !isLoggedIn ?
         (
           <>
             <Route path="/auth/login" element={<LoginPage />} />
