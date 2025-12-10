@@ -1,0 +1,59 @@
+{
+  "info": {
+    "name": "TaskFlow Auth",
+    "_postman_id": "c3b5c1b0-0000-0000-0000-000000000001",
+    "description": "Collection to test TaskFlow auth endpoints (register & login).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Register",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"firstName\": \"Artur\",\n  \"lastName\": \"Test\",\n  \"email\": \"artur@example.com\",\n  \"password\": \"secret123\",\n  \"imageUrl\": \"https://example.com/avatar.png\",\n  \"phoneNumber\": \"123456789\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/auth/register",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["auth", "register"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"artur@example.com\",\n  \"password\": \"secret123\"\n}"
+        },
+        "url": {
+          "raw": "http://localhost:5000/auth/login",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "5000",
+          "path": ["auth", "login"]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": []
+}
