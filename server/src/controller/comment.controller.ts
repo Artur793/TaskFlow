@@ -1,0 +1,60 @@
+// src/controller/comment.controller.ts
+import { Request, Response } from "express";
+import { CommentRepository} from "../database/repository/comment.repository";
+import { TaskRepository } from "../database/repository/task.repository";
+import {
+    createCommentSchema,
+    updateCommentSchema,
+} from "../validation/comment.validation";
+
+export class CommentController {
+    constructor(
+        private readonly commentRepository: CommentRepository,
+        private readonly taskRepository: TaskRepository,
+    ) {}
+
+    // GET /tasks/:taskId/comments
+    async getCommentsByTask(req: Request, res: Response): Promise<void> {
+        const taskId = Number(req.params.taskId);
+        const task = await this.taskRepository.getTaskById(taskId, false);
+        if (!task) {
+            res.status(404).json({ errors: ["Task not found"] });
+            return;
+        }
+        const comments = await this.commentRepository.getByTaskId(taskId);
+        res.send(comments);
+    }
+
+    // POST /tasks/:taskId/comments
+    async createComment(req: Request, res: Response): Promise<void> {
+        const taskId = Number(req.params.taskId);
+        // Prüfen, ob Task existiert
+        const task = await this.taskRepository.getTaskById(taskId, false);
+        if (!task) {
+            res.status(404).json({ errors: ["Task not found"] });
+            return;
+        }
+        const data = createCommentSchema.parse({ ...req.body, taskId });
+        const comment = await this.commentRepository.create(data);
+        res.status(201).send(comment);
+    }
+
+    // PATCH /comments/:id
+    async updateComment(req: Request, res: Response): Promise<void> {
+        const id = Number(req.params.id);
+        const data = updateCommentSchema.parse(req.body);
+        const updated = await this.commentRepository.update(id, data);
+        if (!updated) {
+            res.status(404).json({ errors: ["Comment not found"] });
+            return;
+        }
+        res.send(updated);
+    }
+
+    // DELETE /comments/:id
+    async deleteComment(req: Request, res: Response): Promise<void> {
+        const id = Number(req.params.id);
+        await this.commentRepository.delete(id);
+        res.status(204).send();
+    }
+}
