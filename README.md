@@ -27,6 +27,7 @@ Inhalt der Datei `.env`:
 ```bash
 PORT=5000
 DATABASE_URL=postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev
+JWT_SECRET=geheimer_schluessel_fuer_jwt
 ```
 
 Diese Angaben werden vom Backend verwendet, um mit der PostgreSQL‑Datenbank 
