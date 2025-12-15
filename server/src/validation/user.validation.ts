@@ -30,7 +30,6 @@ export const createUserSchema = registerSchema
 export const updateUserSchema = createInsertSchema(users, {
     firstName: z.string().min(1).optional(),
     lastName: z.string().min(1).optional(),
-    email: z.email().optional(),
     imageUrl: z.url().optional(),
     phoneNumber: z.string().optional(),
 });
