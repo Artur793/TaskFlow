@@ -25,26 +25,75 @@ const projects = [
     }
 ];
 
+const projectTitles = ['Alle Projekte', ...Array.from(new Set(projects.map(p => p.title)))];
+const authors = ['Alle Autoren', ...Array.from(new Set(projects.map(p => p.author)))];
+const statuses = ['Alle Status', 'Geplant', 'In Bearbeitung', 'Abgeschlossen'];
+
 export default function Projects() {
     const [searchTerm, setSearchTerm] = useState('');
+    const [selectedProject, setSelectedProject] = useState('Alle Projekte');
+    const [selectedAuthor, setSelectedAuthor] = useState('Alle Autoren');
+    const [selectedStatus, setSelectedStatus] = useState('Alle Status');
 
-    const filteredProjects = projects.filter(project =>
-        project.title.toLowerCase().includes(searchTerm.toLowerCase())
-    );
+    const filteredProjects = projects.filter(projects => {
+        const matchesSearch = projects.title.toLowerCase().includes(searchTerm.toLowerCase());
+        const matchesProject = selectedProject === 'Alle Projekte' || projects.title === selectedProject;
+        const matchesAuthor = selectedAuthor === 'Alle Autoren' || projects.author === selectedAuthor;
+        const matchesStatus = selectedStatus === 'Alle Status' || projects.status === selectedStatus;
+
+        return matchesSearch && matchesProject && matchesAuthor && matchesStatus;
+    });
 
     return (
         <div className="space-y-8">
-            <div className="flex justify-between items-center mb-8">
+            {/* Header mit Filtern */}
+            <div className="flex flex-col gap-6 mb-8">
                 <h1 className="text-3xl font-bold text-gray-900">Projekte</h1>
 
-                {/* Search Input */}
-                <input
-                    type="search"
-                    placeholder="Projekte suchen..."
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none w-64"
-                />
+                {/* Filter-Zeile */}
+                <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
+                    {/* Projekt Filter */}
+                    <select
+                        value={selectedProject}
+                        onChange={(e) => setSelectedProject(e.target.value)}
+                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
+                    >
+                        {projectTitles.map(title => (
+                            <option key={title} value={title}>{title}</option>
+                        ))}
+                    </select>
+
+                    {/* Autor Filter */}
+                    <select
+                        value={selectedAuthor}
+                        onChange={(e) => setSelectedAuthor(e.target.value)}
+                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
+                    >
+                        {authors.map(author => (
+                            <option key={author} value={author}>{author}</option>
+                        ))}
+                    </select>
+
+                    {/* Status Filter */}
+                    <select
+                        value={selectedStatus}
+                        onChange={(e) => setSelectedStatus(e.target.value)}
+                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
+                    >
+                        {statuses.map(status => (
+                            <option key={status} value={status}>{status}</option>
+                        ))}
+                    </select>
+
+                    {/* Suchfeld (bleibt rechtsbündig auf größeren Bildschirmen) */}
+                    <input
+                        type="search"
+                        placeholder="Aufgaben suchen..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none sm:ml-auto w-full sm:w-64"
+                    />
+                </div>
             </div>
 
             <div className="flex flex-col gap-4">
