@@ -7,6 +7,10 @@ import { UserRepository } from "./database/repository/user.repository";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
+import { UserController } from "./controller/user.controller";
+import { TaskController } from "./controller/task.controller";
+import { CommentController } from "./controller/comment.controller";
+import { TaskAssignmentController } from "./controller/taskAssignment.controller";
 
 import { App } from "./app";
 import { Server } from "./server";
@@ -28,6 +32,10 @@ export const DI = {} as {
     controllers: {
         project: CreateProjectController;
         auth: AuthController;
+        user: UserController;
+        task: TaskController;
+        comment: CommentController;
+        taskAssignment: TaskAssignmentController;
     };
     utils: {
         passwordHasher: PasswordHasher;
@@ -64,8 +72,29 @@ export function initializeDependencyInjection() {
             DI.utils.passwordHasher,
             DI.utils.jwt,
         ),
+        user: new UserController(DI.repositories.user),
+        task: new TaskController(
+            DI.repositories.task,
+            DI.repositories.taskAssignment
+        ),
+        comment: new CommentController(
+            DI.repositories.comment,
+            DI.repositories.task
+        ),
+        taskAssignment: new TaskAssignmentController(
+            DI.repositories.taskAssignment,
+            DI.repositories.task,
+            DI.repositories.user
+        ),
     };
 
-    DI.app = new App(DI.controllers.project, DI.controllers.auth);
+    DI.app = new App(
+        DI.controllers.project,
+        DI.controllers.auth,
+        DI.controllers.user,
+        DI.controllers.task,
+        DI.controllers.comment,
+        DI.controllers.taskAssignment,
+        );
     DI.server = new Server(DI.app, DI.env);
 }

@@ -27,7 +27,7 @@ export class UserRepository {
             with: includeRelations
                 ? {
                     taskAssignments: {
-                        with: { task:true },
+                        with: { task: true },
                     },
                     comments: true,
                     createdProjects: true,
