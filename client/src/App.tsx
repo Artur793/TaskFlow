@@ -3,7 +3,7 @@ import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
 import { useAuth } from './providers/AuthProvider';
 import BaseLayout from './layout/BaseLayout';
 import Homepage from './pages/Homepage';
-import Projects from './pages/Projects';
+import Projects from './pages/ProjectListPage';
 import Project from './pages/Project';
 import Tasks from './pages/Tasks';
 import Task from './pages/Task';
