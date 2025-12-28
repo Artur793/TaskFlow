@@ -1,94 +1,97 @@
 // src/components/RegisterForm.tsx
-import { useState } from 'react';
-import { useAuth } from '../providers/AuthProvider';
+import { useState } from "react";
+import { useAuth } from "../providers/AuthProvider";
 
 export default function RegisterForm() {
-    const [vorname, setVorname] = useState('');
-    const [nachname, setNachname] = useState('');
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
+    const [firstName, setFirstName] = useState("");
+    const [lastName, setLastName] = useState("");
+    const [email, setEmail] = useState("");
+    const [password, setPassword] = useState("");
     const [error, setError] = useState<string | null>(null);
     const { actions } = useAuth();
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null); // Vorherigen Fehler zurücksetzen
-    
-    try {
-        await actions.register({ vorname, nachname, email, password });
-        // Navigation wird vom AuthProvider übernommen
-    } catch (err) {
-        // 2. Fehler im Zustand speichern, damit er angezeigt werden kann
-        if (err instanceof Error) {
-          setError(err.message);
-        } else {
-          setError('Ein unbekannter Fehler ist aufgetreten.');
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setError(null);
+
+        try {
+            await actions.register({
+                firstName,
+                lastName,
+                email,
+                password,
+            });
+            // Navigation and success message are handled in AuthProvider
+        } catch (err) {
+            if (err instanceof Error) {
+                setError(err.message);
+            } else {
+                setError("An unknown error occurred.");
+            }
+            console.error("Registration failed:", err);
         }
-        console.error("Registrierung fehlgeschlagen:", err);
-      }
     };
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-6">
-      <h2 className="text-center text-2xl font-bold">Registrieren</h2>
+    return (
+        <form onSubmit={handleSubmit} className="space-y-6">
+            <h2 className="text-center text-2xl font-bold">Register</h2>
 
-        {/* 3. Fehlermeldung im Formular anzeigen */}
-        {error && (
-         <div className="rounded-md bg-red-50 p-4">
-          <p className="text-sm font-medium text-red-800">{error}</p>
-         </div>
-        )}
+            {error && (
+                <div className="rounded-md bg-red-50 p-4">
+                    <p className="text-sm font-medium text-red-800">{error}</p>
+                </div>
+            )}
 
-      <div>
-      <label htmlFor="vorname">Vorname</label>
-        <input
-          id="vorname"
-          type="text"
-          value={vorname}
-          onChange={(e) => setVorname(e.target.value)}
-          required
-          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
-        />
-      </div>
-      <div>
-      <label htmlFor="nachname">Nachname</label>
-        <input
-          id="nachname"
-          type="text"
-          value={nachname}
-          onChange={(e) => setNachname(e.target.value)}
-          required
-          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
-        />
-      </div>
-      <div>
-      <label htmlFor="email">E-Mail</label>
-        <input
-          id="email"
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
-        />
-      </div>
-      <div>
-        <label htmlFor="password">Passwort</label>
-        <input
-          id="password"
-          type="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-          className="mt-1 block w-full px-1 rounded-md border-gray-300 shadow-sm"
-        />
-      </div>
-      <button
-        type="submit"
-        className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
-      >
-        Registrieren
-      </button>
-    </form>
-  );
+            <div>
+                <label htmlFor="firstName">First name</label>
+                <input
+                    id="firstName"
+                    type="text"
+                    value={firstName}
+                    onChange={(e) => setFirstName(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+            </div>
+            <div>
+                <label htmlFor="lastName">Last name</label>
+                <input
+                    id="lastName"
+                    type="text"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+            </div>
+            <div>
+                <label htmlFor="email">Email</label>
+                <input
+                    id="email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+            </div>
+            <div>
+                <label htmlFor="password">Password</label>
+                <input
+                    id="password"
+                    type="password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+            </div>
+            <button
+                type="submit"
+                className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+            >
+                Register
+            </button>
+        </form>
+    );
 }
