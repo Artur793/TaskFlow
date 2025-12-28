@@ -1,6 +1,7 @@
 // src/pages/Project.tsx
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
+import TaskFormModal, {type TaskFormData} from '../components/TaskFormModal';
 
 // Interfaces passend zu deinem JSON (camelCase)
 interface Task {
@@ -33,6 +34,7 @@ export default function Project() {
   const [project, setProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchProject = async () => {
@@ -51,6 +53,42 @@ export default function Project() {
 
     fetchProject();
   }, [id]);
+
+  const handleCreateTask = async (formData: TaskFormData) => {
+    if (!project) return;
+
+    try {
+      const response = await fetch('/api/tasks', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...formData,
+          projectId: project.id,
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Fehler beim Erstellen der Aufgabe');
+      }
+
+      const newTask = await response.json();
+
+      // Lokalen State aktualisieren, damit die neue Task sofort erscheint
+      setProject(prev => {
+        if (!prev) return null;
+        return {
+          ...prev,
+          tasks: [...(prev.tasks || []), newTask]
+        };
+      });
+
+    } catch (err) {
+      console.error(err);
+      alert('Aufgabe konnte nicht erstellt werden.');
+    }
+  };
 
   if (isLoading) {
     return <div className="p-8 text-center">Lade Projekt...</div>;
@@ -71,34 +109,44 @@ export default function Project() {
     <div className="space-y-8 p-6 max-w-7xl mx-auto">
       {/* Header */}
       <div>
-        <h1 className="text-4xl font-bold text-gray-900">{project.title}</h1>
-        {project.description && (
-          <p className="mt-4 text-lg text-gray-600 max-w-4xl">{project.description}</p>
-        )}
-      </div>
+        <div className="flex justify-between items-start mb-6">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
+            <p className="text-gray-600 text-lg">{project.description}</p>
+          </div>
+          
+          {/* Button zum Öffnen des Modals */}
+          <button 
+            onClick={() => setIsTaskModalOpen(true)}
+            className="cursor-pointer px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-600 transition shadow-sm"
+          >
+            Neue Aufgabe erstellen
+          </button>
+        </div>
 
-      {/* Projekt-Infos */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-        <div className="bg-white rounded-lg shadow p-5">
-          <div className="text-sm text-gray-500">Startdatum</div>
-          <div className="font-semibold text-gray-900">
-            {new Date(project.startDate).toLocaleDateString('de-DE')}
+        {/* Projekt-Infos */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="bg-white rounded-lg shadow p-5">
+            <div className="text-sm text-gray-500">Startdatum</div>
+            <div className="font-semibold text-gray-900">
+              {new Date(project.startDate).toLocaleDateString('de-DE')}
+            </div>
           </div>
-        </div>
-        <div className="bg-white rounded-lg shadow p-5">
-          <div className="text-sm text-gray-500">Fällig am</div>
-          <div className="font-semibold text-gray-900">
-            {new Date(project.dueDate).toLocaleDateString('de-DE')}
+          <div className="bg-white rounded-lg shadow p-5">
+            <div className="text-sm text-gray-500">Fällig am</div>
+            <div className="font-semibold text-gray-900">
+              {new Date(project.dueDate).toLocaleDateString('de-DE')}
+            </div>
           </div>
-        </div>
-        <div className="bg-white rounded-lg shadow p-5">
-          <div className="text-sm text-gray-500">Anzahl Aufgaben</div>
-          <div className="font-semibold text-gray-900">{project.tasks.length}</div>
+          <div className="bg-white rounded-lg shadow p-5">
+            <div className="text-sm text-gray-500">Anzahl Aufgaben</div>
+            <div className="font-semibold text-gray-900">{project.tasks.length}</div>
+          </div>
         </div>
       </div>
 
       {/* Kanban Board */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Offen */}
         <div className="flex flex-col gap-4 bg-gray-100 rounded-xl p-6">
           <h3 className="text-xl font-semibold text-gray-900">Offen</h3>
@@ -192,6 +240,13 @@ export default function Project() {
           </div>
         </div>
       </div>
+      
+      {/* Task Erstellen Modal */}
+      <TaskFormModal 
+        isOpen={isTaskModalOpen}
+        onClose={() => setIsTaskModalOpen(false)}
+        onSubmit={handleCreateTask}
+      />
     </div>
   );
 }

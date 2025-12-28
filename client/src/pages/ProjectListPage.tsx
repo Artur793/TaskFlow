@@ -128,7 +128,7 @@ export default function Projects() {
            {/* Button öffnet jetzt das Modal */}
           <button 
           onClick={() => setIsModalOpen(true)}
-          className="inline-block mb-4 px-5 py-3 bg-gray-800 text-white rounded-lg shadow hover:bg-gray-600 transition"
+          className="cursor-pointer inline-block mb-4 px-5 py-3 bg-gray-800 text-white rounded-lg shadow hover:bg-gray-600 transition"
           >
           Neues Projekt erstellen 
           </button>
