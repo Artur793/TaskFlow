@@ -1,7 +1,8 @@
 // src/pages/Projects.tsx
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronDown, ChevronUp } from 'lucide-react'; // Du brauchst lucide-react für die Icons
+import { ChevronDown, ChevronUp } from 'lucide-react';
+import ProjectListForm, {type ProjectFormData} from '../components/ProjectListForm';
 
 // Interfaces exakt wie in deinem JSON (camelCase)
 interface Task {
@@ -33,9 +34,8 @@ export default function Projects() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
-  // Zustand für offene/geschlossene Projekte
   const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
+  const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -66,6 +66,39 @@ export default function Projects() {
     });
   };
 
+  const handleCreateProject = async (formData: ProjectFormData) => {
+    try {
+      const response = await fetch('/api/projects', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          ...formData,
+          // WICHTIG: Hier müssen wir temporär eine User-ID hardcoden, 
+          // bis Sie das Auth-System im Frontend voll integriert haben.
+          createdByUserId: 2 
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error('Fehler beim Erstellen des Projekts');
+      }
+
+      const newProject = await response.json();
+
+      // Das neue Projekt zur Liste hinzufügen, damit man nicht neu laden muss
+      // Wir fügen es am Anfang der Liste hinzu, damit man es sofort sieht
+      // Hinweis: Wir müssen sicherstellen, dass newProject dem Project Interface entspricht
+      // Da die API Tasks evtl. noch nicht zurückgibt, fügen wir ein leeres Array hinzu
+      setProjects(prev => [{ ...newProject, tasks: [] }, ...prev]);
+      
+    } catch (err) {
+      console.error(err);
+      alert('Das Projekt konnte nicht erstellt werden.');
+    }
+  };
+
   const isOpen = (projectId: number) => openProjectIds.has(projectId);
 
   // Badge-Hilfsfunktionen
@@ -90,7 +123,16 @@ export default function Projects() {
 
   return (
     <div className="space-y-8 p-6">
-      <h1 className="text-3xl font-bold text-gray-900">Projekte</h1>
+      <div className="flex justify-between items-start">
+        <h1 className="text-4xl font-bold text-gray-900">Projekte</h1>
+           {/* Button öffnet jetzt das Modal */}
+          <button 
+          onClick={() => setIsModalOpen(true)}
+          className="inline-block mb-4 px-5 py-3 bg-gray-800 text-white rounded-lg shadow hover:bg-gray-600 transition"
+          >
+          Neues Projekt erstellen 
+          </button>
+      </div>
 
       <div className="space-y-6">
         {projects.map((project) => (
@@ -185,6 +227,13 @@ export default function Projects() {
           Keine Projekte vorhanden.
         </div>
       )}
+      
+       {/* Das Modal wird hier eingebunden */}
+       <ProjectListForm 
+        isOpen={isModalOpen} 
+        onClose={() => setIsModalOpen(false)} 
+        onSubmit={handleCreateProject} 
+      />
     </div>
   );
 }
