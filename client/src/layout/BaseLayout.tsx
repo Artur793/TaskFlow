@@ -1,7 +1,7 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { useAuth } from '../providers/AuthProvider';
+import { useAuth } from '../hooks/useAuth';
 import {
   Home,
   FolderOpen,

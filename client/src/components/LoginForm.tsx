@@ -1,6 +1,6 @@
 // src/components/LoginForm.tsx
 import { useState } from "react";
-import { useAuth } from "../providers/AuthProvider";
+import { useAuth } from "../hooks/useAuth";
 
 export default function LoginForm() {
     const [email, setEmail] = useState("");

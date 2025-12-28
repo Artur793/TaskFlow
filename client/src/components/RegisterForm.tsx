@@ -1,6 +1,6 @@
 // src/components/RegisterForm.tsx
 import { useState } from "react";
-import { useAuth } from "../providers/AuthProvider";
+import { useAuth } from "../hooks/useAuth";
 
 export default function RegisterForm() {
     const [firstName, setFirstName] = useState("");

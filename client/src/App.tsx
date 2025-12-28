@@ -1,6 +1,6 @@
 // src/App.tsx
 import { Routes, Route, Outlet, Navigate } from 'react-router-dom';
-import { useAuth } from './providers/AuthProvider';
+import { useAuth } from './hooks/useAuth';
 import BaseLayout from './layout/BaseLayout';
 import Homepage from './pages/Homepage';
 import Projects from './pages/Projects';

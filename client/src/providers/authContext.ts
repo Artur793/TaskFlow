@@ -1,0 +1,19 @@
+import React from "react";
+import type { User } from "./AuthProvider";
+import type { LoginRequest, RegisterRequest } from "../services/authService";
+
+type AuthContextType = {
+    user: User | null;
+    accessToken: string | null;
+    isLoggedIn: boolean;
+    isLoading: boolean;
+    message: string | null;
+    actions: {
+        logout: () => void;
+        login: (loginData: LoginRequest) => Promise<void>;
+        register: (registerData: RegisterRequest) => Promise<void>;
+        clearMessage: () => void;
+    };
+};
+
+export const authContext = React.createContext<AuthContextType | null>(null);

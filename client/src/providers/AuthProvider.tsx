@@ -1,7 +1,8 @@
 import React, { useEffect } from "react";
 import { AxiosError } from "axios";
 import { authService, type LoginRequest, type RegisterRequest } from "../services/authService";
-import { decodeJWT, isTokenExpired, type DecodedToken } from "../utils/jwt";
+import { authContext } from "./authContext";
+import { decodeJWT, isTokenExpired } from "../utils/jwt";
 import { useNavigate } from "react-router-dom";
 
 // ============================================
@@ -35,16 +36,17 @@ type AuthContextType = {
 // HELPERS
 // ============================================
 
+type AxiosErrorResponseData = { error?: string; errors?: string[] };
+
 function extractErrorMessage(error: unknown): string {
-  if ((error as any)?.isAxiosError || error instanceof AxiosError) {
-    const data = (error as any).response?.data as { error?: string; errors?: string[] };
+  if ((error as AxiosError)?.isAxiosError || error instanceof AxiosError) {
+    const axiosError = error as AxiosError<AxiosErrorResponseData>;
+    const data = axiosError.response?.data;
     if (data?.error) return data.error;
-    if (data?.errors) {
-      if (Array.isArray(data.errors)) {
-        return data.errors.join("\n");
-      }
+    if (data?.errors && Array.isArray(data.errors)) {
+      return data.errors.join("\n");
     }
-    return (error as any).message;
+    return axiosError.message;
   }
   if (error instanceof Error) return error.message;
   return "An unknown error occurred";
@@ -53,8 +55,6 @@ function extractErrorMessage(error: unknown): string {
 // ============================================
 // CONTEXT & PROVIDER
 // ============================================
-
-const authContext = React.createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [accessToken, setAccessToken] = React.useState<string | null>(
@@ -118,29 +118,27 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const { accessToken } = await authService.login(loginData);
 
       if (!accessToken) {
-        throw new Error("No token received from server");
+        setMessage("No token received from server");
+        return;
       }
 
       setAccessToken(accessToken);
 
       const decoded = decodeJWT(accessToken);
-      const decodedRaw = JSON.parse(atob(accessToken.split(".")[1]));
-      console.log("RAW TOKEN PAYLOAD:", decodedRaw);
-
       if (!decoded) {
-        throw new Error("Failed to decode token");
+        setMessage("Failed to decode token");
+        return;
       }
 
-      console.log("Decoded token in AuthProvider:", decoded);
       const userId = decoded.id;
       const profile = await authService.getCurrentUser(userId, accessToken);
       setUser(profile);
 
-      navigate("/"); // or whatever your main route is
+      navigate("/");
     } catch (error) {
       const msg = extractErrorMessage(error);
       setMessage(msg);
-      throw new Error(msg);
+      return;
     } finally {
       setIsLoading(false);
     }
@@ -164,7 +162,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error) {
       const msg = extractErrorMessage(error);
       setMessage(msg);
-      throw new Error(msg);
+      return;
     } finally {
       setIsLoading(false);
     }
@@ -185,12 +183,4 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   return <authContext.Provider value={value}>{children}</authContext.Provider>;
-};
-
-export const useAuth = () => {
-  const context = React.useContext(authContext);
-  if (!context) {
-    throw new Error("useAuth must be used within an AuthProvider");
-  }
-  return context;
 };
