@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import ProjectListForm, {type ProjectFormData} from '../components/ProjectListForm';
+import DeleteProjectButton from '../components/DeleteProjectButton';
 
 // Interfaces exakt wie in deinem JSON (camelCase)
 interface Task {
@@ -99,6 +100,10 @@ export default function Projects() {
     }
   };
 
+  const handleProjectDeleted = (deletedId: number) => {
+    setProjects(prev => prev.filter(p => p.id !== deletedId));
+  };
+
   const isOpen = (projectId: number) => openProjectIds.has(projectId);
 
   // Badge-Hilfsfunktionen
@@ -137,7 +142,7 @@ export default function Projects() {
       <div className="space-y-6">
         {projects.map((project) => (
           <div key={project.id} className="bg-white rounded-xl shadow-lg overflow-hidden">
-            {/* Projekt-Header mit Klickbereich */}
+            {/* Projekt-Header */}
             <div
               className="bg-indigo-50 px-6 py-5 cursor-pointer select-none hover:from-indigo-100 hover:to-purple-100 transition"
               onClick={() => toggleProject(project.id)}
@@ -164,13 +169,23 @@ export default function Projects() {
                   )}
                 </div>
 
-                {/* Dropdown-Pfeil */}
-                <div className="flex items-center text-indigo-600">
-                  {isOpen(project.id) ? (
-                    <ChevronUp size={28} />
-                  ) : (
-                    <ChevronDown size={28} />
-                  )}
+                {/* Pfeil und Delete Button */}
+                <div className="flex items-center gap-4">
+                  
+                  {/* Hier den Delete Button einfügen */}
+                  <DeleteProjectButton 
+                    projectId={project.id} 
+                    projectName={project.title}
+                    onDeleteSuccess={handleProjectDeleted}
+                  />
+
+                  <div className="text-indigo-600">
+                    {isOpen(project.id) ? (
+                      <ChevronUp size={28} />
+                    ) : (
+                      <ChevronDown size={28} />
+                    )}
+                  </div>
                 </div>
               </div>
             </div>

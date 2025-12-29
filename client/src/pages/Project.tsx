@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import TaskFormModal, {type TaskFormData} from '../components/TaskFormModal';
+import DeleteProjectButton from '../components/DeleteProjectButton';
 
 // Interfaces passend zu deinem JSON (camelCase)
 interface Task {
@@ -40,7 +41,7 @@ export default function Project() {
     const fetchProject = async () => {
       if (!id) return;
       try {
-        const response = await fetch(`/api/projects/${id}`); // oder /api/projects?id=${id} – je nach deiner Route
+        const response = await fetch(`/api/projects/${id}`);
         if (!response.ok) throw new Error('Projekt konnte nicht geladen werden');
         const data: Project = await response.json();
         setProject(data);
@@ -114,14 +115,25 @@ export default function Project() {
             <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
             <p className="text-gray-600 text-lg">{project.description}</p>
           </div>
+
+          <div className="flex gap-3">
+            {/* Delete Button: Leitet nach dem Löschen zur Liste zurück */}
+            <div>
+              <DeleteProjectButton 
+                  projectId={project.id} 
+                  projectName={project.title}
+                  redirectAfterDelete={true}
+              />
+          </div>
           
-          {/* Button zum Öffnen des Modals */}
-          <button 
-            onClick={() => setIsTaskModalOpen(true)}
-            className="cursor-pointer px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-600 transition shadow-sm"
-          >
-            Neue Aufgabe erstellen
-          </button>
+            {/* Button zum Öffnen des Modals */}
+            <button 
+              onClick={() => setIsTaskModalOpen(true)}
+              className="cursor-pointer px-4 py-2 bg-gray-800 text-white rounded-lg hover:bg-gray-600 transition shadow-sm"
+            >
+              Neue Aufgabe erstellen
+            </button>
+          </div>
         </div>
 
         {/* Projekt-Infos */}
@@ -226,9 +238,9 @@ export default function Project() {
                 <Link
                   key={task.id}
                   to={`/task/${task.id}`}
-                  className="block bg-white rounded-lg p-4 shadow hover:shadow-md transition opacity-80"
+                  className="block bg-white rounded-lg p-4 shadow hover:shadow-md transition"
                 >
-                  <h4 className="font-medium text-gray-900 line-through">{task.title}</h4>
+                  <h4 className="font-medium text-gray-900">{task.title}</h4>
                   {task.description && (
                     <p className="text-sm text-gray-600 mt-2 line-clamp-2">{task.description}</p>
                   )}
