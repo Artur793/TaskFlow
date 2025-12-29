@@ -1,127 +1,193 @@
-import { Link } from 'react-router-dom';
-import { useState } from 'react';
+// src/pages/Projects.tsx
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
-const projects = [
-    {
-        id: 1,
-        title: 'Website Design',
-        status: 'In Bearbeitung',
-        author: 'Max Mustermann',
-        description: 'Hier können Sie alle Details eingeben'
-    },
-    {
-        id: 2,
-        title: 'Handy App Entwicklung',
-        status: 'Abgeschlossen',
-        author: 'Erika Mustermann',
-        description: 'Entwicklung einer nativen App für iOS und Android'
-    },
-    {
-        id: 3,
-        title: 'Datenbank Migration',
-        status: 'Geplant',
-        author: 'John Doe',
-        description: 'Migration der alten MySQL-Datenbank zu PostgreSQL'
-    }
-];
-
-const projectTitles = ['Alle Projekte', ...Array.from(new Set(projects.map(p => p.title)))];
-const authors = ['Alle Autoren', ...Array.from(new Set(projects.map(p => p.author)))];
-const statuses = ['Alle Status', 'Geplant', 'In Bearbeitung', 'Abgeschlossen'];
+import { getProjects } from "../api/projects.api";
+import type { Project } from "../api/projects.api";
+import { getTasksByProject } from "../api/tasks.api";
+import type { Task } from "../api/tasks.api";
 
 export default function Projects() {
-    const [searchTerm, setSearchTerm] = useState('');
-    const [selectedProject, setSelectedProject] = useState('Alle Projekte');
-    const [selectedAuthor, setSelectedAuthor] = useState('Alle Autoren');
-    const [selectedStatus, setSelectedStatus] = useState('Alle Status');
+    const [projects, setProjects] = useState<Project[]>([]);
+    const [tasksByProject, setTasksByProject] = useState<Record<number, Task[]>>(
+        {}
+    );
+    const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
 
-    const filteredProjects = projects.filter(projects => {
-        const matchesSearch = projects.title.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesProject = selectedProject === 'Alle Projekte' || projects.title === selectedProject;
-        const matchesAuthor = selectedAuthor === 'Alle Autoren' || projects.author === selectedAuthor;
-        const matchesStatus = selectedStatus === 'Alle Status' || projects.status === selectedStatus;
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-        return matchesSearch && matchesProject && matchesAuthor && matchesStatus;
-    });
+    // Projekte laden (einmal)
+    useEffect(() => {
+        async function loadProjects() {
+            try {
+                const data = await getProjects();
+                setProjects(data);
+            } catch (e) {
+                setError("Projekte konnten nicht geladen werden");
+                console.error(e);
+            } finally {
+                setIsLoading(false);
+            }
+        }
+
+        loadProjects();
+    }, []);
+
+    // Projekt öffnen/schließen + Tasks lazy laden
+    const toggleProject = async (projectId: number) => {
+        setOpenProjectIds((prev) => {
+            const next = new Set(prev);
+            next.has(projectId) ? next.delete(projectId) : next.add(projectId);
+            return next;
+        });
+
+        // Tasks nur einmal laden
+        if (!tasksByProject[projectId]) {
+            try {
+                const tasks = await getTasksByProject(projectId);
+                setTasksByProject((prev) => ({
+                    ...prev,
+                    [projectId]: tasks,
+                }));
+            } catch (e) {
+                console.error("Tasks konnten nicht geladen werden", e);
+            }
+        }
+    };
+
+    // Badge-Helfer
+    const getStatusBadge = (status: Task["status"]) => {
+        if (status === "in_progress") return "bg-blue-100 text-blue-800";
+        if (status === "done") return "bg-green-100 text-green-800";
+        return "bg-gray-100 text-gray-800";
+    };
+
+    const getPriorityBadge = (priority: Task["priority"]) => {
+        if (priority === "high") return "bg-red-100 text-red-800";
+        if (priority === "medium") return "bg-orange-100 text-orange-800";
+        return "bg-green-100 text-green-800";
+    };
+
+    if (isLoading) return <div className="p-6">Lade Projekte…</div>;
+    if (error) return <div className="p-6 text-red-600">{error}</div>;
 
     return (
-        <div className="space-y-8">
-            {/* Header mit Filtern */}
-            <div className="flex flex-col gap-6 mb-8">
-                <h1 className="text-3xl font-bold text-gray-900">Projekte</h1>
+        <div className="space-y-8 p-6">
+            <h1 className="text-3xl font-bold text-gray-900">Projekte</h1>
 
-                {/* Filter-Zeile */}
-                <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
-                    {/* Projekt Filter */}
-                    <select
-                        value={selectedProject}
-                        onChange={(e) => setSelectedProject(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
+            {projects.map((project) => {
+                const isOpen = openProjectIds.has(project.id);
+                const tasks = tasksByProject[project.id] ?? [];
+
+                return (
+                    <div
+                        key={project.id}
+                        className="bg-white rounded-xl shadow-lg overflow-hidden"
                     >
-                        {projectTitles.map(title => (
-                            <option key={title} value={title}>{title}</option>
-                        ))}
-                    </select>
+                        {/* Projekt-Header */}
+                        <div
+                            className="bg-indigo-50 px-6 py-5 cursor-pointer"
+                            onClick={() => toggleProject(project.id)}
+                        >
+                            <div className="flex justify-between items-start">
+                                <div className="flex-1 pr-4">
+                                    <h2 className="text-2xl font-bold text-gray-900">
+                                        <Link
+                                            to={`/project/${project.id}`}
+                                            onClick={(e) => e.stopPropagation()}
+                                            className="hover:underline"
+                                        >
+                                            {project.title}
+                                        </Link>
+                                    </h2>
 
-                    {/* Autor Filter */}
-                    <select
-                        value={selectedAuthor}
-                        onChange={(e) => setSelectedAuthor(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
-                    >
-                        {authors.map(author => (
-                            <option key={author} value={author}>{author}</option>
-                        ))}
-                    </select>
+                                    <div className="mt-2 text-sm text-gray-600">
+                    <span>
+                      Start:{" "}
+                        {new Date(project.startDate).toLocaleDateString("de-DE")}
+                    </span>
+                                        <span className="mx-3">•</span>
+                                        <span>
+                      Fällig:{" "}
+                                            {new Date(project.dueDate).toLocaleDateString("de-DE")}
+                    </span>
+                                        <span className="mx-3">•</span>
+                                        <span>Aufgaben: {tasks.length}</span>
+                                    </div>
 
-                    {/* Status Filter */}
-                    <select
-                        value={selectedStatus}
-                        onChange={(e) => setSelectedStatus(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
-                    >
-                        {statuses.map(status => (
-                            <option key={status} value={status}>{status}</option>
-                        ))}
-                    </select>
+                                    {project.description && (
+                                        <p className="mt-3 text-gray-700">
+                                            {project.description}
+                                        </p>
+                                    )}
+                                </div>
 
-                    {/* Suchfeld (bleibt rechtsbündig auf größeren Bildschirmen) */}
-                    <input
-                        type="search"
-                        placeholder="Aufgaben suchen..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none sm:ml-auto w-full sm:w-64"
-                    />
-                </div>
-            </div>
-
-            <div className="flex flex-col gap-4">
-                {filteredProjects.map((project) => (
-                    <Link to={`/project/${project.id}`} key={project.id}>
-                        <div className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow hover:bg-gray-100">
-                            <h3 className="text-xl font-semibold text-gray-900">{project.title}</h3>
-                            <div className="grid w-3/4 lg:grid-cols-2 lg:grid-rows-2">
-                                <div className="text-bg text-gray-500">Status: </div>
-                                <div className="text-bg font-semibold text-gray-900">{project.status}</div>
-                                <div className="text-bg text-gray-500">Autor:</div>
-                                <div className="text-bg font-semibold text-gray-900">{project.author}</div>
-                            </div>
-
-                            <div>
-                                <div className="text-bg text-gray-500 md-0">Beschreibung: </div>
-                                <div className="text-bg font-semibold text-gray-900">{project.description}</div>
+                                {isOpen ? <ChevronUp size={28} /> : <ChevronDown size={28} />}
                             </div>
                         </div>
-                    </Link>
-                ))}
 
-                {filteredProjects.length === 0 && (
-                    <div className="text-center text-gray-500">
-                        Keine Projekte gefunden.
+                        {/* Tasks */}
+                        {isOpen && (
+                            <div className="p-6 border-t border-gray-200 space-y-4">
+                                {tasks.length > 0 ? (
+                                    tasks.map((task) => (
+                                        <div
+                                            key={task.id}
+                                            className="border rounded-lg p-4 bg-gray-50"
+                                        >
+                                            <div className="flex justify-between items-start">
+                                                <div>
+                                                    <Link
+                                                        to={`/task/${task.id}`}
+                                                        className="text-lg font-medium hover:text-indigo-700"
+                                                    >
+                                                        {task.title}
+                                                    </Link>
+                                                    {task.description && (
+                                                        <p className="text-sm text-gray-600 mt-1">
+                                                            {task.description}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="flex gap-3 text-sm items-center">
+                          <span
+                              className={`px-3 py-1 rounded-full ${getStatusBadge(
+                                  task.status
+                              )}`}
+                          >
+                            {task.status.replace("_", " ")}
+                          </span>
+                                                    <span
+                                                        className={`px-3 py-1 rounded-full ${getPriorityBadge(
+                                                            task.priority
+                                                        )}`}
+                                                    >
+                            {task.priority}
+                          </span>
+                                                    <span className="text-gray-600">
+                            {new Date(task.dueDate).toLocaleDateString("de-DE")}
+                          </span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    ))
+                                ) : (
+                                    <p className="italic text-gray-500">
+                                        Noch keine Aufgaben angelegt.
+                                    </p>
+                                )}
+                            </div>
+                        )}
                     </div>
-                )}
-            </div>
+                );
+            })}
+
+            {projects.length === 0 && (
+                <p className="text-center text-gray-500">Keine Projekte vorhanden.</p>
+            )}
         </div>
     );
 }
