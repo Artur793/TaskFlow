@@ -67,6 +67,12 @@ export class TaskController {
 
     }
 
+    async getTaskByProjectId(req: Request, res: Response) {
+        const projectId = Number(req.params.projectId);
+        const tasks = await this.taskRepository.getByProjectId(projectId);
+        res.send(tasks);
+    }
+
    /* //POST /tasks/:id/assign (Body : {userId:number})
     //assign a user to a task
     async assignUser(req: Request, res: Response): Promise<void> {

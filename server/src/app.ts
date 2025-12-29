@@ -36,6 +36,7 @@ export class App {
         this.app.post("/auth/register", (req, res) =>
             this.authController.register(req, res),
         );
+
         this.app.post("/auth/login", (req, res) =>
             this.authController.login(req, res),
         );
@@ -43,15 +44,19 @@ export class App {
         this.app.get("/projects", (req, res) =>
             this.projectController.getProjects(req, res),
         );
+
         this.app.post("/projects", (req, res) =>
             this.projectController.createProjects(req, res),
         );
+
         this.app.get("/projects/:id", (req, res) =>
             this.projectController.getProjectById(req, res),
         );
+        
         this.app.patch("/projects/:id", (req, res) =>
             this.projectController.updateProject(req, res),
         );
+
         this.app.delete("/projects/:id", (req, res) =>
             this.projectController.delete_Project(req, res),
         );
@@ -60,5 +65,7 @@ export class App {
         this.app.get("/", (_req, res) => {
             res.send("Task_flow API is running!");
         });
+
+        
     }
 }
