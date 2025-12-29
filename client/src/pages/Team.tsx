@@ -1,5 +1,4 @@
 import { useState, useEffect } from 'react';
-import MemberDialog from '../components/MemberDialog';
 
 const projects = [
     {
@@ -47,7 +46,6 @@ export default function Team() {
     const [selectedProject, setSelectedProject] = useState('Alle Projekte');
     const [selectedAuthor, setSelectedAuthor] = useState('Alle Autoren');
     const [selectedStatus, setSelectedStatus] = useState('Alle Status');
-    const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
 
     const filteredProjects = projects.filter(projects => {
         const matchesSearch = projects.title.toLowerCase().includes(searchTerm.toLowerCase());
@@ -115,7 +113,7 @@ export default function Team() {
                     <div className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow hover:bg-gray-100">
                         <h3 className="text-xl font-semibold text-gray-900">{project.title}</h3>
                         {project.members.map((member) => (
-                            <div key={member.id} className="text-gray-700" onClick={() => setSelectedMemberId(Number(member.id))} style={{ cursor: 'pointer' }}>
+                            <div key={member.id} className="text-gray-700"  style={{ cursor: 'pointer' }}>
                                 {member.firstname} {member.lastname}
                             </div>
                         ))}
@@ -128,10 +126,7 @@ export default function Team() {
                     </div>
                 )}
             </div>
-            <MemberDialog
-                memberId={selectedMemberId}
-                onClose={() => setSelectedMemberId(null)}
-            />
+            
         </div>
     );
 }
