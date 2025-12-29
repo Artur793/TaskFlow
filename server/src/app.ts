@@ -3,8 +3,11 @@ import cors from "cors";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
-import { prepareAuthentication } from "./middleware/auth.middleware";
-// later: TaskController, CommentController, UserController, etc.
+import { UserController } from "./controller/user.controller";
+import { TaskController } from "./controller/task.controller";
+import { CommentController } from "./controller/comment.controller";
+import { TaskAssignmentController } from "./controller/taskAssignment.controller";
+import { prepareAuthentication, verifyAccess } from "./middleware/auth.middleware";
 
 export class App {
     private readonly app: Application;
@@ -12,7 +15,10 @@ export class App {
     constructor(
         private readonly projectController: CreateProjectController,
         private readonly authController: AuthController,
-        // add other controllers
+        private readonly userController: UserController,
+        private readonly taskController: TaskController,
+        private readonly commentController: CommentController,
+        private readonly taskAssignmentController: TaskAssignmentController,
     ) {
         this.app = express();
         this.registerMiddlewares();
@@ -30,9 +36,8 @@ export class App {
     }
 
     private registerRoutes() {
-        // example: projects
-        // TODO: Later put these in separate route files for better organization
 
+        // Auth (public)
         this.app.post("/auth/register", (req, res) =>
             this.authController.register(req, res),
         );
@@ -41,6 +46,15 @@ export class App {
             this.authController.login(req, res),
         );
 
+        // User (protected)
+        this.app.get("/users/:id", verifyAccess, (req, res) =>
+            this.userController.getUser(req, res),
+        );
+        this.app.patch("/users/:id", verifyAccess, (req, res) =>
+            this.userController.updateUser(req, res),
+        );
+
+        // Projects
         this.app.get("/projects", (req, res) =>
             this.projectController.getProjects(req, res),
         );
@@ -59,6 +73,51 @@ export class App {
 
         this.app.delete("/projects/:id", (req, res) =>
             this.projectController.delete_Project(req, res),
+        );
+
+        // Tasks
+        this.app.get("/tasks", (req, res) =>
+            this.taskController.getTasks(req, res),
+        );
+        this.app.get("/tasks/:id", (req, res) =>
+            this.taskController.getTaskById(req, res),
+        );
+        this.app.post("/tasks", (req, res) =>
+            this.taskController.createTask(req, res),
+        );
+        this.app.patch("/tasks/:id", (req, res) =>
+            this.taskController.updateTask(req, res),
+        );
+        this.app.delete("/tasks/:id", (req, res) =>
+            this.taskController.deleteTask(req, res),
+        );
+
+        // Task Assignments
+        this.app.post("/tasks/:taskId/assign", (req, res) =>
+            this.taskAssignmentController.assignUser(req, res),
+        );
+        this.app.delete("/tasks/:taskId/unassign/:userId", (req, res) =>
+            this.taskAssignmentController.unassignUser(req, res),
+        );
+        this.app.get("/tasks/:taskId/users", (req, res) =>
+            this.taskAssignmentController.getUsersForTask(req, res),
+        );
+        this.app.get("/users/:userId/tasks", (req, res) =>
+            this.taskAssignmentController.getTasksForUser(req, res),
+        );
+
+        // Comments
+        this.app.get("/tasks/:taskId/comments", (req, res) =>
+            this.commentController.getCommentsByTask(req, res),
+        );
+        this.app.post("/tasks/:taskId/comments", (req, res) =>
+            this.commentController.createComment(req, res),
+        );
+        this.app.patch("/comments/:id", (req, res) =>
+            this.commentController.updateComment(req, res),
+        );
+        this.app.delete("/comments/:id", (req, res) =>
+            this.commentController.deleteComment(req, res),
         );
 
         // keep your health/test route or move it here:
