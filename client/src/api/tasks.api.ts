@@ -1,0 +1,88 @@
+// src/api/tasks.api.ts
+import { apiFetch } from "./http";
+
+/**
+ * Muss exakt dem tasks-Table entsprechen
+ */
+export type Task = {
+    id: number;
+    title: string;
+    description?: string;
+    status: "todo" | "in_progress" | "done";
+    priority: "low" | "medium" | "high";
+    startDate: string; // YYYY-MM-DD
+    dueDate: string;   // YYYY-MM-DD
+    projectId: number;
+};
+
+/**
+ * GET /tasks?projectId=...
+ */
+export function getTasksByProject(projectId: number) {
+    return apiFetch<Task[]>(`/tasks?projectId=${projectId}`);
+}
+
+/**
+ * GET /users/:userId/tasks
+ * Aufgaben für einen bestimmten User laden
+ */
+export function getTasksForUser(userId: number) {
+    return apiFetch<Task[]>(`/users/${userId}/tasks`);
+}
+/**
+ * GET /tasks/:id
+ */
+export function getTaskById(id: number) {
+    return apiFetch<Task>(`/tasks/${id}`);
+}
+
+/**
+ * POST /tasks
+ * createTaskSchema
+ */
+export function createTask(data: {
+    title: string;
+    status: Task["status"];
+    priority: Task["priority"];
+    startDate: string;
+    dueDate: string;
+    projectId: number;
+    description?: string;
+}) {
+    return apiFetch<Task>("/tasks", {
+        method: "POST",
+        body: JSON.stringify(data),
+    });
+}
+
+
+/**
+ * PATCH /tasks/:id
+ * updateTaskSchema
+ */
+export function updateTask(
+    id: number,
+    data: Partial<{
+        title: string;
+        status: Task["status"];
+        priority: Task["priority"];
+        startDate: string;
+        dueDate: string;
+        description?: string;
+        projectId: number;
+    }>
+) {
+    return apiFetch<Task>(`/tasks/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(data),
+    });
+}
+
+/**
+ * DELETE /tasks/:id
+ */
+export function deleteTask(id: number) {
+    return apiFetch<void>(`/tasks/${id}`, {
+        method: "DELETE",
+    });
+}
