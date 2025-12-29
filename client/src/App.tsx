@@ -8,6 +8,7 @@ import Project from './pages/Project';
 import Tasks from './pages/Tasks';
 import Task from './pages/Task';
 import LoginPage from './pages/LoginPage';
+import Team from './pages/Team';
 
 // 1. Eine Komponente zum Schutz von Routen
 const ProtectedRoute = () => {
@@ -37,6 +38,7 @@ export default function App() {
         <Route path="/project/:id" element={<Project />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/task/:id" element={<Task />} />
+        <Route path= "/team" element={<Team />} />
         {/* <Route path="/team" element={<Team />} /> */}
       </Route>
 
