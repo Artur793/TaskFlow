@@ -1,116 +1,186 @@
-// src/providers/AuthProvider.tsx
+import React, { useEffect } from "react";
+import { AxiosError } from "axios";
+import { authService, type LoginRequest, type RegisterRequest } from "../services/authService";
+import { authContext } from "./authContext";
+import { decodeJWT, isTokenExpired } from "../utils/jwt";
+import { useNavigate } from "react-router-dom";
 
-import React, { createContext, useContext } from 'react';
-import { useLocalStorage } from '../hooks/useLocalStorage';
-import { useNavigate } from 'react-router-dom';
+// ============================================
+// TYPES
+// ============================================
 
-// Typ-Definitionen (Passwort wird für die "Datenbank" benötigt)
-export type LoginData = {
-  email: string;
-  password: string;
-};
-
-export type RegisterData = {
-  vorname: string;
-  nachname: string;
-  email: string;
-  password: string;
-};
-
-// User-Typ für den eingeloggten Zustand (ohne Passwort)
 export type User = {
-  id: string;
+  id: number;
   email: string;
-  vorname: string;
+  firstName: string;
+  lastName: string;
+  imageUrl?: string | null;
+  phoneNumber?: string | null;
 };
-
-// User-Typ für die "Datenbank" (mit Passwort)
-type StoredUser = User & { password: string };
 
 type AuthContextType = {
   user: User | null;
+  accessToken: string | null;
   isLoggedIn: boolean;
+  isLoading: boolean;
+  message: string | null;
   actions: {
     logout: () => void;
-    login: (loginData: LoginData) => Promise<void>;
-    register: (registerData: RegisterData) => Promise<void>;
+    login: (loginData: LoginRequest) => Promise<void>;
+    register: (registerData: RegisterRequest) => Promise<void>;
+    clearMessage: () => void;
   };
 };
 
-const AuthContext = createContext<AuthContextType | null>(null);
+// ============================================
+// HELPERS
+// ============================================
+
+type AxiosErrorResponseData = { error?: string; errors?: string[] };
+
+function extractErrorMessage(error: unknown): string {
+  if ((error as AxiosError)?.isAxiosError || error instanceof AxiosError) {
+    const axiosError = error as AxiosError<AxiosErrorResponseData>;
+    const data = axiosError.response?.data;
+    if (data?.error) return data.error;
+    if (data?.errors && Array.isArray(data.errors)) {
+      return data.errors.join("\n");
+    }
+    return axiosError.message;
+  }
+  if (error instanceof Error) return error.message;
+  return "An unknown error occurred";
+}
+
+// ============================================
+// CONTEXT & PROVIDER
+// ============================================
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const [accessToken, setAccessToken] = React.useState<string | null>(
+      () => window.localStorage.getItem("accessToken")
+  );
+  const [user, setUser] = React.useState<User | null>(null);
+  const [isLoading, setIsLoading] = React.useState(false);
+  const [message, setMessage] = React.useState<string | null>(null);
+
   const navigate = useNavigate();
-  const [user, setUser] = useLocalStorage<User | null>('user', {id: '1', email: "alo@GiMailShirt.com", vorname: "Dan"});
-  
-  // Unsere "Benutzerdatenbank" im localStorage
-  const [userDatabase, setUserDatabase] = useLocalStorage<StoredUser[]>('users_db', []);
 
-  const login = async (loginData: LoginData) => {
-    console.log('Versuche Login für:', loginData.email);
-
-    // Finde den Benutzer in der "Datenbank"
-    const foundUser = userDatabase.find(
-      (dbUser: User) => dbUser.email === loginData.email
-    );
-
-    // Prüfe, ob der Benutzer existiert und das Passwort stimmt
-    if (foundUser && foundUser.password === loginData.password) {
-      // Passwort aus dem User-Objekt entfernen, bevor es im State gespeichert wird
-      const { password, ...userToLogin } = foundUser;
-      setUser(userToLogin);
-      navigate('/', { replace: true });
+  // Persist token in localStorage
+  useEffect(() => {
+    if (accessToken) {
+      window.localStorage.setItem("accessToken", accessToken);
     } else {
-      // Wenn das Backend fertig ist, kommt die Fehlermeldung von dort
-      throw new Error('E-Mail oder Passwort ist falsch.');
+      window.localStorage.removeItem("accessToken");
     }
-  };
+  }, [accessToken]);
 
-  const register = async (registerData: RegisterData) => {
-    console.log('Versuche Registrierung für:', registerData.email);
+  // On mount and when token changes: check expiration and fetch profile
+  useEffect(() => {
+    const init = async () => {
+      if (!accessToken) {
+        setUser(null);
+        return;
+      }
 
-    // Prüfe, ob der Benutzer bereits existiert
-    if (userDatabase.some((dbUser: User) => dbUser.email === registerData.email)) {
-      throw new Error('Ein Benutzer mit dieser E-Mail existiert bereits.');
-    }
+      if (isTokenExpired(accessToken)) {
+        console.warn("Token expired, logging out");
+        setAccessToken(null);
+        setUser(null);
+        return;
+      }
 
-    // Erstelle einen neuen Benutzer für die "Datenbank"
-    const newUser: StoredUser = {
-      id: new Date().getTime().toString(), // Einfache, einzigartige ID
-      ...registerData,
+      const decoded = decodeJWT(accessToken);
+      if (!decoded) {
+        setAccessToken(null);
+        setUser(null);
+        return;
+      }
+
+      const userId = decoded.id;
+      try {
+        const profile = await authService.getCurrentUser(userId, accessToken);
+        setUser(profile);
+      } catch (error) {
+        console.error("Error fetching user profile:", error);
+        setAccessToken(null);
+        setUser(null);
+      }
     };
 
-    // Füge den neuen Benutzer zur "Datenbank" hinzu
-    setUserDatabase([...userDatabase, newUser]);
+    void init();
+  }, [accessToken]);
 
-    // Logge den neuen Benutzer direkt ein
-    const { password, ...userToLogin } = newUser;
-    setUser(userToLogin);
-    navigate('/', { replace: true });
+  const onLogin = async (loginData: LoginRequest) => {
+    setIsLoading(true);
+    setMessage(null);
+    try {
+      const { accessToken } = await authService.login(loginData);
+
+      if (!accessToken) {
+        setMessage("No token received from server");
+        return;
+      }
+
+      setAccessToken(accessToken);
+
+      const decoded = decodeJWT(accessToken);
+      if (!decoded) {
+        setMessage("Failed to decode token");
+        return;
+      }
+
+      const userId = decoded.id;
+      const profile = await authService.getCurrentUser(userId, accessToken);
+      setUser(profile);
+
+      navigate("/");
+    } catch (error) {
+      const msg = extractErrorMessage(error);
+      setMessage(msg);
+      return;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
-  const logout = () => {
+  const onLogout = () => {
+    setAccessToken(null);
     setUser(null);
-    navigate('/auth/login', { replace: true });
+    navigate("/login");
+  };
+
+  const onRegister = async (registerData: RegisterRequest) => {
+    setIsLoading(true);
+    setMessage(null);
+    try {
+      await authService.register(registerData);
+
+      // Show success message and redirect to login
+      setMessage("Registration successful! Please login with your new account.");
+      navigate("/login");
+    } catch (error) {
+      const msg = extractErrorMessage(error);
+      setMessage(msg);
+      return;
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const value: AuthContextType = {
     user,
-    isLoggedIn: !!user,
+    accessToken,
+    isLoggedIn: !!user && !isTokenExpired(accessToken),
+    isLoading,
+    message,
     actions: {
-      login,
-      register,
-      logout,
+      logout: onLogout,
+      login: onLogin,
+      register: onRegister,
+      clearMessage: () => setMessage(null),
     },
   };
 
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth muss innerhalb eines AuthProvider verwendet werden');
-  }
-  return context;
+  return <authContext.Provider value={value}>{children}</authContext.Provider>;
 };

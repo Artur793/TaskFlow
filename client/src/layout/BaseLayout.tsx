@@ -1,7 +1,7 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { useAuth } from '../providers/AuthProvider';
+import { Link, useLocation } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 import {
   Home,
   FolderOpen,
@@ -24,15 +24,14 @@ const navigation = [
 
 export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
-  const navigate = useNavigate();
 
-  // Hier kannst du den aktuell angemeldeten User holen (z. B. aus Context/Auth)
-  const currentUser = {
-    name: 'Max Mustermann',
-    avatar: null, // oder URL zu einem Bild
-  };
+  const { user, actions, isLoggedIn } = useAuth();
 
-  let { actions } = useAuth();
+  const displayName = user
+      ? `${user.firstName} ${user.lastName}`.trim()
+      : "Guest";
+
+  const avatarUrl = user?.imageUrl ?? null;
   const handleLogout = async () => {
     // Logout-Logik hier einfügen
     try {
@@ -81,32 +80,34 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
           <div className="border-t border-gray-800 p-4">
             <div className="flex items-center gap-3">
               <div className="shrink-0">
-                {currentUser.avatar ? (
-                  <img
-                    className="h-10 w-10 rounded-full"
-                    src={currentUser.avatar}
-                    alt=""
-                  />
+                {avatarUrl ? (
+                    <img
+                        className="h-10 w-10 rounded-full object-cover"
+                        src={avatarUrl}
+                        alt={displayName}
+                    />
                 ) : (
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-600">
-                    <User className="h-6 w-6 text-white" />
-                  </div>
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-600">
+                      <User className="h-6 w-6 text-white"/>
+                    </div>
                 )}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium text-white truncate">
-                  {currentUser.name}
+                  {displayName}
                 </p>
               </div>
             </div>
 
-            <button
-              onClick={handleLogout}
-              className="mt-4 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
-            >
-              <LogOut className="h-5 w-5" />
-              Abmelden
-            </button>
+            {isLoggedIn && (
+                <button
+                    onClick={handleLogout}
+                    className="mt-4 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
+                >
+                  <LogOut className="h-5 w-5"/>
+                  Logout
+                </button>
+            )}
           </div>
         </div>
       </div>
