@@ -184,3 +184,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   return <authContext.Provider value={value}>{children}</authContext.Provider>;
 };
+
+export const useAuth = () => {
+  const context = React.useContext(authContext);
+  if (!context) {
+    throw new Error("useAuth must be used within an AuthProvider");
+  }
+  return context;
+};
