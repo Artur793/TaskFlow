@@ -70,6 +70,24 @@ export class ProjectRepository  {
             );
     }
 
+    async isUserMemberOrOwner(projectId: number, userId: number): Promise<boolean> {
+        const result = await this.db.select({ id: projects.id })
+            .from(projects)
+            .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
+            .where(
+                and(
+                    eq(projects.id, projectId),
+                    or(
+                        eq(projects.createdByUserId, userId),
+                        eq(projectMembers.userId, userId)
+                    )
+                )
+            )
+            .limit(1);
+
+        return result.length > 0;
+    }
+
     async create_Project(data: CreateProject) {
         const [project] = await this.db.insert(projects)
             .values(data)
