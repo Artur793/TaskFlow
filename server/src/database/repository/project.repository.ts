@@ -1,4 +1,4 @@
-import { eq, or} from "drizzle-orm"
+import { eq, or, and} from "drizzle-orm"
 import {Database} from "../db"
 import { projects } from "../schema/projects.schema"
 import { CreateProject, UpdateProject} from "../../validation/project.validation";
@@ -25,7 +25,6 @@ export class ProjectRepository  {
 
     async getProjectsByUserId(userId: number) {
         return await this.db.select({
-            // Wir wählen explizit die Projekt-Felder aus
             id: projects.id,
             title: projects.title,
             startDate: projects.startDate,
@@ -51,10 +50,30 @@ export class ProjectRepository  {
         .groupBy(projects.id);
     }
 
+    async addProjectMember(projectId: number, userId: number) {
+       
+        await this.db.insert(projectMembers)
+            .values({
+                projectId,
+                userId
+            })
+            .onConflictDoNothing(); 
+    }
+
+    async removeProjectMember(projectId: number, userId: number) {
+        await this.db.delete(projectMembers)
+            .where(
+                and(
+                    eq(projectMembers.projectId, projectId),
+                    eq(projectMembers.userId, userId)
+                )
+            );
+    }
+
     async create_Project(data: CreateProject) {
         const [project] = await this.db.insert(projects)
             .values(data)
-            .returning(); // return the inserted row
+            .returning();
         return project;
     }
 
