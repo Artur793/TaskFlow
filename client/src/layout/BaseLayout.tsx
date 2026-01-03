@@ -1,7 +1,9 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { Modal} from '../components/MemberDialog';
 import {
   Home,
   FolderOpen,
@@ -26,6 +28,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
 
   const { user, actions, isLoggedIn } = useAuth();
+  const [ openProfile, setOpenProfile ] = useState<boolean>(false);
 
   const displayName = user
       ? `${user.firstName} ${user.lastName}`.trim()
@@ -120,6 +123,16 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
           </div>
         </main>
       </div>
+      <Modal open={openProfile} onClose={() => {setOpenProfile(false)}} title={user ? `${user.firstName} ${user.lastName}` : 'Profile'}>
+        {user ? (
+          <>
+            <p>Email: {user.email}</p>
+            <p>Phone: {user.phoneNumber ?? "—"}</p>
+          </>
+        ) : (
+          <p>Loading...</p>
+        )}
+      </Modal>
     </div>
   );
 }

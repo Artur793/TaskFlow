@@ -1,5 +1,13 @@
 import { useState, useEffect } from 'react';
-import MemberDialog from '../components/MemberDialog';
+import { Modal } from '../components/MemberDialog';
+
+interface Member {
+    id: string;
+    firstname: string;
+    lastname: string;
+    email: string;
+    phone: string;
+}
 
 const projects = [
     {
@@ -9,8 +17,8 @@ const projects = [
         author: 'Max Mustermann',
         description: 'Hier können Sie alle Details eingeben',
         members: [
-            { id: '1', firstname: 'Max', lastname: 'Mustermann' },
-            { id: '2', firstname: 'Erika', lastname: 'Mustermann' },
+            { id: '1', firstname: 'Max', lastname: 'Mustermann', email: "a@gmail.com", phone: "123512342" },
+            { id: '2', firstname: 'Erika', lastname: 'Mustermann', email: "d@gmail.com", phone: "15132151" },
         ]
     },
     {
@@ -20,8 +28,8 @@ const projects = [
         author: 'Erika Mustermann',
         description: 'Entwicklung einer nativen App für iOS und Android',
         members: [
-            { id: '3', firstname: 'John', lastname: 'Doe' },
-            { id: '4', firstname: 'Jane', lastname: 'Doe' },
+            { id: '3', firstname: 'John', lastname: 'Doe', email: "a@gmail.com", phone: "1234567890" },
+            { id: '4', firstname: 'Jane', lastname: 'Doe', email: "", phone: "1234567890" },
         ]
     },
     {
@@ -31,8 +39,8 @@ const projects = [
         author: 'John Doe',
         description: 'Migration der alten MySQL-Datenbank zu PostgreSQL',
         members: [
-            { id: '5', firstname: 'Alice', lastname: 'Smith' },
-            { id: '6', firstname: 'Bob', lastname: 'Johnson' },
+            { id: '5', firstname: 'Alice', lastname: 'Smith', email: "b@gmail.com", phone: "1234567890" },
+            { id: '6', firstname: 'Bob', lastname: 'Johnson', email: "c@gmail.com", phone: "1235123125" },
         ]
     }
 ];
@@ -47,16 +55,7 @@ export default function Team() {
     const [selectedProject, setSelectedProject] = useState('Alle Projekte');
     const [selectedAuthor, setSelectedAuthor] = useState('Alle Autoren');
     const [selectedStatus, setSelectedStatus] = useState('Alle Status');
-    const [selectedMemberId, setSelectedMemberId] = useState<number | null>(null);
-
-    const filteredProjects = projects.filter(projects => {
-        const matchesSearch = projects.title.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesProject = selectedProject === 'Alle Projekte' || projects.title === selectedProject;
-        const matchesAuthor = selectedAuthor === 'Alle Autoren' || projects.author === selectedAuthor;
-        const matchesStatus = selectedStatus === 'Alle Status' || projects.status === selectedStatus;
-
-        return matchesSearch && matchesProject && matchesAuthor && matchesStatus;
-    });
+    const [memberDialog, setMemberDialog] = useState<Member | null>(null);
 
     return (
         <div className="space-y-8">
@@ -111,27 +110,41 @@ export default function Team() {
             </div>
 
             <div className="flex flex-col gap-4">
-                {filteredProjects.map((project) => (
-                    <div className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow hover:bg-gray-100">
+                {projects.map((project) => (
+                    <div key={project.id} className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow hover:bg-gray-100">
                         <h3 className="text-xl font-semibold text-gray-900">{project.title}</h3>
                         {project.members.map((member) => (
-                            <div key={member.id} className="text-gray-700" onClick={() => setSelectedMemberId(Number(member.id))} style={{ cursor: 'pointer' }}>
+                            <div key={member.id} className="text-gray-700" onClick={() => {setMemberDialog(member)}} style={{ cursor: 'pointer' }}>
                                 {member.firstname} {member.lastname}
                             </div>
                         ))}
                     </div>
                 ))}
 
-                {filteredProjects.length === 0 && (
+                {projects.length === 0 && (
                     <div className="text-center text-gray-500">
                         Keine Projekte gefunden.
                     </div>
                 )}
             </div>
-            <MemberDialog
-                memberId={selectedMemberId}
-                onClose={() => setSelectedMemberId(null)}
-            />
+            <Modal
+                open={!!memberDialog}
+                onClose={() => {
+                    setMemberDialog(null);
+                }}
+                title={
+                    memberDialog ? `${memberDialog.firstname} ${memberDialog.lastname}` : 'Loading'
+                }
+            >
+                {memberDialog ? (
+                    <>
+                        <p>Email: {memberDialog.email ?? "—"}</p>
+                        <p>Phone: {memberDialog.phone ?? "—"}</p>
+                    </>
+                ) : (
+                    <p>Loading...</p>
+                )} 
+            </Modal>
         </div>
     );
 }

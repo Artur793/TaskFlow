@@ -1,73 +1,76 @@
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogBody,
-  DialogFooter,
-  Button,
-  Text,
-} from "@chakra-ui/react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react"
+import { createPortal } from "react-dom"
+import type { ReactNode } from 'react';
 
-
-interface Member {
-  id: string;
-  firstname: string;
-  lastname: string;
-  email: string;
-  phone: string;
+interface ModalProps {
+  open: boolean
+  onClose: () => void
+  title?: string
+  children: ReactNode
 }
 
-export default function MemberDialog({
-  memberId,
-  onClose,
-}: {
-    memberId: number | null;
-    onClose: () => void;
-}) 
-{
-    const [ member, setMember ] = useState<Member | null>(null);
+export function Modal({ open, onClose, title, children }: ModalProps) {
+  // Close on ESC
+  useEffect(() => {
+    if (!open) return
 
-    useEffect(() => {
-        if (memberId) {
-            const fetchMember = async () => {
-                fetch(`/api/members/${memberId}`)
-                    .then((response) => response.json())
-                    .then((data) => setMember(data))
-                    .catch(() => setMember(null));
-            }
-            fetchMember();
-        }
-    }, [memberId]
-    );
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose()
+    }
 
-    return (
-       <Dialog>
-            <DialogTrigger>
+    document.addEventListener("keydown", handleKey)
+    return () => document.removeEventListener("keydown", handleKey)
+  }, [open, onClose])
 
-            </DialogTrigger>
-            <DialogContent>
-                {member ? (
-                <>
-                    <DialogHeader>
-                    {member.firstname} {member.lastname}
-                    </DialogHeader>
+  if (!open) return null
 
-                    <DialogBody>
-                    <Text>Email: {member.email ?? "—"}</Text>
-                    <Text>Phone: {member.phone ?? "—"}</Text>
-                    </DialogBody>
-                </>
-                ) : (
-                <DialogBody>
-                    <Text>Loading...</Text>
-                </DialogBody>
-                )}
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center">
+      {/* Backdrop */}
+      <div
+        className="absolute inset-0 bg-black/50"
+        onClick={() => onClose()}
+      />
 
-                <DialogFooter>
-                <Button onClick={onClose}>Close</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog> 
-    );
+      {/* Modal */}
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modal-title"
+        className="
+          relative z-10
+          w-full max-w-md
+          rounded-lg bg-white
+          p-6 shadow-lg
+        "
+        onClick={(e) => e.stopPropagation()}
+      >
+        {title && (
+          <h2
+            id="modal-title"
+            className="mb-4 text-lg font-semibold"
+          >
+            {title}
+          </h2>
+        )}
+
+        <div className="space-y-2">
+          {children}
+        </div>
+
+        <div className="mt-6 flex justify-end">
+          <button
+            onClick={ () => onClose() }
+            className="
+              rounded-md bg-gray-200 px-4 py-2
+              hover:bg-gray-300
+            "
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
 }

@@ -1,4 +1,5 @@
 import express, { Application } from "express";
+import session from "express-session";
 import cors from "cors";
 
 import { CreateProjectController } from "./controller/project.controller";
@@ -8,6 +9,7 @@ import { TaskController } from "./controller/task.controller";
 import { CommentController } from "./controller/comment.controller";
 import { TaskAssignmentController } from "./controller/taskAssignment.controller";
 import { prepareAuthentication, verifyAccess } from "./middleware/auth.middleware";
+import { ENV } from "./config/env.config";
 
 export class App {
     private readonly app: Application;
@@ -33,6 +35,16 @@ export class App {
         this.app.use(cors());
         this.app.use(express.json());
         this.app.use(prepareAuthentication);
+        this.app.use(session({
+            secret: ENV.JWT_SECRET,
+            resave: false,
+            saveUninitialized: true,
+            cookie: {
+                httpOnly: true,
+                secure: false,        // true if HTTPS
+                maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+            }
+        }));
     }
 
     private registerRoutes() {
@@ -55,6 +67,11 @@ export class App {
         );
 
         // Projects
+
+        this.app.get("/projects/users/", (req, res) =>
+            this.projectController.getProjectsWithUsers(req, res),
+        );
+
         this.app.get("/projects", (req, res) =>
             this.projectController.getProjects(req, res),
         );
@@ -74,6 +91,7 @@ export class App {
         this.app.delete("/projects/:id", (req, res) =>
             this.projectController.delete_Project(req, res),
         );
+        
 
         // Tasks
         this.app.get("/tasks", (req, res) =>

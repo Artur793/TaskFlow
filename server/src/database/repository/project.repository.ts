@@ -4,6 +4,9 @@ import {Database} from "../db"
 // import the drizzle database instance (connection to postgres)
 import { projects } from "../schema/projects.schema"
 import { CreateProject, UpdateProject} from "../../validation/project.validation";
+import { tasks } from "../schema/tasks.schema";
+import { taskAssignments } from "../schema/taskAssignments.schema";
+import { users } from "../schema/users.schema";
 //utility types to automatically infer Typescript types from table definitions
 
 export class ProjectRepository  {
@@ -42,5 +45,50 @@ export class ProjectRepository  {
     async delete_Project(id: number) {
         await this.db.delete(projects)
             .where(eq(projects.id, id));
+    }
+ 
+    async getProjectsWithUsers( ) {
+        let rows =  await this.db.select({
+            projectId: projects.id,
+            projectTitle: projects.title,
+            description: projects.description,
+            createdByUserId: projects.createdByUserId,
+            userId: users.id,
+            firstName: users.firstName,
+            lastName: users.lastName,
+            email: users.email,
+            phoneNumber: users.phoneNumber,
+        }).from(projects)
+        .leftJoin(tasks, eq(projects.id, tasks.projectId))
+        .leftJoin(taskAssignments, eq(tasks.id, taskAssignments.taskId))
+        .leftJoin(users, eq(taskAssignments.userId, users.id));
+
+        const projectMap = new Map<number, any>();
+
+        for (const row of rows) {
+            if (!projectMap.has(row.projectId)) {
+                projectMap.set(row.projectId, {
+                    id: row.projectId,
+                    title: row.projectTitle,
+                    description: row.description,
+                    createdByUserId: row.createdByUserId,
+                    members: [],
+                });
+            }
+
+            if (row.userId) {
+                const project = projectMap.get(row.projectId);
+                if (!project.members.find((member: any) => member.id === row.userId)) { 
+                    project.members.push({
+                        id: row.userId,
+                        firstname: row.firstName,
+                        lastname: row.lastName,
+                        email: row.email,
+                        phone: row.phoneNumber, 
+                    });
+                }
+            }
+        }
+        return Array.from(projectMap.values());
     }
 }

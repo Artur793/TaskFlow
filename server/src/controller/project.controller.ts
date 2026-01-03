@@ -50,4 +50,10 @@ export class CreateProjectController {
         await this.projectRepository.delete_Project(id);
         res.status(204).send(); // 204 -> No content , deletion successful
     }
+
+    // GET /pojeccts/users/
+    async getProjectsWithUsers(req: Request, res: Response): Promise<void> {
+        const rows = await this.projectRepository.getProjectsWithUsers( );
+        res.send(rows);
+    }
 }
