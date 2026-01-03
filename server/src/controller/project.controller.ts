@@ -53,7 +53,7 @@ export class CreateProjectController {
         
         // Optional: Du könntest hier auch direkt den eingeloggten User als Owner setzen,
         // falls das Frontend die ID nicht mitschickt:
-        // if (req.user) data.createdByUserId = req.user.id;
+        if (req.user) data.createdByUserId = req.user.id;
 
         const project = await this.projectRepository.create_Project(data);
         res.status(201).send(project); // return created project with HTpp 201
@@ -179,7 +179,14 @@ export class CreateProjectController {
 
     // GET /pojeccts/users/
     async getProjectsWithUsers(req: Request, res: Response): Promise<void> {
-        const rows = await this.projectRepository.getProjectsWithUsers( );
+        const userId = req.user?.id
+        
+        if (!userId) {
+            res.status(401).json({ errors: 'Unauthorized: User not logged in' });
+            return;
+        }
+
+        const rows = await this.projectRepository.getProjectsWithUsersByUser(userId);
         res.send(rows);
     }
 }

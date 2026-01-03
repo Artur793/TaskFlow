@@ -2,10 +2,13 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { createProject, getProjects } from '../api/projects.api';
+import type { Project as ProjectType } from '../api/projects.api';
 import ProjectListForm, {type ProjectFormData} from '../components/ProjectListForm';
 import DeleteProjectButton from '../components/DeleteProjectButton';
 
 // Interfaces exakt wie in deinem JSON (camelCase)
+/*
 interface Task {
   id: number;
   projectId: number;
@@ -30,9 +33,10 @@ interface Project {
   updatedAt: string;
   tasks?: Task[];
 }
+  */
 
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<ProjectType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
@@ -41,10 +45,8 @@ export default function Projects() {
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const response = await fetch('/api/projects');
-        if (!response.ok) throw new Error('Netzwerkfehler');
-        const data: Project[] = await response.json();
-        setProjects(data);
+        const projectsData = await getProjects()
+        setProjects(projectsData);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Unbekannter Fehler');
       } finally {
@@ -69,24 +71,13 @@ export default function Projects() {
 
   const handleCreateProject = async (formData: ProjectFormData) => {
     try {
-      const response = await fetch('/api/projects', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          // WICHTIG: Hier müssen wir temporär eine User-ID hardcoden, 
-          // bis Sie das Auth-System im Frontend voll integriert haben.
-          createdByUserId: 2 
-        }),
-      });
+      const response = createProject(formData);
 
-      if (!response.ok) {
+      if (!response) {
         throw new Error('Fehler beim Erstellen des Projekts');
       }
 
-      const newProject = await response.json();
+      const newProject = await response;
 
       // Das neue Projekt zur Liste hinzufügen, damit man nicht neu laden muss
       // Wir fügen es am Anfang der Liste hinzu, damit man es sofort sieht

@@ -52,8 +52,7 @@ export class ProjectRepository  {
         .groupBy(projects.id);
     }
 
-    async addProjectMember(projectId: number, userId: number) {
-       
+    async addProjectMember(projectId: number, userId: number) { 
         await this.db.insert(projectMembers)
             .values({
                 projectId,
@@ -92,7 +91,13 @@ export class ProjectRepository  {
 
     async create_Project(data: CreateProject) {
         const [project] = await this.db.insert(projects)
-            .values(data)
+            .values({
+                title: data.title,
+                description: data.description,
+                startDate: data.startDate,
+                dueDate: data.dueDate,
+                createdByUserId: data.createdByUserId,
+            })
             .returning();
         return project;
     }
@@ -110,7 +115,7 @@ export class ProjectRepository  {
             .where(eq(projects.id, id));
     }
  
-    async getProjectsWithUsers( ) {
+    async getProjectsWithUsersByUser(userId: number) {
         let rows =  await this.db.select({
             projectId: projects.id,
             projectTitle: projects.title,
@@ -122,9 +127,15 @@ export class ProjectRepository  {
             email: users.email,
             phoneNumber: users.phoneNumber,
         }).from(projects)
-        .leftJoin(tasks, eq(projects.id, tasks.projectId))
-        .leftJoin(taskAssignments, eq(tasks.id, taskAssignments.taskId))
-        .leftJoin(users, eq(taskAssignments.userId, users.id));
+        .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
+        .leftJoin(users, eq(projectMembers.userId, users.id))
+        // Um auch den Project Owner zu bekommen, der ja nicht in der Member-Tabelle steht
+        .where(
+            or(
+                eq(projects.createdByUserId, userId),
+                eq(projectMembers.userId, userId)
+            )
+        )
 
         const projectMap = new Map<number, any>();
 

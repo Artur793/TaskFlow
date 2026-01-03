@@ -52,7 +52,7 @@ export function initializeDependencyInjection() {
     DI.utils = {
         passwordHasher: new PasswordHasher(10),
         jwt: new Jwt(ENV.JWT_SECRET, {
-            expiresIn: 3600,
+        expiresIn: 7 * 24 * 60 * 60, // 7 days in seconds
             issuer: "taskflow-api",
         }),
     };

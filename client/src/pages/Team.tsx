@@ -1,72 +1,32 @@
 import { useState, useEffect } from 'react';
 import { Modal } from '../components/MemberModal';
-
-interface User {
-    id: string;
-    firstname: string;
-    lastname: string;
-    email: string;
-    phone: string;
-}
-
-interface  Project {
-    id: string;
-    title: string;
-    description: string;
-    createdByUserId: string;
-    members: User[];
-}
+import { getProjectsWithUsers } from '../api/team.api';
+import type {Project, User} from '../api/team.api';
 
 export default function Team() {
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedProject, setSelectedProject] = useState('Alle Projekte');
-    const [selectedAuthor, setSelectedAuthor] = useState('Alle Autoren');
     const [selectedStatus, setSelectedStatus] = useState('Alle Status');
     const [memberDialog, setMemberDialog] = useState<User | null>(null);
 
     const [projects, setProjects] = useState<Project[]>([]);
+    const statuses = ['Alle Status', 'Offen', 'In Bearbeitung', 'Abgeschlossen'];
 
     useEffect(() => {
-        const fetchUsers = () => {
-            fetch('/api/projects/users/')
-                .then((response) => response.json())
-                .then((data) => setProjects(data))
-                .catch((error) => console.error('Error fetching projects:', error)); 
-        };
-        fetchUsers();  
-        console.log(projects);
+        const projects = getProjectsWithUsers();
+        projects.then((data) => {
+            setProjects(data);
+        });
     }, [projects]);
+
 
     return (
         <div className="space-y-8">
             {/* Header mit Filtern */}
             <div className="flex flex-col gap-6 mb-8">
-                <h1 className="text-3xl font-bold text-gray-900">Projekte</h1>
+                <h1 className="text-3xl font-bold text-gray-900">Team</h1>
 
                 {/* Filter-Zeile */}
                 <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
-                    {/* Projekt Filter */}
-                    <select
-                        value={selectedProject}
-                        onChange={(e) => setSelectedProject(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
-                    >
-                        {projectTitles.map(title => (
-                            <option key={title} value={title}>{title}</option>
-                        ))}
-                    </select>
-
-                    {/* Autor Filter */}
-                    <select
-                        value={selectedAuthor}
-                        onChange={(e) => setSelectedAuthor(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
-                    >
-                        {authors.map(author => (
-                            <option key={author} value={author}>{author}</option>
-                        ))}
-                    </select>
-
                     {/* Status Filter */}
                     <select
                         value={selectedStatus}
@@ -95,7 +55,7 @@ export default function Team() {
                         <h3 className="text-xl font-semibold text-gray-900">{project.title}</h3>
                         {project.members.map((member) => (
                             <div key={member.id} className="text-gray-700" onClick={() => {setMemberDialog(member)}} style={{ cursor: 'pointer' }}>
-                                {member.firstname} {member.lastname}
+                                {member.firstName} {member.lastName}
                             </div>
                         ))}
                     </div>
@@ -113,13 +73,13 @@ export default function Team() {
                     setMemberDialog(null);
                 }}
                 title={
-                    memberDialog ? `${memberDialog.firstname} ${memberDialog.lastname}` : 'Loading'
+                    memberDialog ? `${memberDialog.firstName} ${memberDialog.lastName}` : 'Loading'
                 }
             >
                 {memberDialog ? (
                     <>
                         <p>Email: {memberDialog.email ?? "—"}</p>
-                        <p>Phone: {memberDialog.phone ?? "—"}</p>
+                        <p>Phone: {memberDialog.phoneNumber ?? "—"}</p>
                     </>
                 ) : (
                     <p>Loading...</p>

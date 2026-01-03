@@ -12,6 +12,7 @@ export const createProjectSchema = createInsertSchema(projects, {
     // Drizzle expects a string for DATE columns → validate as string . error occurred with coerce date
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
     dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
+    createdByUserId: z.number().int().positive().optional(),
 })
     .refine((data)=>data.dueDate >= data.startDate,{
         message:"dueDate should not be before startDate",
