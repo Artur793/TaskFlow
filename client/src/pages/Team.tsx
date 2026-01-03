@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Modal } from '../components/MemberDialog';
+import { Modal } from '../components/MemberModal';
 
-interface Member {
+interface User {
     id: string;
     firstname: string;
     lastname: string;
@@ -9,53 +9,33 @@ interface Member {
     phone: string;
 }
 
-const projects = [
-    {
-        id: 1,
-        title: 'Website Design',
-        status: 'In Bearbeitung',
-        author: 'Max Mustermann',
-        description: 'Hier können Sie alle Details eingeben',
-        members: [
-            { id: '1', firstname: 'Max', lastname: 'Mustermann', email: "a@gmail.com", phone: "123512342" },
-            { id: '2', firstname: 'Erika', lastname: 'Mustermann', email: "d@gmail.com", phone: "15132151" },
-        ]
-    },
-    {
-        id: 2,
-        title: 'Handy App Entwicklung',
-        status: 'Abgeschlossen',
-        author: 'Erika Mustermann',
-        description: 'Entwicklung einer nativen App für iOS und Android',
-        members: [
-            { id: '3', firstname: 'John', lastname: 'Doe', email: "a@gmail.com", phone: "1234567890" },
-            { id: '4', firstname: 'Jane', lastname: 'Doe', email: "", phone: "1234567890" },
-        ]
-    },
-    {
-        id: 3,
-        title: 'Datenbank Migration',
-        status: 'Geplant',
-        author: 'John Doe',
-        description: 'Migration der alten MySQL-Datenbank zu PostgreSQL',
-        members: [
-            { id: '5', firstname: 'Alice', lastname: 'Smith', email: "b@gmail.com", phone: "1234567890" },
-            { id: '6', firstname: 'Bob', lastname: 'Johnson', email: "c@gmail.com", phone: "1235123125" },
-        ]
-    }
-];
-
-const projectTitles = ['Alle Projekte', ...Array.from(new Set(projects.map(p => p.title)))];
-const authors = ['Alle Autoren', ...Array.from(new Set(projects.map(p => p.author)))];
-const statuses = ['Alle Status', 'Geplant', 'In Bearbeitung', 'Abgeschlossen'];
-
+interface  Project {
+    id: string;
+    title: string;
+    description: string;
+    createdByUserId: string;
+    members: User[];
+}
 
 export default function Team() {
     const [searchTerm, setSearchTerm] = useState('');
     const [selectedProject, setSelectedProject] = useState('Alle Projekte');
     const [selectedAuthor, setSelectedAuthor] = useState('Alle Autoren');
     const [selectedStatus, setSelectedStatus] = useState('Alle Status');
-    const [memberDialog, setMemberDialog] = useState<Member | null>(null);
+    const [memberDialog, setMemberDialog] = useState<User | null>(null);
+
+    const [projects, setProjects] = useState<Project[]>([]);
+
+    useEffect(() => {
+        const fetchUsers = () => {
+            fetch('/api/projects/users/')
+                .then((response) => response.json())
+                .then((data) => setProjects(data))
+                .catch((error) => console.error('Error fetching projects:', error)); 
+        };
+        fetchUsers();  
+        console.log(projects);
+    }, [projects]);
 
     return (
         <div className="space-y-8">

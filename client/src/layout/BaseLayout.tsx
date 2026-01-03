@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Modal} from '../components/MemberDialog';
+import { Modal} from '../components/MemberModal';
 import {
   Home,
   FolderOpen,

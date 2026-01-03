@@ -2,9 +2,6 @@ import { useParams } from "react-router-dom"
 
 export default function Project() {
     const { id } = useParams();
-    const task = [
-
-    ]
 
     return (
         <div className="space-y-8">
