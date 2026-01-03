@@ -9,7 +9,13 @@ export const prepareAuthentication = async (
     const authHeader = req.get("Authorization");
     if (authHeader) {
         try {
-            const token = DI.utils.jwt.verifyToken(authHeader);
+            const tokenString = authHeader.split(" ")[1];
+
+            if (!tokenString) {
+                throw new Error("Token format invalid");
+            }
+
+            const token = DI.utils.jwt.verifyToken(tokenString);
             const user = await DI.repositories.user.getUserById(token.id);
             if (!user) {
                 throw new Error("User not found");

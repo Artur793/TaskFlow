@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react';
 import { Link } from "react-router-dom";
 import { Calendar} from "lucide-react";
+import { useAuth } from '../hooks/useAuth';
 
 // Interfaces für die API-Daten
 interface Task {
@@ -19,56 +20,64 @@ interface Project {
   description: string | null;
   startDate: string;
   dueDate: string;
-  tasks?: Task[]; // Wir erwarten, dass die API Tasks mitliefert (withRelations=true)
+  tasks?: Task[];
 }
 
 export default function Homepage() {
   // States für die Daten
   const [projects, setProjects] = useState<Project[]>([]);
   const [tasks, setTasks] = useState<Task[]>([]);
-  const [userCount, setUserCount] = useState<number>(0);
+  //const [userCount, setUserCount] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        // 1. Projekte laden (inklusive Tasks, falls die API das unterstützt)
-        const projectsRes = await fetch('/api/projects');
-        const projectsData: Project[] = await projectsRes.json();
-        setProjects(projectsData);
+    // Token direkt aus dem AuthContext holen
+    const { accessToken } = useAuth();
 
-        // 2. Alle Tasks laden (für die Gesamtstatistik "Offene Aufgaben" und "Deadlines")
-        const tasksRes = await fetch('/api/tasks');
-        const tasksData: Task[] = await tasksRes.json();
-        setTasks(tasksData);
-
-        // 3. User laden (für die Statistik "Teammitglieder")
-        // Hinweis: Falls es keinen /api/users Endpunkt gibt, der eine Liste zurückgibt, 
-        // müsste dieser Teil angepasst werden. Ich gehe davon aus, dass es ihn gibt.
-        // Falls nicht, setzen wir es vorerst auf 0 oder einen Platzhalter.
-        try {
-            // Annahme: Es gibt einen Endpunkt, der alle User liefert. 
-            // Falls nicht, diesen Block auskommentieren.
-            /* 
-            const usersRes = await fetch('/api/users'); 
-            const usersData = await usersRes.json();
-            setUserCount(usersData.length);
-            */
-            // Fallback, da ich den User-Controller nicht vollständig kenne:
-            setUserCount(3); // Platzhalter oder echte Logik hier einfügen
-        } catch (e) {
-            console.warn("Konnte User nicht laden", e);
+    useEffect(() => {
+      const fetchData = async () => {
+        // Wenn kein Token im Context ist, abbrechen
+        if (!accessToken) {
+          console.error("Kein Token gefunden. Bitte einloggen.");
+          setIsLoading(false);
+          return;
         }
-
-      } catch (error) {
-        console.error("Fehler beim Laden der Daten:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
+  
+        const headers = {
+          'Authorization': `Bearer ${accessToken}`, // Nutze accessToken aus useAuth
+          'Content-Type': 'application/json'
+        };
+  
+        try {
+          // 1. Projekte laden
+          const projectsRes = await fetch('/api/projects/my-projects', { headers });
+          
+          if (projectsRes.ok) {
+              const projectsData = await projectsRes.json();
+              setProjects(projectsData);
+          } else {
+              console.error("Fehler beim Laden der Projekte:", projectsRes.status);
+              setProjects([]);
+          }
+  
+          // 2. Tasks laden
+          const tasksRes = await fetch('/api/tasks', { headers });
+          
+          if (tasksRes.ok) {
+              const tasksData = await tasksRes.json();
+              setTasks(tasksData);
+          } else {
+              setTasks([]);
+          }
+  
+        } catch (error) {
+          console.error("Netzwerkfehler:", error);
+        } finally {
+          setIsLoading(false);
+        }
+      };
+  
+      fetchData();
+    }, [accessToken]);
 
   // --- Berechnungen für die Statistiken ---
 
@@ -124,7 +133,7 @@ export default function Homepage() {
 
         <div className="bg-white rounded-xl shadow-sm p-6 border border-gray-100 hover:shadow-md transition">
           {/* Hier nutzen wir den geladenen UserCount oder einen Fallback */}
-          <div className="text-3xl font-bold text-purple-600">{userCount > 0 ? userCount : '-'}</div>
+          <div className="text-3xl font-bold text-purple-600">{/*userCount*/ 'N/A'}</div>
           <div className="text-sm text-gray-600 mt-1">Teammitglieder</div>
         </div>
 

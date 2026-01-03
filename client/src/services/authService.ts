@@ -83,7 +83,8 @@ export const authService = {
     getCurrentUser: async (userId: number, token: string): Promise<UserProfile> => {
         const response = await apiClient.get<UserProfile>(`/users/${userId}`, {
             headers: {
-                Authorization: token,
+                // HIER WAR DER FEHLER: "Bearer " fehlte
+                Authorization: `Bearer ${token}`, 
             },
         });
         return response.data;

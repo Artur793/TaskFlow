@@ -68,28 +68,40 @@ export class App {
 
         // Projects
 
-        this.app.get("/projects/users/", (req, res) =>
-            this.projectController.getProjectsWithUsers(req, res),
+
+        // 1. "Meine Projekte" (Muss VOR /:id stehen!)
+        this.app.get("/projects/my-projects", verifyAccess, (req, res) => 
+            this.projectController.getUserProjects(req, res)
         );
 
-        this.app.get("/projects", (req, res) =>
-            this.projectController.getProjects(req, res),
+        // 2. Mitglied hinzufügen
+        this.app.post("/projects/:id/members", verifyAccess, (req, res) => 
+            this.projectController.addMemberToProject(req, res)
         );
 
-        this.app.post("/projects", (req, res) =>
-            this.projectController.createProjects(req, res),
+        // 3. Standard CRUD Operationen
+        this.app.get("/projects", verifyAccess, (req, res) => 
+            this.projectController.getProjects(req, res)
         );
 
-        this.app.get("/projects/:id", (req, res) =>
-            this.projectController.getProjectById(req, res),
-        );
-        
-        this.app.patch("/projects/:id", (req, res) =>
-            this.projectController.updateProject(req, res),
+        this.app.post("/projects", verifyAccess, (req, res) => 
+            this.projectController.createProjects(req, res)
         );
 
-        this.app.delete("/projects/:id", (req, res) =>
-            this.projectController.delete_Project(req, res),
+        this.app.get("/projects/:id", verifyAccess, (req, res) => 
+            this.projectController.getProjectById(req, res)
+        );
+
+        this.app.patch("/projects/:id", verifyAccess, (req, res) => 
+            this.projectController.updateProject(req, res)
+        );
+
+        this.app.delete("/projects/:id", verifyAccess, (req, res) => 
+            this.projectController.delete_Project(req, res)
+        );
+
+        this.app.delete("/projects/:id/members/:userId", verifyAccess, (req, res) => 
+            this.projectController.removeMemberFromProject(req, res)
         );
         
 
