@@ -15,6 +15,13 @@
       "when": 1765277635533,
       "tag": "0001_loose_stature",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1767387167897,
+      "tag": "0002_puzzling_wallflower",
+      "breakpoints": true
     }
   ]
 }
