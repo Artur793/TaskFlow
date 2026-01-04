@@ -1,10 +1,9 @@
-import { eq } from "drizzle-orm"
-// eq is a helper function to build SQL WHERE clauses (e.g. Where id = ...)
+import { eq, or, and} from "drizzle-orm"
 import {Database} from "../db"
-// import the drizzle database instance (connection to postgres)
 import { projects } from "../schema/projects.schema"
 import { CreateProject, UpdateProject} from "../../validation/project.validation";
-//utility types to automatically infer Typescript types from table definitions
+import { projectMembers } from "../schema/projectMembers.schema";
+
 
 export class ProjectRepository  {
     constructor(private readonly db: Database) {}
@@ -24,10 +23,75 @@ export class ProjectRepository  {
         })
     }
 
+    async getProjectsByUserId(userId: number) {
+        return await this.db.select({
+            id: projects.id,
+            title: projects.title,
+            startDate: projects.startDate,
+            dueDate: projects.dueDate,
+            description: projects.description,
+            createdByUserId: projects.createdByUserId,
+            createdAt: projects.createdAt,
+            updatedAt: projects.updatedAt
+        })
+        .from(projects)
+        // Left Join, um zu prüfen, ob der User in der Member-Tabelle steht
+        .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
+        .where(
+            or(
+                // Bedingung 1: User ist der Ersteller (Owner)
+                eq(projects.createdByUserId, userId),
+                // Bedingung 2: User ist als Mitglied eingetragen
+                eq(projectMembers.userId, userId)
+            )
+        )
+        // Group By ist wichtig, falls ein User Owner UND Member wäre (sollte nicht passieren, aber sicher ist sicher),
+        // damit das Projekt nicht doppelt in der Liste auftaucht.
+        .groupBy(projects.id);
+    }
+
+    async addProjectMember(projectId: number, userId: number) {
+       
+        await this.db.insert(projectMembers)
+            .values({
+                projectId,
+                userId
+            })
+            .onConflictDoNothing(); 
+    }
+
+    async removeProjectMember(projectId: number, userId: number) {
+        await this.db.delete(projectMembers)
+            .where(
+                and(
+                    eq(projectMembers.projectId, projectId),
+                    eq(projectMembers.userId, userId)
+                )
+            );
+    }
+
+    async isUserMemberOrOwner(projectId: number, userId: number): Promise<boolean> {
+        const result = await this.db.select({ id: projects.id })
+            .from(projects)
+            .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
+            .where(
+                and(
+                    eq(projects.id, projectId),
+                    or(
+                        eq(projects.createdByUserId, userId),
+                        eq(projectMembers.userId, userId)
+                    )
+                )
+            )
+            .limit(1);
+
+        return result.length > 0;
+    }
+
     async create_Project(data: CreateProject) {
         const [project] = await this.db.insert(projects)
             .values(data)
-            .returning(); // return the inserted row
+            .returning();
         return project;
     }
 
