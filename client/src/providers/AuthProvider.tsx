@@ -29,6 +29,7 @@ type AuthContextType = {
     login: (loginData: LoginRequest) => Promise<void>;
     register: (registerData: RegisterRequest) => Promise<void>;
     clearMessage: () => void;
+    updateUserInContext: (user: User) => void;
   };
 };
 
@@ -168,6 +169,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const updateUserInContext = (updatedUser: User) => {
+    setUser(updatedUser);
+  }
+
   const value: AuthContextType = {
     user,
     accessToken,
@@ -179,6 +184,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       login: onLogin,
       register: onRegister,
       clearMessage: () => setMessage(null),
+      updateUserInContext,
     },
   };
 

@@ -1,7 +1,11 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
+<<<<<<< HEAD
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+=======
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+>>>>>>> 1fb0ac9ac1fa80c44ad6373967d0d387e31e6082
 import { useAuth } from '../hooks/useAuth';
 import { Modal} from '../components/MemberModal';
 import {
@@ -26,6 +30,7 @@ const navigation = [
 
 export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate()
 
   const { user, actions, isLoggedIn } = useAuth();
   const [ openProfile, setOpenProfile ] = useState<boolean>(false);
@@ -80,8 +85,13 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
           </nav>
 
           {/* User + Logout unten */}
-          <div className="border-t border-gray-800 p-4" >
-            <div className="mt-4 px-1 py-1 rounded-lg flex items-center gap-3 round-lg font-medium cursor-pointer hover:bg-gray-800 transition-color" onClick = {() => {setOpenProfile(true)}}>
+
+          <div className="border-t border-gray-800 p-4">
+            <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                className="flex w-full items-center gap-3 text-left"
+            >
               <div className="shrink-0">
                 {avatarUrl ? (
                     <img
@@ -100,7 +110,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                   {displayName}
                 </p>
               </div>
-            </div>
+            </button>
 
             {isLoggedIn && (
                 <button
