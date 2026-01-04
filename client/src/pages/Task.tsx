@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import { useAuth } from "../providers/AuthProvider";
+import { useAuth } from "../providers/useAuth";
 import { getTaskById, type Task } from "../api/tasks.api";
 import { getProjectById, type Project } from "../api/projects.api";
 import {
@@ -48,7 +48,7 @@ export default function TaskPage() {
 
     function getAuthorLabel(authorUserId: number) {
         if (user && Number(user.id) === authorUserId) {
-            return user.vorname ?? "Du";
+            return user.firstName ?? "Du";
         }
         return `User #${authorUserId}`;
     }

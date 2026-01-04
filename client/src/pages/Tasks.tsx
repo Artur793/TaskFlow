@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 
 import { getTasksForUser } from "../api/tasks.api";
 import type { Task } from "../api/tasks.api";
-import { useAuth } from "../providers/AuthProvider";
+import { useAuth } from "../providers/useAuth";
 
 export default function Tasks() {
     const { user } = useAuth();
@@ -19,6 +19,13 @@ export default function Tasks() {
         useState<number | "all">("all");
     const [selectedStatus, setSelectedStatus] =
         useState<"all" | Task["status"]>("all");
+
+    const projects = useMemo(() => {
+        const ids = new Set<number>();
+        tasks.forEach((task) => ids.add(task.projectId));
+        return Array.from(ids);
+    }, [tasks]);
+
 
     // ===== Daten laden =====
     useEffect(() => {
@@ -47,13 +54,7 @@ export default function Tasks() {
     }
 
     // ===== Projekt-IDs aus Tasks extrahieren =====
-    const projects = useMemo(() => {
-        const ids = new Set<number>();
-        tasks.forEach((task) => ids.add(task.projectId));
-        return Array.from(ids);
-    }, [tasks]);
-
-    // ===== Filterlogik =====
+        // ===== Filterlogik =====
     const filteredTasks = tasks.filter((task) => {
         const title = task.title ?? "";
 

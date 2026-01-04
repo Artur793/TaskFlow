@@ -19,7 +19,7 @@ export default function Team() {
             setProjects(data);
         });
 
-    }, [projects, searchTerm]);
+    }, [searchTerm]);
 
     return (
         <div className="space-y-8">
@@ -58,7 +58,7 @@ export default function Team() {
                             className='hover:underline cursor-pointer text-gray-700' 
                             onClick = {() => {navigate(`/project/${project.id}`)}}
                         >{project.title}</span></h3>
-                        <p className="text-gray-700">Description: {project.description}</p>
+                        {project.description && (<p className="text-gray-700">Description: {project.description}</p>)}
                         <p className="text-gray-700">Author: <span
                             className="font-medium cursor-pointer hover:underline"
                             onClick={() => {setMemberDialog({

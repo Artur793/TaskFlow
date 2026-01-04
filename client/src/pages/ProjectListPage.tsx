@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 import { createProject, getProjects } from '../api/projects.api';
-import type { Project as ProjectType } from '../api/projects.api';
+import type { Project, Project as ProjectType } from '../api/projects.api';
 import ProjectListForm, {type ProjectFormData} from '../components/ProjectListForm';
 import DeleteProjectButton from '../components/DeleteProjectButton';
 
@@ -78,12 +78,13 @@ export default function Projects() {
       }
 
       const newProject = await response;
+      console.log(newProject);
 
       // Das neue Projekt zur Liste hinzufügen, damit man nicht neu laden muss
       // Wir fügen es am Anfang der Liste hinzu, damit man es sofort sieht
       // Hinweis: Wir müssen sicherstellen, dass newProject dem Project Interface entspricht
       // Da die API Tasks evtl. noch nicht zurückgibt, fügen wir ein leeres Array hinzu
-      setProjects(prev => [{ ...newProject, tasks: [] }, ...prev]);
+      setProjects(prev => [{...newProject, tasks: []}, ...prev]);
       
     } catch (err) {
       console.error(err);

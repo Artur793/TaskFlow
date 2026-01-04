@@ -1,8 +1,9 @@
 import {createInsertSchema, createSelectSchema} from "drizzle-zod"
-import {z} from "zod"
+import type { InferInsertModel } from "drizzle-orm";
+import {Infer, z} from "zod"
 import {projects} from "../database/schema/projects.schema";
 
-export  const selectProjectSchema = createSelectSchema(projects);
+export const selectProjectSchema = createSelectSchema(projects);
 // creates a zod schema that matches the shape of rows returned when selecting from "projects"
 // useful for validating data coming out of the database
 // more useful for generating Typescript type with z.infer instead of writing interfaces
@@ -46,3 +47,4 @@ export type CreateProject = z.infer<typeof createProjectSchema>
 // typescript type representing a valid input for creating a project
 export type UpdateProject = z.infer<typeof updateProjectSchema>
 // typescript representing a valid input for updating a project
+export type dbCreateProject = InferInsertModel<typeof projects>

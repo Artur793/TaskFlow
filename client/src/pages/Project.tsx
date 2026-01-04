@@ -6,7 +6,6 @@ import DeleteProjectButton from '../components/DeleteProjectButton';
 import { getProjectById } from '../api/projects.api';
 import type { Project } from '../api/projects.api';
 import { createTask } from '../api/tasks.api';
-import type { Task } from '../api/tasks.api';
 
 export default function Project() {
   const { id } = useParams<{ id: string }>();

@@ -1,12 +1,13 @@
-import { eq, or, and, like, sql} from "drizzle-orm"
+import { eq, or, and, like, sql } from "drizzle-orm"
 import {Database} from "../db"
 import { projects } from "../schema/projects.schema"
-import { CreateProject, UpdateProject} from "../../validation/project.validation";
+import { CreateProject, UpdateProject, dbCreateProject } from "../../validation/project.validation";
 import { projectMembers } from "../schema/projectMembers.schema";
 import { users } from "../schema/users.schema";
 import { tasks } from "../schema/tasks.schema";
 import { taskAssignments } from "../schema/taskAssignments.schema";
 import { alias } from "drizzle-orm/pg-core";
+
 
 export interface ProjectFilter {
     searchTerm?: string,
@@ -94,16 +95,8 @@ export class ProjectRepository  {
         return result.length > 0;
     }
 
-    async create_Project(data: CreateProject) {
-        const [project] = await this.db.insert(projects)
-            .values({
-                title: data.title,
-                description: data.description,
-                startDate: data.startDate,
-                dueDate: data.dueDate,
-                createdByUserId: data.createdByUserId,
-            })
-            .returning();
+    async create_Project(data: dbCreateProject) { 
+        const project = await this.db.insert(projects).values(data).returning();
         return project;
     }
 
