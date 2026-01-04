@@ -13,6 +13,7 @@ type AuthContextType = {
         login: (loginData: LoginRequest) => Promise<void>;
         register: (registerData: RegisterRequest) => Promise<void>;
         clearMessage: () => void;
+        updateUserInContext: (user: User) => void;
     };
 };
 

@@ -53,6 +53,9 @@ export class App {
         this.app.patch("/users/:id", verifyAccess, (req, res) =>
             this.userController.updateUser(req, res),
         );
+        this.app.patch("/users/:id/password", verifyAccess, (req, res) =>
+            this.userController.changePassword(req, res),
+        );
 
         // Projects
 

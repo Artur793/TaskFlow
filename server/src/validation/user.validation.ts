@@ -1,4 +1,4 @@
-import { createInsertSchema, createSelectSchema } from "drizzle-zod";
+import { createInsertSchema, createSelectSchema, createUpdateSchema } from "drizzle-zod";
 import { z } from "zod";
 import { users } from "../database/schema/users.schema";
 
@@ -27,11 +27,11 @@ export const createUserSchema = registerSchema
         passwordHash: z.string(),
     });
 
-export const updateUserSchema = createInsertSchema(users, {
-    firstName: z.string().min(1).optional(),
-    lastName: z.string().min(1).optional(),
-    imageUrl: z.url().optional(),
-    phoneNumber: z.string().optional(),
+export const updateUserSchema = createUpdateSchema(users, {
+    firstName: (schema) => schema.min(1),
+    lastName: (schema) => schema.min(1),
+    imageUrl: (schema) => schema.optional(),
+    phoneNumber: (schema) => schema.optional(),
 });
 
 // --------- TYPES ---------
