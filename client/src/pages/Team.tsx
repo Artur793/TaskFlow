@@ -15,9 +15,10 @@ export default function Team() {
         const projects = getProjectsWithUsers();
         projects.then((data) => {
             setProjects(data);
+            console.log(data);
         });
-    }, [projects]);
 
+    }, [projects]);
 
     return (
         <div className="space-y-8">
@@ -53,11 +54,22 @@ export default function Team() {
                 {projects.map((project) => (
                     <div key={project.id} className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow hover:bg-gray-100">
                         <h3 className="text-xl font-semibold text-gray-900">{project.title}</h3>
-                        {project.members.map((member) => (
-                            <div key={member.id} className="text-gray-700" onClick={() => {setMemberDialog(member)}} style={{ cursor: 'pointer' }}>
-                                {member.firstName} {member.lastName}
+                        <p className="text-gray-700">Description: {project.description}</p>
+                        <p className="text-gray-700">Author: <span
+                            className="font-medium cursor-pointer hover:underline"
+                            onClick={() => {setMemberDialog({
+                                id: project.createdByUserId,
+                                firstName: project.creatorFirstName,
+                                lastName: project.creatorLastName,
+                                email: project.creatorEmail,
+                                phoneNumber: project.creatorPhoneNumber,
+                            })}}
+                            >{project.creatorFirstName} {project.creatorLastName}</span></p>
+                        {project.members && project.members.length > 0 && (project.members.map((member) => (
+                            <div key={member.id} className="text-gray-700 cursor-pointer hover:underline" onClick={() => {setMemberDialog(member)}} style={{ cursor: 'pointer' }}>
+                                -   {member.firstName} {member.lastName}
                             </div>
-                        ))}
+                        )))}
                     </div>
                 ))}
 

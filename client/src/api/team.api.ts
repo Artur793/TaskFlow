@@ -13,6 +13,10 @@ export type Project = {
     title: string;
     description: string;
     createdByUserId: number;
+    creatorFirstName: string;
+    creatorLastName: string;
+    creatorEmail: string;
+    creatorPhoneNumber: string;
     startDate: string;
     dueDate: string;
     members: User[];

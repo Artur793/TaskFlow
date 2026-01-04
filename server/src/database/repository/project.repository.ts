@@ -6,6 +6,7 @@ import { projectMembers } from "../schema/projectMembers.schema";
 import { users } from "../schema/users.schema";
 import { tasks } from "../schema/tasks.schema";
 import { taskAssignments } from "../schema/taskAssignments.schema";
+import { alias } from "drizzle-orm/pg-core";
 
 export class ProjectRepository  {
     constructor(private readonly db: Database) {}
@@ -116,17 +117,25 @@ export class ProjectRepository  {
     }
  
     async getProjectsWithUsersByUser(userId: number) {
+
+        const creator = alias(users, "creator"); 
+
         let rows =  await this.db.select({
             projectId: projects.id,
             projectTitle: projects.title,
             description: projects.description,
             createdByUserId: projects.createdByUserId,
+            creatorFirstName: creator.firstName,
+            creatorLastName: creator.lastName,
+            creatorEmail: creator.email,
+            creatorPhoneNumber: creator.phoneNumber,
             userId: users.id,
             firstName: users.firstName,
             lastName: users.lastName,
             email: users.email,
             phoneNumber: users.phoneNumber,
         }).from(projects)
+        .leftJoin(creator, eq(projects.createdByUserId, creator.id))
         .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
         .leftJoin(users, eq(projectMembers.userId, users.id))
         // Um auch den Project Owner zu bekommen, der ja nicht in der Member-Tabelle steht
@@ -146,6 +155,10 @@ export class ProjectRepository  {
                     title: row.projectTitle,
                     description: row.description,
                     createdByUserId: row.createdByUserId,
+                    creatorFirstName: row.creatorFirstName,
+                    creatorLastName: row.creatorLastName,
+                    creatorEmail: row.creatorEmail,
+                    creatorPhoneNumber: row.creatorPhoneNumber,
                     members: [],
                 });
             }
