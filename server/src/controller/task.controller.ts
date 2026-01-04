@@ -5,13 +5,13 @@ import {
     createTaskSchema,
     updateTaskSchema,
 } from "../validation/task.validation";
-import { ProjectRepository } from '../database/repository/project.repository';
+import { ProjectMemberRepository} from '../database/repository/projectMembers.repository';
 
 export class TaskController {
     constructor(
         private readonly taskRepository: TaskRepository,
         private readonly taskAssignmentRepository: TaskAssignmentRepository,
-        private readonly projectRepository: ProjectRepository,
+        private readonly projectMemberRepository: ProjectMemberRepository,
     ) {}
 
     //Get /task?projectId=1&withRelations=true
@@ -50,8 +50,7 @@ export class TaskController {
              return res.status(401).json({ errors: 'Unauthorized' });
         }
 
-        // NEU: Check - Darf der User in diesem Projekt Tasks erstellen?
-        const hasAccess = await this.projectRepository.isUserMemberOrOwner(data.projectId, userId);
+        const hasAccess = await this.projectMemberRepository.isMember(data.projectId, userId);
 
         if (!hasAccess) {
             return res.status(403).json({ 

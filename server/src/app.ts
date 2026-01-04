@@ -7,6 +7,8 @@ import { UserController } from "./controller/user.controller";
 import { TaskController } from "./controller/task.controller";
 import { CommentController } from "./controller/comment.controller";
 import { TaskAssignmentController } from "./controller/taskAssignment.controller";
+import { ProjectMembersController } from "./controller/projectMembers.controller";
+
 import { prepareAuthentication, verifyAccess } from "./middleware/auth.middleware";
 
 export class App {
@@ -19,6 +21,7 @@ export class App {
         private readonly taskController: TaskController,
         private readonly commentController: CommentController,
         private readonly taskAssignmentController: TaskAssignmentController,
+        private readonly projectMembersController: ProjectMembersController,
     ) {
         this.app = express();
         this.registerMiddlewares();
@@ -64,9 +67,24 @@ export class App {
             this.projectController.getUserProjects(req, res)
         );
 
-        // 2. Mitglied hinzufügen
-        this.app.post("/projects/:id/members", verifyAccess, (req, res) => 
-            this.projectController.addMemberToProject(req, res)
+        // Mitglieder abrufen
+        this.app.get("/projects/:projectId/members", verifyAccess, (req, res) => 
+            this.projectMembersController.getMembers(req, res)
+        );
+
+        // Prüfen ob User Mitglied ist
+        this.app.get("/projects/:projectId/members/:userId", verifyAccess, (req, res) => 
+            this.projectMembersController.checkMembership(req, res)
+        );
+
+        // Mitglied hinzufügen
+        this.app.post("/projects/:projectId/members", verifyAccess, (req, res) => 
+            this.projectMembersController.addMember(req, res)
+        );
+
+        // Mitglied entfernen
+        this.app.delete("/projects/:projectId/members/:userId", verifyAccess, (req, res) => 
+            this.projectMembersController.removeMember(req, res)
         );
 
         // 3. Standard CRUD Operationen
@@ -88,10 +106,6 @@ export class App {
 
         this.app.delete("/projects/:id", verifyAccess, (req, res) => 
             this.projectController.delete_Project(req, res)
-        );
-
-        this.app.delete("/projects/:id/members/:userId", verifyAccess, (req, res) => 
-            this.projectController.removeMemberFromProject(req, res)
         );
 
         // Tasks

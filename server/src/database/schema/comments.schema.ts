@@ -12,7 +12,7 @@ import { users } from "./users.schema";
 export const comments = pgTable("comments", {
     id: primaryId(),
     taskId: integer("task_id")
-        .references(() => tasks.id)
+        .references(() => tasks.id, { onDelete: "cascade" })
         .notNull(),
     authorUserId: integer("author_user_id")
         .references(() => users.id)
