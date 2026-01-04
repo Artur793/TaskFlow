@@ -1,6 +1,6 @@
 // src/components/BaseLayout.tsx
 import type { ReactNode } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import {
   Home,
@@ -24,6 +24,7 @@ const navigation = [
 
 export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
+  const navigate = useNavigate()
 
   const { user, actions, isLoggedIn } = useAuth();
 
@@ -78,7 +79,11 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
 
           {/* User + Logout unten */}
           <div className="border-t border-gray-800 p-4">
-            <div className="flex items-center gap-3">
+            <button
+                type="button"
+                onClick={() => navigate("/profile")}
+                className="flex w-full items-center gap-3 text-left"
+            >
               <div className="shrink-0">
                 {avatarUrl ? (
                     <img
@@ -97,7 +102,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                   {displayName}
                 </p>
               </div>
-            </div>
+            </button>
 
             {isLoggedIn && (
                 <button
