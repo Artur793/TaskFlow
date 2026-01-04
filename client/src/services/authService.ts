@@ -40,6 +40,13 @@ export type RegisterResponse = {
     };
 };
 
+export type UpdateUserRequest = {
+    firstName?: string;
+    lastName?: string;
+    imageUrl?: string;
+    phoneNumber?: string;
+};
+
 export type UserProfile = {
     id: number;
     firstName: string;
@@ -83,10 +90,34 @@ export const authService = {
     getCurrentUser: async (userId: number, token: string): Promise<UserProfile> => {
         const response = await apiClient.get<UserProfile>(`/users/${userId}`, {
             headers: {
-                // HIER WAR DER FEHLER: "Bearer " fehlte
-                Authorization: `Bearer ${token}`, 
+                Authorization: token,
             },
         });
         return response.data;
+    },
+
+    updateUser: async (userId: number, token: string, data: UpdateUserRequest): Promise<UserProfile> => {
+        const response = await apiClient.patch<UserProfile>(`/users/${userId}`, data, {
+            headers: {
+                Authorization: token,
+            },
+        });
+        return response.data;
+    },
+
+    changePassword: async (
+        userId: number,
+        token: string,
+        newPassword: string
+    ): Promise<void> => {
+        await apiClient.patch(
+            `/users/${userId}/password`,
+            { newPassword },
+            {
+                headers: {
+                    Authorization: token,
+                },
+            }
+        );
     },
 };

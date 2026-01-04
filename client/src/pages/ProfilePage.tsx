@@ -1,0 +1,256 @@
+import { useEffect, useState } from "react";
+import { useAuth } from "../hooks/useAuth";
+import { authService } from "../services/authService";
+import { getZxcvbn } from "../utils/zxcvbn-setup";
+
+type PasswordStrength = {
+    text: string;
+    color: string;
+};
+
+function getPasswordStrength(password: string): PasswordStrength | null {
+    if (!password) return null;
+
+    const zxcvbn = getZxcvbn();
+    const result = zxcvbn(password);
+    const score = result.score;
+
+    if (password.length < 8 || score <= 1) {
+        return { text: "Passwortstärke: Schwach", color: "text-red-600" };
+    }
+
+    if (score === 2) {
+        return { text: "Passwortstärke: Mittel", color: "text-yellow-500" };
+    }
+
+    return { text: "Passwortstärke: Stark", color: "text-green-600" };
+}
+
+export default function ProfilePage() {
+    const { user, accessToken, actions } = useAuth();
+
+    const [firstName, setFirstName] = useState(user?.firstName ?? "");
+    const [lastName, setLastName] = useState(user?.lastName ?? "");
+    const [email] = useState(user?.email ?? "");
+    const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber ?? "");
+    const [imageUrl, setImageUrl] = useState(user?.imageUrl ?? "");
+
+    const [newPassword, setNewPassword] = useState("");
+    const [passwordStrength, setPasswordStrength] = useState<PasswordStrength | null>(null);
+
+    const [isSaving, setIsSaving] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string | null>(null);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    // Sync local state when user changes (e.g. on refresh)
+    useEffect(() => {
+        if (user) {
+            setFirstName(user.firstName);
+            setLastName(user.lastName);
+            setPhoneNumber(user.phoneNumber ?? "");
+            setImageUrl(user.imageUrl ?? "");
+        }
+    }, [user]);
+
+    if (!user || !accessToken) {
+        return null; // ProtectedRoute should prevent this
+    }
+
+    const handlePasswordChange = (value: string) => {
+        setNewPassword(value);
+        const strength = getPasswordStrength(value);
+        setPasswordStrength(strength);
+    };
+
+    const handleDiscard = () => {
+        if (!user) return;
+        setFirstName(user.firstName);
+        setLastName(user.lastName);
+        setPhoneNumber(user.phoneNumber ?? "");
+        setImageUrl(user.imageUrl ?? "");
+        setNewPassword("");
+        setPasswordStrength(null);
+        setSuccessMessage(null);
+        setErrorMessage(null);
+    };
+
+    const handleSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setIsSaving(true);
+        setSuccessMessage(null);
+        setErrorMessage(null);
+
+        try {
+            const updated = await authService.updateUser(user.id, accessToken, {
+                firstName,
+                lastName,
+                phoneNumber: phoneNumber || undefined,
+                imageUrl: imageUrl || undefined,
+            });
+
+            if (newPassword) {
+                await authService.changePassword(user.id, accessToken, newPassword);
+            }
+
+            actions.updateUserInContext(updated);
+
+            setSuccessMessage("Änderungen wurden erfolgreich gespeichert.");
+            setNewPassword("");
+            setPasswordStrength(null);
+        } catch (err) {
+            setErrorMessage("Fehler beim Speichern der Änderungen.");
+            console.error(err);
+        } finally {
+            setIsSaving(false);
+        }
+    };
+
+    return (
+        <div className="max-w-2xl mx-auto space-y-8">
+            <h1 className="text-2xl font-bold">Profil</h1>
+
+            {successMessage && (
+                <div className="rounded-md bg-green-50 p-3 text-sm text-green-800">
+                    {successMessage}
+                </div>
+            )}
+
+            {errorMessage && (
+                <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+                    {errorMessage}
+                </div>
+            )}
+
+            <form onSubmit={handleSave} className="space-y-6">
+                {/* Avatar + Bild-URL bearbeiten */}
+                <div className="flex items-center gap-4">
+                    <div className="relative">
+                        {imageUrl ? (
+                            <img
+                                src={imageUrl}
+                                alt={`${firstName} ${lastName}`}
+                                className="h-20 w-20 rounded-full object-cover"
+                            />
+                        ) : (
+                            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300 text-2xl font-semibold text-gray-700">
+                                {firstName?.[0] ?? "U"}
+                            </div>
+                        )}
+                    </div>
+                    <div className="flex-1">
+                        <label htmlFor="imageUrl" className="block text-sm font-medium text-gray-700">
+                            Profilbild-URL
+                        </label>
+                        <input
+                            id="imageUrl"
+                            type="url"
+                            value={imageUrl}
+                            onChange={(e) => setImageUrl(e.target.value)}
+                            className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
+                            placeholder="https://..."
+                        />
+                        <p className="mt-1 text-xs text-gray-500">
+                            Füge hier die URL zu deinem Profilbild ein.
+                        </p>
+                    </div>
+                </div>
+
+                {/* Persönliche Daten */}
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+                            Vorname
+                        </label>
+                        <input
+                            id="firstName"
+                            type="text"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
+                            className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
+                            required
+                        />
+                    </div>
+                    <div>
+                        <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+                            Nachname
+                        </label>
+                        <input
+                            id="lastName"
+                            type="text"
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
+                            className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
+                            required
+                        />
+                    </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div>
+                        <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                            E-Mail
+                        </label>
+                        <input
+                            id="email"
+                            type="email"
+                            value={email}
+                            disabled
+                            className="mt-1 block w-full rounded-md border-gray-300 bg-gray-100 px-2 py-1 shadow-sm"
+                        />
+                    </div>
+                    <div>
+                        <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
+                            Telefonnummer
+                        </label>
+                        <input
+                            id="phoneNumber"
+                            type="tel"
+                            value={phoneNumber}
+                            onChange={(e) => setPhoneNumber(e.target.value)}
+                            className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
+                            placeholder="+49 123 456789"
+                        />
+                    </div>
+                </div>
+
+                {/* Passwort ändern */}
+                <div>
+                    <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
+                        Neues Passwort
+                    </label>
+                    <input
+                        id="newPassword"
+                        type="password"
+                        value={newPassword}
+                        onChange={(e) => handlePasswordChange(e.target.value)}
+                        className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
+                        placeholder="Leer lassen, um das Passwort nicht zu ändern"
+                    />
+                    {passwordStrength && (
+                        <p className={`mt-1 text-sm ${passwordStrength.color}`}>
+                            {passwordStrength.text}
+                        </p>
+                    )}
+                </div>
+
+                {/* Buttons */}
+                <div className="flex justify-end gap-3">
+                    <button
+                        type="button"
+                        onClick={handleDiscard}
+                        className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                    >
+                        Änderungen verwerfen
+                    </button>
+                    <button
+                        type="submit"
+                        disabled={isSaving}
+                        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-70"
+                    >
+                        {isSaving ? "Speichern..." : "Änderungen übernehmen"}
+                    </button>
+                </div>
+            </form>
+        </div>
+    );
+}

@@ -7,16 +7,13 @@ export const prepareAuthentication = async (
     next: NextFunction,
 ) => {
     const authHeader = req.get("Authorization");
+
     if (authHeader) {
         try {
-            const tokenString = authHeader.split(" ")[1];
-
-            if (!tokenString) {
-                throw new Error("Token format invalid");
-            }
-
-            const token = DI.utils.jwt.verifyToken(tokenString);
+            // The whole header as the token
+            const token = DI.utils.jwt.verifyToken(authHeader);
             const user = await DI.repositories.user.getUserById(token.id);
+
             if (!user) {
                 throw new Error("User not found");
             }
@@ -27,6 +24,7 @@ export const prepareAuthentication = async (
             console.error("Auth error:", err);
         }
     }
+
     next();
 };
 
