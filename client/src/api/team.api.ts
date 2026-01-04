@@ -25,6 +25,6 @@ export type Project = {
 /** GET /projects/users
  * Projekte mit zugehörigen Benutzern laden
  */
-export function getProjectsWithUsers() {
-    return apiFetch<Project[]>(`/projects/users/`);
+export function getProjectsWithUsers(searchTerm: string) {
+    return apiFetch<Project[]>(`/projects/users${searchTerm ? `?search=${searchTerm}` : ""}`);
 }

@@ -69,7 +69,7 @@ export class App {
         // Projects
 
         // Projects mit mitglieder 
-        this.app.get("/projects/users/", verifyAccess, (req, res) => 
+        this.app.get("/projects/users", verifyAccess, (req, res) => 
             this.projectController.getProjectsWithUsers(req, res)
         );
 

@@ -1,6 +1,7 @@
 import { Request , Response } from 'express';
-import { ProjectRepository} from "../database/repository/project.repository";
+import { ProjectRepository, ProjectFilter } from "../database/repository/project.repository";
 import { createProjectSchema, updateProjectSchema} from "../validation/project.validation";
+
 
 //controller class that handles HTTP requests for projects
 export class CreateProjectController {
@@ -177,16 +178,17 @@ export class CreateProjectController {
         }
     }
 
-    // GET /pojeccts/users/
+    // GET /pojects/users/
     async getProjectsWithUsers(req: Request, res: Response): Promise<void> {
-        const userId = req.user?.id
-        
+        const userId = req.user?.id;
+        const searchTerm = req.query.search ? String(req.query.search) : "";
+
         if (!userId) {
             res.status(401).json({ errors: 'Unauthorized: User not logged in' });
             return;
         }
 
-        const rows = await this.projectRepository.getProjectsWithUsersByUser(userId);
+        const rows = await this.projectRepository.getProjectsWithUsersByUser(userId, searchTerm);
         res.send(rows);
     }
 }

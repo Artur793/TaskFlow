@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Modal } from '../components/MemberModal';
 import { getProjectsWithUsers } from '../api/team.api';
 import type {Project, User} from '../api/team.api';
+import { useNavigate } from 'react-router-dom';
 
 export default function Team() {
     const [searchTerm, setSearchTerm] = useState('');
@@ -10,15 +11,15 @@ export default function Team() {
 
     const [projects, setProjects] = useState<Project[]>([]);
     const statuses = ['Alle Status', 'Offen', 'In Bearbeitung', 'Abgeschlossen'];
+    const navigate = useNavigate();
 
     useEffect(() => {
-        const projects = getProjectsWithUsers();
+        const projects = getProjectsWithUsers(searchTerm);
         projects.then((data) => {
             setProjects(data);
-            console.log(data);
         });
 
-    }, [projects]);
+    }, [projects, searchTerm]);
 
     return (
         <div className="space-y-8">
@@ -53,7 +54,10 @@ export default function Team() {
             <div className="flex flex-col gap-4">
                 {projects.map((project) => (
                     <div key={project.id} className="flex flex-col gap-4 rounded-lg bg-white p-6 shadow hover:bg-gray-100">
-                        <h3 className="text-xl font-semibold text-gray-900">{project.title}</h3>
+                        <h3 className="text-xl font-semibold text-gray-900"><span
+                            className='hover:underline cursor-pointer text-gray-700' 
+                            onClick = {() => {navigate(`/project/${project.id}`)}}
+                        >{project.title}</span></h3>
                         <p className="text-gray-700">Description: {project.description}</p>
                         <p className="text-gray-700">Author: <span
                             className="font-medium cursor-pointer hover:underline"

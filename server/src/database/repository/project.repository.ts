@@ -1,4 +1,4 @@
-import { eq, or, and} from "drizzle-orm"
+import { eq, or, and, like, sql} from "drizzle-orm"
 import {Database} from "../db"
 import { projects } from "../schema/projects.schema"
 import { CreateProject, UpdateProject} from "../../validation/project.validation";
@@ -7,6 +7,10 @@ import { users } from "../schema/users.schema";
 import { tasks } from "../schema/tasks.schema";
 import { taskAssignments } from "../schema/taskAssignments.schema";
 import { alias } from "drizzle-orm/pg-core";
+
+export interface ProjectFilter {
+    searchTerm?: string,
+}
 
 export class ProjectRepository  {
     constructor(private readonly db: Database) {}
@@ -116,19 +120,30 @@ export class ProjectRepository  {
             .where(eq(projects.id, id));
     }
  
-    async getProjectsWithUsersByUser(userId: number) {
+    async getProjectsWithUsersByUser(userId: number, searchTerm = "") {
+
+        const lowerSearch = searchTerm.toLowerCase();
 
         const creator = alias(users, "creator"); 
+        let conditions = []
+
+        if (searchTerm) {
+            conditions.push(like(sql`LOWER(${creator.firstName} || ' ' || ${creator.lastName})`, `%${lowerSearch}%`)); 
+            conditions.push(like(sql`LOWER(${users.firstName} || ' ' || ${users.lastName})`, `%${lowerSearch}%`)); 
+            conditions.push(like(sql`LOWER(${projects.title})`, `%${lowerSearch}%`));
+        }
 
         let rows =  await this.db.select({
             projectId: projects.id,
             projectTitle: projects.title,
             description: projects.description,
+
             createdByUserId: projects.createdByUserId,
             creatorFirstName: creator.firstName,
             creatorLastName: creator.lastName,
             creatorEmail: creator.email,
             creatorPhoneNumber: creator.phoneNumber,
+
             userId: users.id,
             firstName: users.firstName,
             lastName: users.lastName,
@@ -140,9 +155,12 @@ export class ProjectRepository  {
         .leftJoin(users, eq(projectMembers.userId, users.id))
         // Um auch den Project Owner zu bekommen, der ja nicht in der Member-Tabelle steht
         .where(
-            or(
-                eq(projects.createdByUserId, userId),
-                eq(projectMembers.userId, userId)
+            and(
+                searchTerm ? or(...conditions) : undefined,
+                or(
+                    eq(projects.createdByUserId, userId),
+                    eq(projectMembers.userId, userId)
+                )
             )
         )
 
@@ -154,11 +172,13 @@ export class ProjectRepository  {
                     id: row.projectId,
                     title: row.projectTitle,
                     description: row.description,
+
                     createdByUserId: row.createdByUserId,
                     creatorFirstName: row.creatorFirstName,
                     creatorLastName: row.creatorLastName,
                     creatorEmail: row.creatorEmail,
                     creatorPhoneNumber: row.creatorPhoneNumber,
+
                     members: [],
                 });
             }

@@ -80,8 +80,8 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
           </nav>
 
           {/* User + Logout unten */}
-          <div className="border-t border-gray-800 p-4 cursor-pointer" onClick = {() => {setOpenProfile(true)}}>
-            <div className="flex items-center gap-3">
+          <div className="border-t border-gray-800 p-4" >
+            <div className="mt-4 px-1 py-1 rounded-lg flex items-center gap-3 round-lg font-medium cursor-pointer hover:bg-gray-800 transition-color" onClick = {() => {setOpenProfile(true)}}>
               <div className="shrink-0">
                 {avatarUrl ? (
                     <img
@@ -90,7 +90,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                         alt={displayName}
                     />
                 ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-600 hover:bg-gray-500">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-600">
                       <User className="h-6 w-6 text-white"/>
                     </div>
                 )}
