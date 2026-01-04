@@ -1,6 +1,7 @@
 import { eq, or, and} from "drizzle-orm"
 import {Database} from "../db"
 import { projects } from "../schema/projects.schema"
+import {tasks} from "../schema/tasks.schema";
 import { CreateProject, UpdateProject} from "../../validation/project.validation";
 import { projectMembers } from "../schema/projectMembers.schema";
 
@@ -24,30 +25,81 @@ export class ProjectRepository  {
     }
 
     async getProjectsByUserId(userId: number) {
-        return await this.db.select({
-            id: projects.id,
-            title: projects.title,
-            startDate: projects.startDate,
-            dueDate: projects.dueDate,
-            description: projects.description,
-            createdByUserId: projects.createdByUserId,
-            createdAt: projects.createdAt,
-            updatedAt: projects.updatedAt
-        })
-        .from(projects)
-        // Left Join, um zu prüfen, ob der User in der Member-Tabelle steht
-        .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
-        .where(
-            or(
-                // Bedingung 1: User ist der Ersteller (Owner)
-                eq(projects.createdByUserId, userId),
-                // Bedingung 2: User ist als Mitglied eingetragen
-                eq(projectMembers.userId, userId)
+        const rows = await this.db
+            .select({
+                projectId: projects.id,
+                title: projects.title,
+                description: projects.description,
+                startDate: projects.startDate,
+                dueDate: projects.dueDate,
+                createdByUserId: projects.createdByUserId,
+                createdAt: projects.createdAt,
+                updatedAt: projects.updatedAt,
+
+                // ---- TASKS ----
+                taskId: tasks.id,
+                taskTitle: tasks.title,
+                taskStatus: tasks.status,
+                taskPriority: tasks.priority,
+                taskStartDate: tasks.startDate,
+                taskDueDate: tasks.dueDate,
+                taskDescription: tasks.description,
+                taskCreatedAt: tasks.createdAt,
+                taskUpdatedAt: tasks.updatedAt,
+            })
+            .from(projects)
+            .leftJoin(
+                projectMembers,
+                eq(projects.id, projectMembers.projectId)
             )
-        )
-        // Group By ist wichtig, falls ein User Owner UND Member wäre (sollte nicht passieren, aber sicher ist sicher),
-        // damit das Projekt nicht doppelt in der Liste auftaucht.
-        .groupBy(projects.id);
+            .leftJoin(
+                tasks,
+                eq(tasks.projectId, projects.id)
+            )
+            .where(
+                or(
+                    eq(projects.createdByUserId, userId),
+                    eq(projectMembers.userId, userId)
+                )
+            );
+
+        // ----------------------------
+        // FLAT → NESTED (Projects + Tasks)
+        // ----------------------------
+        const projectMap = new Map<number, any>();
+
+        for (const row of rows) {
+            if (!projectMap.has(row.projectId)) {
+                projectMap.set(row.projectId, {
+                    id: row.projectId,
+                    title: row.title,
+                    description: row.description,
+                    startDate: row.startDate,
+                    dueDate: row.dueDate,
+                    createdByUserId: row.createdByUserId,
+                    createdAt: row.createdAt,
+                    updatedAt: row.updatedAt,
+                    tasks: [],
+                });
+            }
+
+            if (row.taskId) {
+                projectMap.get(row.projectId).tasks.push({
+                    id: row.taskId,
+                    projectId: row.projectId,
+                    title: row.taskTitle,
+                    status: row.taskStatus,
+                    priority: row.taskPriority,
+                    startDate: row.taskStartDate,
+                    dueDate: row.taskDueDate,
+                    description: row.taskDescription,
+                    createdAt: row.taskCreatedAt,
+                    updatedAt: row.taskUpdatedAt,
+                });
+            }
+        }
+
+        return Array.from(projectMap.values());
     }
 
     async addProjectMember(projectId: number, userId: number) {

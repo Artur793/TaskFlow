@@ -1,61 +1,49 @@
 // src/api/projects.api.ts
 import { apiFetch } from "./http";
-import type { Task } from "./tasks.api.ts";
+import type { Task } from "./tasks.api";
 
 export type Project = {
     id: number;
     title: string;
-    description?: string;
+    description?: string | null;
     startDate: string;
     dueDate: string;
     createdByUserId: number;
     createdAt: string;
     updatedAt: string;
-    tasks: Task[];
-}
+    tasks?: Task[];
+};
 
-
-
-export function getProjects() {
-    return apiFetch<Project[]>("/projects");
-}
-
+export type CreateProjectInput = {
+    title: string;
+    startDate: string;
+    dueDate: string;
+    description?: string;
+    createdByUserId: number; // ✅ JETZT ERLAUBT
+};
 /**
- * GET /projects/:id
+ * GET /projects/my-projects
+ * → Projekte, bei denen der eingeloggte User
+ *   entweder Owner oder Member ist
  */
+export function getMyProjects() {
+    return apiFetch<Project[]>("/projects/my-projects");
+}
+
 export function getProjectById(id: number) {
     return apiFetch<Project>(`/projects/${id}`);
 }
 
-/**
- * POST /projects
- * muss createProjectSchema erfüllen
- */
-export function createProject(data: {
-    title: string;
-    startDate: string; // YYYY-MM-DD
-    dueDate: string;   // YYYY-MM-DD
-    description?: string;
-}) {
+export function createProject(data: CreateProjectInput) {
     return apiFetch<Project>("/projects", {
         method: "POST",
         body: JSON.stringify(data),
     });
 }
 
-/**
- * PATCH /projects/:id
- * updateProjectSchema (alles optional)
- */
-// using  partial type , for the user to send just the field to modify
 export function updateProject(
     id: number,
-    data: Partial<{
-        title: string;
-        startDate: string;
-        dueDate: string;
-        description?: string;
-    }>
+    data: Partial<Omit<CreateProjectInput, "createdByUserId">>
 ) {
     return apiFetch<Project>(`/projects/${id}`, {
         method: "PATCH",
@@ -63,9 +51,6 @@ export function updateProject(
     });
 }
 
-/**
- * DELETE /projects/:id
- */
 export function deleteProject(id: number) {
     return apiFetch<void>(`/projects/${id}`, {
         method: "DELETE",
