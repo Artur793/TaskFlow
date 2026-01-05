@@ -30,8 +30,7 @@ export const prepareAuthentication = async (
 
 export const verifyAccess: RequestHandler = (req: Request, res, _next) => {
     if (!req.user) {
-        res.status(401).json({ error: "No or invalid authorization provided" });
-        return;
+        return res.status(401).json({ error: "No or invalid authorization provided" });
     }
     _next();
 };
