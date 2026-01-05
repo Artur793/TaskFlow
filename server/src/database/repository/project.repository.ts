@@ -1,205 +1,101 @@
-import { eq, or, and} from "drizzle-orm"
-import {Database} from "../db"
-import { projects } from "../schema/projects.schema"
-import {tasks} from "../schema/tasks.schema";
-import { CreateProject, UpdateProject} from "../../validation/project.validation";
+import { eq, desc } from "drizzle-orm";
+import { projects } from "../schema/projects.schema";
 import { projectMembers } from "../schema/projectMembers.schema";
-import { users } from "../schema/users.schema";
+import {Database} from "../db";
+import { UpdateProject } from "../../validation/project.validation";
 
-
-export class ProjectRepository  {
+export class ProjectRepository {
     constructor(private readonly db: Database) {}
 
-    async getAllProjects(includeRelations = true ) {
-        return this.db.query.projects.findMany({
-            //if includeRelations = true , also fetch related "tasks"
-            with: includeRelations ? {tasks: true } : undefined,
-        });
-    }
-
-    async getProjectById(id: number, includeRelations = true ) {
-        return this.db.query.projects.findFirst({
-            where: eq(projects.id, id),
-            // WHERE projects.id = id
-            with: includeRelations ? {tasks: true } : undefined,
-        })
-    }
-
-    async getProjectsByUserId(userId: number) {
-        const rows = await this.db
-            .select({
-                projectId: projects.id,
-                title: projects.title,
-                description: projects.description,
-                startDate: projects.startDate,
-                dueDate: projects.dueDate,
-                createdByUserId: projects.createdByUserId,
-                createdAt: projects.createdAt,
-                updatedAt: projects.updatedAt,
-
-                // ---- TASKS ----
-                taskId: tasks.id,
-                taskTitle: tasks.title,
-                taskStatus: tasks.status,
-                taskPriority: tasks.priority,
-                taskStartDate: tasks.startDate,
-                taskDueDate: tasks.dueDate,
-                taskDescription: tasks.description,
-                taskCreatedAt: tasks.createdAt,
-                taskUpdatedAt: tasks.updatedAt,
-            })
-            .from(projects)
-            .leftJoin(
-                projectMembers,
-                eq(projects.id, projectMembers.projectId)
-            )
-            .leftJoin(
-                tasks,
-                eq(tasks.projectId, projects.id)
-            )
-            .where(
-                or(
-                    eq(projects.createdByUserId, userId),
-                    eq(projectMembers.userId, userId)
-                )
-            );
-
-        // ----------------------------
-        // FLAT → NESTED (Projects + Tasks)
-        // ----------------------------
-        const projectMap = new Map<number, any>();
-
-        for (const row of rows) {
-            if (!projectMap.has(row.projectId)) {
-                projectMap.set(row.projectId, {
-                    id: row.projectId,
-                    title: row.title,
-                    description: row.description,
-                    startDate: row.startDate,
-                    dueDate: row.dueDate,
-                    createdByUserId: row.createdByUserId,
-                    createdAt: row.createdAt,
-                    updatedAt: row.updatedAt,
-                    tasks: [],
-                });
-            }
-
-            if (row.taskId) {
-                projectMap.get(row.projectId).tasks.push({
-                    id: row.taskId,
-                    projectId: row.projectId,
-                    title: row.taskTitle,
-                    status: row.taskStatus,
-                    priority: row.taskPriority,
-                    startDate: row.taskStartDate,
-                    dueDate: row.taskDueDate,
-                    description: row.taskDescription,
-                    createdAt: row.taskCreatedAt,
-                    updatedAt: row.taskUpdatedAt,
-                });
-            }
-        }
-
-        return Array.from(projectMap.values());
-    }
-
-    async getUsersForProject(projectId: number) {
-        // 1. Projekt laden (Owner-ID holen)
-        const project = await this.db.query.projects.findFirst({
-            where: eq(projects.id, projectId),
-        });
-
-        if (!project) {
-            return null;
-        }
-
-        // 2. Alle Mitglieder + Owner laden
-        const rows = await this.db
-            .select({
-                id: users.id,
-                firstName: users.firstName,
-                lastName: users.lastName,
-                email: users.email,
-                imageUrl: users.imageUrl,
-                createdAt: users.createdAt,
-                updatedAt: users.updatedAt,
-            })
-            .from(users)
-            .leftJoin(
-                projectMembers,
-                eq(users.id, projectMembers.userId)
-            )
-            .where(
-                or(
-                    eq(projectMembers.projectId, projectId),
-                    eq(users.id, project.createdByUserId) // Owner
-                )
-            );
-
-        // Doppelte entfernen (falls Owner auch Member ist)
-        const uniqueUsers = new Map<number, any>();
-        for (const u of rows) {
-            uniqueUsers.set(u.id, u);
-        }
-
-        return Array.from(uniqueUsers.values());
-    }
-
-    async addProjectMember(projectId: number, userId: number) {
-       
-        await this.db.insert(projectMembers)
-            .values({
-                projectId,
-                userId
-            })
-            .onConflictDoNothing(); 
-    }
-
-    async removeProjectMember(projectId: number, userId: number) {
-        await this.db.delete(projectMembers)
-            .where(
-                and(
-                    eq(projectMembers.projectId, projectId),
-                    eq(projectMembers.userId, userId)
-                )
-            );
-    }
-
-    async isUserMemberOrOwner(projectId: number, userId: number): Promise<boolean> {
-        const result = await this.db.select({ id: projects.id })
-            .from(projects)
-            .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
-            .where(
-                and(
-                    eq(projects.id, projectId),
-                    or(
-                        eq(projects.createdByUserId, userId),
-                        eq(projectMembers.userId, userId)
-                    )
-                )
-            )
-            .limit(1);
-
-        return result.length > 0;
-    }
-
-    async create_Project(data: CreateProject) {
-        const [project] = await this.db.insert(projects)
+    // 1. Projekt erstellen
+    async create(data: typeof projects.$inferInsert) {
+        // A. Projekt erstellen
+        const [newProject] = await this.db
+            .insert(projects)
             .values(data)
             .returning();
-        return project;
+
+        
+        if (newProject) {
+            await this.db.insert(projectMembers).values({
+                projectId: newProject.id,
+                userId: data.createdByUserId,
+            });
+        }
+
+        return newProject;
     }
 
-    async update_Project(id: number , data: UpdateProject) {
-        const [project] = await this.db.update(projects)
-            .set(data) // update fields with provided data
+    // 2. Projekt aktualisieren
+    async update_Project(id: number, data: UpdateProject) {
+        const [updatedProject] = await this.db.update(projects)
+            .set(data)
             .where(eq(projects.id, id))
-            .returning(); //return the updated row
-        return project;
+            .returning();
+        return updatedProject;
     }
 
+    // 3. Projekt löschen
     async delete_Project(id: number) {
-        await this.db.delete(projects)
-            .where(eq(projects.id, id));
+        const [deletedProject] = await this.db.delete(projects)
+            .where(eq(projects.id, id))
+            .returning();
+        return deletedProject;
+    }
+
+    // 4. Alle Projekte finden
+    async getAllProjects(includeRelations: boolean = true) {
+        if (!includeRelations) {
+            return this.db.query.projects.findMany({
+                orderBy: [desc(projects.createdAt)],
+            });
+        }
+
+        return this.db.query.projects.findMany({
+            with: {
+                tasks: true,
+                members: {
+                    with: { user: true }
+                },
+                owner: true
+            },
+            orderBy: [desc(projects.createdAt)],
+        });
+    }
+
+    // 5. Einzelnes Projekt finden
+    async getProjectById(id: number, includeRelations: boolean = true) {
+        if (!includeRelations) {
+            return this.db.query.projects.findFirst({
+                where: eq(projects.id, id),
+            });
+        }
+
+        return this.db.query.projects.findFirst({
+            where: eq(projects.id, id),
+            with: {
+                tasks: true,
+                members: {
+                    with: { user: true }
+                },
+                owner: true
+            },
+        });
+    }
+
+    // 6. Alle Projekte eines Users finden
+    async getProjectsByUserId(userId: number) {
+        const rows = await this.db.query.projects.findMany({
+            with: {
+                members: true,
+                owner: true
+            },
+            orderBy: [desc(projects.createdAt)],
+        });
+
+        return rows.filter(p => 
+            p.createdByUserId === userId || 
+            p.members.some(m => m.userId === userId)
+        );
     }
 }

@@ -4,6 +4,7 @@ import { TaskRepository } from "./database/repository/task.repository";
 import { CommentRepository } from "./database/repository/comment.repository";
 import { TaskAssignmentRepository } from "./database/repository/taskAssignment.repository";
 import { UserRepository } from "./database/repository/user.repository";
+import { ProjectMemberRepository } from "./database/repository/projectMembers.repository";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
@@ -11,6 +12,7 @@ import { UserController } from "./controller/user.controller";
 import { TaskController } from "./controller/task.controller";
 import { CommentController } from "./controller/comment.controller";
 import { TaskAssignmentController } from "./controller/taskAssignment.controller";
+import { ProjectMembersController } from "./controller/projectMembers.controller";
 
 import { App } from "./app";
 import { Server } from "./server";
@@ -28,6 +30,7 @@ export const DI = {} as {
         comment: CommentRepository;
         taskAssignment: TaskAssignmentRepository;
         user: UserRepository;
+        projectMember: ProjectMemberRepository;
     };
     controllers: {
         project: CreateProjectController;
@@ -36,6 +39,7 @@ export const DI = {} as {
         task: TaskController;
         comment: CommentController;
         taskAssignment: TaskAssignmentController;
+        projectMember: ProjectMembersController;
     };
     utils: {
         passwordHasher: PasswordHasher;
@@ -63,6 +67,7 @@ export function initializeDependencyInjection() {
         comment: new CommentRepository(DI.db),
         taskAssignment: new TaskAssignmentRepository(DI.db),
         user: new UserRepository(DI.db),
+        projectMember: new ProjectMemberRepository(DI.db),
     };
 
     DI.controllers = {
@@ -79,7 +84,7 @@ export function initializeDependencyInjection() {
         task: new TaskController(
             DI.repositories.task,
             DI.repositories.taskAssignment,
-            DI.repositories.project
+            DI.repositories.projectMember
         ),
         comment: new CommentController(
             DI.repositories.comment,
@@ -89,7 +94,11 @@ export function initializeDependencyInjection() {
             DI.repositories.taskAssignment,
             DI.repositories.task,
             DI.repositories.user,
-            DI.repositories.project
+            DI.repositories.projectMember
+        ),
+        projectMember: new ProjectMembersController(
+            DI.repositories.project,
+            DI.repositories.projectMember
         ),
     };
 
@@ -100,6 +109,7 @@ export function initializeDependencyInjection() {
         DI.controllers.task,
         DI.controllers.comment,
         DI.controllers.taskAssignment,
+        DI.controllers.projectMember,
         );
     DI.server = new Server(DI.app, DI.env);
 }

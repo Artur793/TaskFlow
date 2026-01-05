@@ -13,6 +13,10 @@ export async function apiFetch<T>(
         },
     });
 
+    if (response.status === 204) {
+        return {} as T;
+    }
+
     if (!response.ok) {
         const text = await response.text();
         throw new Error(text || "API error");
