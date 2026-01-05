@@ -44,12 +44,45 @@ export class CreateProjectController {
         }
     }
 
+    // project.controller.ts
+
+// GET /projects/:id/users
+    async getUsersForProject(req: Request, res: Response): Promise<void> {
+        const projectId = Number(req.params.id);
+
+        if (isNaN(projectId)) {
+            res.status(400).json({ errors: "Invalid project ID" });
+            return;
+        }
+
+        // Projekt existiert?
+        const project = await this.projectRepository.getProjectById(projectId, false);
+        if (!project) {
+            res.status(404).json({ errors: "Project not found" });
+            return;
+        }
+
+        // Sicherheitscheck: Nur Mitglieder oder Owner dürfen die Liste sehen
+        const isAllowed = await this.projectRepository.isUserMemberOrOwner(
+            projectId,
+            req.user!.id
+        );
+
+        if (!isAllowed) {
+            res.status(403).json({ errors: "Forbidden" });
+            return;
+        }
+
+        const users = await this.projectRepository.getUsersForProject(projectId);
+        res.json(users);
+    }
+
     // POST /projects
     async createProjects(req: Request, res: Response): Promise<void> {
         // validate request body with zod ; throws ValidationError of invalid
         const data = createProjectSchema.parse(req.body);
 
-        const project = await this.projectRepository.create(data);
+        const project = await this.projectRepository.create_Project(data);
         res.status(201).send(project); // return created project with HTpp 201
     }
 
