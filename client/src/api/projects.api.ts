@@ -2,6 +2,15 @@
 import { apiFetch } from "./http";
 import type { Task } from "./tasks.api.ts";
 
+export type User = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    phoneNumber?: string;
+    imageUrl?: string;
+}
+
 export type Project = {
     id: number;
     title: string;
@@ -12,12 +21,11 @@ export type Project = {
     createdAt: string;
     updatedAt: string;
     tasks: Task[];
+    members: User[];
 }
 
-
-
-export function getProjects() {
-    return apiFetch<Project[]>("/projects");
+export function getProjects(searchTerm: string) {
+    return apiFetch<Project[]>(`/projects${searchTerm?`?search=${searchTerm}`:""}`);
 }
 
 /**

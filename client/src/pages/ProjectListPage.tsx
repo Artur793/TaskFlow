@@ -2,10 +2,14 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { createProject, getProjects } from '../api/projects.api';
+import type { Project as ProjectType } from '../api/projects.api';
+import { useAuth } from '../hooks/useAuth';
 import ProjectListForm, {type ProjectFormData} from '../components/ProjectListForm';
 import DeleteProjectButton from '../components/DeleteProjectButton';
 
 // Interfaces exakt wie in deinem JSON (camelCase)
+/*
 interface Task {
   id: number;
   projectId: number;
@@ -30,21 +34,23 @@ interface Project {
   updatedAt: string;
   tasks?: Task[];
 }
+  */
 
 export default function Projects() {
-  const [projects, setProjects] = useState<Project[]>([]);
+  const [projects, setProjects] = useState<ProjectType[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  const { user } = useAuth();
 
   useEffect(() => {
     const fetchProjects = async () => {
       try {
-        const response = await fetch('/api/projects');
-        if (!response.ok) throw new Error('Netzwerkfehler');
-        const data: Project[] = await response.json();
-        setProjects(data);
+        const projectsData = await getProjects(searchTerm)
+        setProjects(projectsData);
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Unbekannter Fehler');
       } finally {
@@ -53,7 +59,7 @@ export default function Projects() {
     };
 
     fetchProjects();
-  }, []);
+  }, [searchTerm]);
 
   const toggleProject = (projectId: number) => {
     setOpenProjectIds(prev => {
@@ -69,30 +75,20 @@ export default function Projects() {
 
   const handleCreateProject = async (formData: ProjectFormData) => {
     try {
-      const response = await fetch('/api/projects', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          // WICHTIG: Hier müssen wir temporär eine User-ID hardcoden, 
-          // bis Sie das Auth-System im Frontend voll integriert haben.
-          createdByUserId: 2 
-        }),
-      });
+      const response = createProject(formData);
 
-      if (!response.ok) {
+      if (!response) {
         throw new Error('Fehler beim Erstellen des Projekts');
       }
 
-      const newProject = await response.json();
+      const newProject = await response;
+      console.log(newProject);
 
       // Das neue Projekt zur Liste hinzufügen, damit man nicht neu laden muss
       // Wir fügen es am Anfang der Liste hinzu, damit man es sofort sieht
       // Hinweis: Wir müssen sicherstellen, dass newProject dem Project Interface entspricht
       // Da die API Tasks evtl. noch nicht zurückgibt, fügen wir ein leeres Array hinzu
-      setProjects(prev => [{ ...newProject, tasks: [] }, ...prev]);
+      setProjects(prev => [{...newProject, tasks: []}, ...prev]);
       
     } catch (err) {
       console.error(err);
@@ -138,6 +134,19 @@ export default function Projects() {
           Neues Projekt erstellen 
           </button>
       </div>
+      <div className="flex flex-col gap-6 mb-8">
+                {/* Filter-Zeile */}
+                <div className="flex flex-col sm:flex-row gap-4 flex-wrap"> 
+                    {/* Suchfeld (bleibt rechtsbündig auf größeren Bildschirmen) */}
+                    <input
+                        type="search"
+                        placeholder="Aufgaben suchen..."
+                        value={searchTerm}
+                        onChange={(e) => setSearchTerm(e.target.value)}
+                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none w-full sm:w-64"
+                    />
+                </div>
+            </div>
 
       <div className="space-y-6">
         {projects.map((project) => (
@@ -170,14 +179,17 @@ export default function Projects() {
                 </div>
 
                 {/* Pfeil und Delete Button */}
+                {
                 <div className="flex items-center gap-4">
                   
                   {/* Hier den Delete Button einfügen */}
+                  {project.createdByUserId == user?.id && (
                   <DeleteProjectButton 
                     projectId={project.id} 
                     projectName={project.title}
                     onDeleteSuccess={handleProjectDeleted}
                   />
+                  )}
 
                   <div className="text-indigo-600">
                     {isOpen(project.id) ? (
@@ -187,6 +199,7 @@ export default function Projects() {
                     )}
                   </div>
                 </div>
+                }
               </div>
             </div>
 

@@ -17,6 +17,7 @@ export class AuthController {
     async register(req: Request, res: Response): Promise<void> {
         try {
             const data = registerSchema.parse(req.body);
+            console.log(data);
 
             const existingUser = await this.userRepository.getUserByEmail(
                 data.email,

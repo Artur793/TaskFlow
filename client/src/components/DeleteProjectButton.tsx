@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { deleteProject } from '../api/projects.api';
 
 interface DeleteProjectButtonProps {
   projectId: number;
@@ -32,13 +33,7 @@ export default function DeleteProjectButton({
     setIsDeleting(true);
 
     try {
-      const response = await fetch(`/api/projects/${projectId}`, {
-        method: 'DELETE',
-      });
-
-      if (!response.ok) {
-        throw new Error('Fehler beim Löschen des Projekts');
-      }
+      deleteProject(projectId);
 
       // Erfolgsfall
       if (onDeleteSuccess) {

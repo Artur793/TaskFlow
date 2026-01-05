@@ -12,11 +12,12 @@ export default defineConfig({
       interval: 1000,
     },
     proxy: {
-      "/api": {
-        target: "http://taskflow-server:5000",
+      '/api': 
+      {
+        target: 'http://server:5000',
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/api/, ""),
-      },
-    },
+      }
+    }
   },
 });

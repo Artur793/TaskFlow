@@ -4,10 +4,12 @@ import * as projects from "./projects.schema";
 import * as tasks from "./tasks.schema";
 import * as taskAssignments from "./taskAssignments.schema";
 import * as comments from "./comments.schema";
+import * as projectMembers from './projectMembers.schema';
 export const databaseSchema = {
     ...users,
     ...projects,
     ...tasks,
     ...taskAssignments,
     ...comments,
+    ...projectMembers
 }

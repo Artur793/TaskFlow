@@ -1,10 +1,10 @@
 // src/pages/Tasks.tsx
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { getTasksForUser } from "../api/tasks.api";
-import type { Task } from "../api/tasks.api";
-import { useAuth } from "../providers/AuthProvider";
+import type { Task, Filter } from "../api/tasks.api";
+import { useAuth } from "../providers/useAuth";
 
 export default function Tasks() {
     const { user } = useAuth();
@@ -14,11 +14,11 @@ export default function Tasks() {
     const [error, setError] = useState<string | null>(null);
 
     // ===== Filter States =====
-    const [searchTerm, setSearchTerm] = useState("");
-    const [selectedProject, setSelectedProject] =
-        useState<number | "all">("all");
+    const [searchTerm, setSearchTerm] = useState(""); 
     const [selectedStatus, setSelectedStatus] =
         useState<"all" | Task["status"]>("all");
+    const [selectedPriority, setSelectedPriority] = 
+        useState<"all" | Task["priority"]>("all")
 
     // ===== Daten laden =====
     useEffect(() => {
@@ -28,7 +28,12 @@ export default function Tasks() {
 
         async function loadTasks() {
             try {
-                const data = await getTasksForUser(userId);
+                const filter: Filter = {
+                    searchTerm: searchTerm,
+                    status: selectedStatus,
+                    priority: selectedPriority
+                }
+                const data = await getTasksForUser(userId, filter);
                 setTasks(data);
             } catch (e) {
                 setError("Aufgaben konnten nicht geladen werden");
@@ -37,41 +42,13 @@ export default function Tasks() {
                 setLoading(false);
             }
         }
-
         loadTasks();
-    }, [user]);
+    }, [user, searchTerm, selectedStatus, selectedPriority]);
 
     // ===== Guard beim Rendern =====
     if (!user) {
         return <div className="p-6">Nicht angemeldet</div>;
     }
-
-    // ===== Projekt-IDs aus Tasks extrahieren =====
-    const projects = useMemo(() => {
-        const ids = new Set<number>();
-        tasks.forEach((task) => ids.add(task.projectId));
-        return Array.from(ids);
-    }, [tasks]);
-
-    // ===== Filterlogik =====
-    const filteredTasks = tasks.filter((task) => {
-        const title = task.title ?? "";
-
-        const matchesSearch = title
-            .toLowerCase()
-            .includes(searchTerm.toLowerCase());
-
-        const matchesProject =
-            selectedProject === "all" ||
-            task.projectId === selectedProject;
-
-        const matchesStatus =
-            selectedStatus === "all" ||
-            task.status === selectedStatus;
-
-        return matchesSearch && matchesProject && matchesStatus;
-    });
-
 
     // ===== Badge-Hilfen =====
     const statusBadge = (status: Task["status"]) => {
@@ -103,27 +80,30 @@ export default function Tasks() {
 
             {/* ===== Filter ===== */}
             <div className="flex flex-col md:flex-row gap-4 flex-wrap">
-                {/* Projekt Filter */}
+                {/* Suche */}
+                <input
+                    type="search"
+                    placeholder="Aufgaben suchen…"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="border border-gray-300 text-gray-900 rounded px-4 py-2 w-full md:w-64 focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
+                />
+                
+                {/* Priority Filter */}
                 <select
-                    value={selectedProject}
+                    value={selectedPriority}
                     onChange={(e) =>
-                        setSelectedProject(
-                            e.target.value === "all"
-                                ? "all"
-                                : Number(e.target.value)
+                        setSelectedPriority(
+                            e.target.value as "all" | Task["priority"]
                         )
                     }
-                    className="border rounded px-4 py-2"
+                    className="border text-gray-400 border-gray-300 rounded px-4 py-2 md:ml-auto apperance-none focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
                 >
-                    <option value="all">Alle Projekte</option>
-
-                    {projects.map((id) => (
-                        <option key={id} value={id}>
-                            Projekt #{id}
-                        </option>
-                    ))}
+                    <option key="all" value="all">Alle Priority</option>
+                    <option key="low" value="low">Low</option>
+                    <option key="medium" value="medium">Medium</option>
+                    <option key="high" value="high">High</option>
                 </select>
-
 
                 {/* Status Filter */}
                 <select
@@ -133,7 +113,7 @@ export default function Tasks() {
                             e.target.value as "all" | Task["status"]
                         )
                     }
-                    className="border rounded px-4 py-2"
+                    className="border text-gray-400 border-gray-300 rounded px-4 py-2 md:ml-auto apperance-none focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
                 >
                     <option key="all" value="all">Alle Status</option>
                     <option key="todo" value="todo">Offen</option>
@@ -142,19 +122,12 @@ export default function Tasks() {
                 </select>
 
 
-                {/* Suche */}
-                <input
-                    type="search"
-                    placeholder="Aufgaben suchen…"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="border rounded px-4 py-2 md:ml-auto w-full md:w-64"
-                />
+                
             </div>
 
             {/* ===== Task-Liste ===== */}
             <div className="space-y-4">
-                {filteredTasks.map((task) => (
+                {tasks.map((task) => (
                     <Link to={`/task/${task.id}`} key={task.id}>
                         <div className="bg-white rounded-lg shadow p-5 hover:bg-gray-50 transition">
                             <div className="flex justify-between items-start">
@@ -205,7 +178,7 @@ export default function Tasks() {
                     </Link>
                 ))}
 
-                {filteredTasks.length === 0 && (
+                {tasks.length === 0 && (
                     <div className="text-center text-gray-500 py-8">
                         Keine Aufgaben gefunden.
                     </div>

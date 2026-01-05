@@ -1,6 +1,10 @@
 import { Request , Response } from 'express';
-import { ProjectRepository} from "../database/repository/project.repository";
-import { createProjectSchema, updateProjectSchema} from "../validation/project.validation";
+import { ProjectRepository, ProjectFilter } from "../database/repository/project.repository";
+import { createProjectSchema, dbCreateProject, updateProjectSchema } from "../validation/project.validation";
+import { projects } from '../database/schema/projects.schema';
+import { start } from 'repl';
+import { db } from '../database/db';
+
 
 //controller class that handles HTTP requests for projects
 export class CreateProjectController {
@@ -11,7 +15,8 @@ export class CreateProjectController {
     async getProjects(req: Request, res: Response): Promise<void> {
         //process query parameter ; default : true -> load projects with theirs tasks
         const withRelations = req.query.withRelations !== "false";
-        const projects = await this.projectRepository.getAllProjects(withRelations);
+        const searchTerm = req.query.search ? String(req.query.search) : "";
+        const projects = await this.projectRepository.getAllProjects(withRelations, searchTerm);
         res.send(projects);
     }
 
@@ -50,12 +55,18 @@ export class CreateProjectController {
     async createProjects(req: Request, res: Response): Promise<void> {
         // validate request body with zod ; throws ValidationError of invalid
         const data = createProjectSchema.parse(req.body);
-        
+         
         // Optional: Du könntest hier auch direkt den eingeloggten User als Owner setzen,
         // falls das Frontend die ID nicht mitschickt:
-        // if (req.user) data.createdByUserId = req.user.id;
+        const insertData: dbCreateProject = {
+            title: data.title,
+            description: data.description,
+            startDate: data.startDate,
+            dueDate: data.dueDate,
+            createdByUserId: req.user!.id
+        }
 
-        const project = await this.projectRepository.create_Project(data);
+        const [project] = await this.projectRepository.create_Project(insertData);
         res.status(201).send(project); // return created project with HTpp 201
     }
 
@@ -176,4 +187,20 @@ export class CreateProjectController {
             res.status(500).json({ errors: 'Could not remove member' });
         }
     }
+
+    // GET /pojects/users/
+    async getProjectsWithUsers(req: Request, res: Response): Promise<void> {
+        const userId = req.user?.id;
+        const searchTerm = req.query.search ? String(req.query.search) : "";
+
+        if (!userId) {
+            res.status(401).json({ errors: 'Unauthorized: User not logged in' });
+            return;
+        }
+
+        const rows = await this.projectRepository.getProjectsWithUsersByUser(userId, searchTerm);
+        res.send(rows);
+    }
+
+
 }

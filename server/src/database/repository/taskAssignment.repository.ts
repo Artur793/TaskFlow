@@ -1,8 +1,15 @@
 // assign a task to a user
-import { eq, and} from "drizzle-orm"
+import { eq, and, like, sql, or } from "drizzle-orm"
 import {taskAssignments} from "../schema/taskAssignments.schema";
 import {Database} from "../db";
+import { users } from "../schema/users.schema";
+import { tasks } from "../schema/tasks.schema";
 
+export type taskAssignmemtFilter = {
+    priority?: String,
+    status?: String,
+    searchTerm?: String,
+}
 
 export class TaskAssignmentRepository {
     constructor(private readonly db : Database) {
@@ -44,10 +51,39 @@ export class TaskAssignmentRepository {
      * @param userId - ID of the user
      * @returns list of assignments including task details
      */
-    async getTasksForUser(userId: number) {
-        return this.db.query.taskAssignments.findMany({
-            where: eq(taskAssignments.userId, userId), // filter by userId
-            with: { task: true }, // include related task information
-        });
+    async getTasksForUser(userId: number, filter: taskAssignmemtFilter) {
+
+        let conditions = [];
+
+        if (filter.searchTerm) {
+            conditions.push(like(sql`${tasks.title}`, `%${filter.searchTerm}%`));
+            conditions.push(like(sql`${tasks.description}`, `%${filter.searchTerm}%`));
+        }
+        if (filter.status && filter.status != "all") {
+            conditions.push(like(sql`${tasks.status}`, `%${filter.status}%`));
+        }
+        if (filter.priority && filter.priority != "all") {
+            conditions.push(like(sql`${tasks.priority}`, `%${filter.priority}%`));
+        }
+
+        const rows = await this.db.select({
+            id: tasks.id,
+            title: tasks.title,
+            description: tasks.description,
+            priority: tasks.priority,
+            status: tasks.status,
+            startDate: tasks.startDate,
+            dueDate: tasks.dueDate,  
+        }).from(taskAssignments)
+        .innerJoin(users, eq(users.id, taskAssignments.userId))
+        .innerJoin(tasks, eq(tasks.id, taskAssignments.taskId))
+        .where(
+            and(
+                or(...conditions),
+                eq(taskAssignments.userId, userId)
+            )
+        )
+
+        return rows;
     }
 }

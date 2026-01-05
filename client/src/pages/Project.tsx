@@ -1,80 +1,55 @@
 // src/pages/Project.tsx
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import TaskFormModal, {type TaskFormData} from '../components/TaskFormModal';
 import DeleteProjectButton from '../components/DeleteProjectButton';
-
-// Interfaces passend zu deinem JSON (camelCase)
-interface Task {
-  id: number;
-  projectId: number;
-  title: string;
-  status: string;
-  startDate: string;
-  dueDate: string;
-  priority: string;
-  description: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-interface Project {
-  id: number;
-  title: string;
-  description: string | null;
-  startDate: string;
-  dueDate: string;
-  createdByUserId: number;
-  createdAt: string;
-  updatedAt: string;
-  tasks: Task[];
-}
+import { getProjectById } from '../api/projects.api';
+import type { Project } from '../api/projects.api';
+import { createTask } from '../api/tasks.api';
+import { useAuth } from '../hooks/useAuth';
 
 export default function Project() {
   const { id } = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [ isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const { user } = useAuth();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    const fetchProject = async () => {
-      if (!id) return;
-      try {
-        const response = await fetch(`/api/projects/${id}`);
-        if (!response.ok) throw new Error('Projekt konnte nicht geladen werden');
-        const data: Project = await response.json();
-        setProject(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unbekannter Fehler');
-      } finally {
-        setIsLoading(false);
+    try {
+      if (!id) {
+        navigate(-1);
       }
-    };
-
-    fetchProject();
-  }, [id]);
+      const Projects = getProjectById(Number(id));
+      Projects.then((data) => {
+        setProject(data);
+      });
+    } catch {
+      setError('Fehler beim Laden des Projekts.');
+    }
+    finally {
+      setIsLoading(false);
+    }
+  }, [id, navigate]);
 
   const handleCreateTask = async (formData: TaskFormData) => {
     if (!project) return;
 
     try {
-      const response = await fetch('/api/tasks', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          ...formData,
-          projectId: project.id,
-        }),
+      const response = createTask({
+        ...formData,
+        status: formData.status as 'todo' | 'in_progress' | 'done',
+        priority: formData.priority as 'low' | 'medium' | 'high',
+        projectId: project.id, 
       });
 
-      if (!response.ok) {
+      if (!response) {
         throw new Error('Fehler beim Erstellen der Aufgabe');
       }
 
-      const newTask = await response.json();
+      const newTask = await response;
 
       // Lokalen State aktualisieren, damit die neue Task sofort erscheint
       setProject(prev => {
@@ -101,9 +76,9 @@ export default function Project() {
 
   // Tasks nach Status gruppieren
   const tasksByStatus = {
-    todo: project.tasks.filter(t => t.status.toLowerCase() === 'todo' || t.status.toLowerCase() === 'open'),
-    in_progress: project.tasks.filter(t => t.status.toLowerCase() === 'in_progress'),
-    done: project.tasks.filter(t => t.status.toLowerCase() === 'done' || t.status.toLowerCase() === 'erledigt'),
+    todo: project.tasks?.filter(t => t.status.toLowerCase() === 'todo' || t.status.toLowerCase() === 'open'),
+    in_progress: project.tasks?.filter(t => t.status.toLowerCase() === 'in_progress'),
+    done: project.tasks?.filter(t => t.status.toLowerCase() === 'done' || t.status.toLowerCase() === 'erledigt'),
   };
 
   return (
@@ -116,6 +91,8 @@ export default function Project() {
             <p className="text-gray-600 text-lg">{project.description}</p>
           </div>
 
+
+          { user?.id === project.createdByUserId && (
           <div className="flex gap-3">
             {/* Delete Button: Leitet nach dem Löschen zur Liste zurück */}
             <div>
@@ -124,7 +101,7 @@ export default function Project() {
                   projectName={project.title}
                   redirectAfterDelete={true}
               />
-          </div>
+            </div>
           
             {/* Button zum Öffnen des Modals */}
             <button 
@@ -134,6 +111,10 @@ export default function Project() {
               Neue Aufgabe erstellen
             </button>
           </div>
+          ) 
+        }
+          
+          
         </div>
 
         {/* Projekt-Infos */}
@@ -152,7 +133,7 @@ export default function Project() {
           </div>
           <div className="bg-white rounded-lg shadow p-5">
             <div className="text-sm text-gray-500">Anzahl Aufgaben</div>
-            <div className="font-semibold text-gray-900">{project.tasks.length}</div>
+            <div className="font-semibold text-gray-900">{project.tasks?.length}</div>
           </div>
         </div>
       </div>
@@ -164,7 +145,7 @@ export default function Project() {
           <h3 className="text-xl font-semibold text-gray-900">Offen</h3>
           <div className="space-y-3 min-h-32">
             {tasksByStatus.todo.length > 0 ? (
-              tasksByStatus.todo.map(task => (
+              tasksByStatus.todo?.map(task => (
                 <Link
                   key={task.id}
                   to={`/task/${task.id}`}

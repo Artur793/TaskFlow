@@ -8,7 +8,7 @@ services:
       POSTGRES_USER: taskflow_user
       POSTGRES_PASSWORD: taskflow_pass
     ports:
-      - "5433:5432"
+      - "5434:5432"
     healthcheck:
       test: [ 'CMD', 'pg_isready', '-U', 'taskflow_user', '-d', 'taskflow_dev' ]
       interval: 5s
@@ -34,7 +34,7 @@ services:
     volumes:
       - ./server/src:/app/src
       - /app/node_modules
-    command: npm run dev
+    command: sh -c "npm run dev"
 
   client:
     build:
@@ -49,7 +49,9 @@ services:
       - ./client:/app
       - /app/node_modules
     depends_on:
-      - server
+      - server 
 
 volumes:
   pgdata:
+
+
