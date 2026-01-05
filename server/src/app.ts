@@ -82,6 +82,11 @@ export class App {
             this.projectController.getProjectById(req, res)
         );
 
+        //  Projekt-Mitglieder abrufen
+        this.app.get("/projects/:id/users", verifyAccess, (req, res) =>
+            this.projectController.getUsersForProject(req, res)
+        );
+
         this.app.patch("/projects/:id", verifyAccess, (req, res) => 
             this.projectController.updateProject(req, res)
         );

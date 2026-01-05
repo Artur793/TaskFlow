@@ -1,7 +1,7 @@
 // src/api/projects.api.ts
 import { apiFetch } from "./http";
 import type { Task } from "./tasks.api";
-
+import type { User } from "../providers/AuthProvider.tsx"
 export type Project = {
     id: number;
     title: string;
@@ -33,6 +33,12 @@ export function getMyProjects() {
 export function getProjectById(id: number) {
     return apiFetch<Project>(`/projects/${id}`);
 }
+
+
+export function getUsersForProject(projectId: number) {
+    return apiFetch<User[]>(`/projects/${projectId}/users`);
+}
+
 
 export function createProject(data: CreateProjectInput) {
     return apiFetch<Project>("/projects", {

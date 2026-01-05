@@ -121,7 +121,7 @@ export default function Homepage() {
                   const totalTasks = project.tasks?.length ?? 0;
                   const doneTasks =
                       project.tasks?.filter(
-                          (t) => t.status === "done" 
+                          (t) => t.status === "done"
                       ).length ?? 0;
 
                   const progress =

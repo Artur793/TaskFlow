@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { useAuth } from "../providers/AuthProvider";
+
 import { getTaskById, type Task } from "../api/tasks.api";
 import { getProjectById, type Project } from "../api/projects.api";
 import {
@@ -12,32 +13,37 @@ import {
 } from "../api/comments.api";
 import {
     getUsersForTask,
+    assignUserToTask,
+    unassignUserFromTask,
     type TaskAssignmentUser,
 } from "../api/taskAssignments.api";
+import { getUsersForProject } from "../api/projects.api.ts";
+import { type User } from "../providers/AuthProvider.tsx"
+import AssignUserModal from "../components/AssignUserModal";
 
 export default function TaskPage() {
     const { id } = useParams<{ id: string }>();
     const taskId = Number(id);
     const { user } = useAuth();
 
-    // Core state
+    // Core data
     const [task, setTask] = useState<Task | null>(null);
     const [project, setProject] = useState<Project | null>(null);
     const [assignees, setAssignees] = useState<TaskAssignmentUser[]>([]);
+    const [projectUsers, setProjectUsers] = useState<User[]>([]);
     const [comments, setComments] = useState<Comment[]>([]);
+
+    // UI state
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
 
     // Comment form
     const [newComment, setNewComment] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [isSubmittingComment, setIsSubmittingComment] = useState(false);
+    const [isAssigning, setIsAssigning] = useState(false);
 
-    /* -------------------- Helper -------------------- */
-
-    function statusLabel(status: Task["status"] | undefined) {
-        const s = (status ?? "todo").replace(/_/g, " ");
-        return s.charAt(0).toUpperCase() + s.slice(1);
-    }
+    /* -------------------- Helpers -------------------- */
 
     function formatDate(date: string) {
         return new Intl.DateTimeFormat("de-DE", {
@@ -46,11 +52,8 @@ export default function TaskPage() {
         }).format(new Date(date));
     }
 
-    function getAuthorLabel(authorUserId: number) {
-        if (user && Number(user.id) === authorUserId) {
-            return user.vorname ?? "Du";
-        }
-        return `User #${authorUserId}`;
+    function statusLabel(status: Task["status"]) {
+        return status.replace("_", " ").toUpperCase();
     }
 
     /* -------------------- Load data -------------------- */
@@ -63,24 +66,28 @@ export default function TaskPage() {
             setError(null);
 
             try {
-                // Task first (needed for projectId)
                 const taskData = await getTaskById(taskId);
                 setTask(taskData);
 
-                // Load everything else in parallel
-                const [projectData, commentData, assigneeData] =
-                    await Promise.all([
-                        getProjectById(taskData.projectId),
-                        getCommentsByTask(taskId),
-                        getUsersForTask(taskId),
-                    ]);
+                const [
+                    projectData,
+                    commentsData,
+                    assigneesData,
+                    projectUsersData,
+                ] = await Promise.all([
+                    getProjectById(taskData.projectId),
+                    getCommentsByTask(taskId),
+                    getUsersForTask(taskId),
+                    getUsersForProject(taskData.projectId),
+                ]);
 
                 setProject(projectData);
-                setComments(commentData);
-                setAssignees(assigneeData);
+                setComments(commentsData);
+                setAssignees(assigneesData);
+                setProjectUsers(projectUsersData);
             } catch (e) {
                 console.error(e);
-                setError("Aufgabe oder zugehörige Daten konnten nicht geladen werden.");
+                setError("Aufgabe konnte nicht geladen werden.");
             } finally {
                 setLoading(false);
             }
@@ -89,132 +96,133 @@ export default function TaskPage() {
         loadData();
     }, [taskId]);
 
-    /* -------------------- Create comment -------------------- */
+    /* -------------------- Assignment -------------------- */
+
+    async function handleAssignUser(userId: number) {
+        if (!task) return;
+        setIsAssigning(true);
+
+        try {
+            await assignUserToTask(task.id, userId);
+            const updated = await getUsersForTask(task.id);
+            setAssignees(updated);
+            setIsAssignModalOpen(false);
+        } catch (e) {
+            console.error(e);
+            setError("Benutzer konnte nicht zugewiesen werden.");
+        } finally {
+            setIsAssigning(false);
+        }
+    }
+
+    async function handleUnassignUser(userId: number) {
+        if (!task) return;
+
+        try {
+            await unassignUserFromTask(task.id, userId);
+            setAssignees((prev) =>
+                prev.filter((a) => a.userId !== userId)
+            );
+        } catch (e) {
+            console.error(e);
+            setError("Zuweisung konnte nicht entfernt werden.");
+        }
+    }
+
+    /* -------------------- Comments -------------------- */
 
     async function handleAddComment(e: React.FormEvent) {
         e.preventDefault();
         if (!newComment.trim() || !user) return;
 
-        setIsSubmitting(true);
+        setIsSubmittingComment(true);
         try {
             const created = await createComment(taskId, {
                 content: newComment.trim(),
-                authorUserId: Number(user.id),
+                authorUserId: user.id,
             });
+
             setComments((prev) => [...prev, created]);
             setNewComment("");
         } catch (e) {
             console.error(e);
             setError("Kommentar konnte nicht erstellt werden.");
         } finally {
-            setIsSubmitting(false);
+            setIsSubmittingComment(false);
         }
     }
 
-    /* -------------------- States -------------------- */
 
-    if (loading) {
-        return <div className="p-8 text-gray-500">Lade Aufgabe…</div>;
-    }
+    /* -------------------- Render states -------------------- */
 
-    if (error || !task) {
-        return (
-            <div className="p-8 text-red-600">
-                {error ?? "Aufgabe nicht gefunden"}
-            </div>
-        );
-    }
+    if (loading) return <div className="p-8">Lade Aufgabe…</div>;
+    if (error || !task)
+        return <div className="p-8 text-red-600">{error}</div>;
 
     /* -------------------- Render -------------------- */
 
     return (
         <div className="space-y-8 p-6 max-w-4xl mx-auto">
             {/* ===== Task Details ===== */}
-            <div className="rounded-lg bg-white p-6 shadow-md">
+            <div className="bg-white rounded-lg shadow p-6">
                 <h2 className="text-3xl font-bold mb-2">{task.title}</h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm mt-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div>
                         <span className="text-gray-500">Projekt</span>
-                        <div className="font-semibold">
-                            {project ? project.title : "–"}
-                        </div>
+                        <div className="font-semibold">{project?.title}</div>
                     </div>
                     <div>
                         <span className="text-gray-500">Status</span>
-                        <div className="font-semibold">
-                            {statusLabel(task.status)}
-                        </div>
+                        <div className="font-semibold">{statusLabel(task.status)}</div>
                     </div>
                     <div>
                         <span className="text-gray-500">Priorität</span>
                         <div className="font-semibold">{task.priority}</div>
                     </div>
                     <div>
-                        <span className="text-gray-500">Start</span>
-                        <div className="font-semibold">
-                            {formatDate(task.startDate)}
-                        </div>
-                    </div>
-                    <div>
                         <span className="text-gray-500">Fällig am</span>
-                        <div className="font-semibold">
-                            {formatDate(task.dueDate)}
-                        </div>
+                        <div className="font-semibold">{formatDate(task.dueDate)}</div>
                     </div>
                 </div>
 
                 {task.description && (
-                    <div className="mt-4">
-                        <span className="text-gray-500">Beschreibung</span>
-                        <p className="mt-1 text-gray-700 whitespace-pre-line">
-                            {task.description}
-                        </p>
-                    </div>
+                    <p className="mt-4 text-gray-700 whitespace-pre-line">
+                        {task.description}
+                    </p>
                 )}
             </div>
 
             {/* ===== Assignees ===== */}
-            <div className="rounded-lg bg-white p-6 shadow-md">
-                <h3 className="text-lg font-semibold mb-3">
-                    Zugewiesene Benutzer
-                </h3>
+            <div className="bg-white rounded-lg shadow p-6">
+                <div className="flex justify-between items-center mb-3">
+                    <h3 className="text-lg font-semibold">Zugewiesene Benutzer</h3>
+                    <button
+                        onClick={() => setIsAssignModalOpen(true)}
+                        className="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                    >
+                        + Benutzer zuweisen
+                    </button>
+                </div>
 
                 {assignees.length > 0 ? (
                     <ul className="flex flex-wrap gap-2">
-                        {assignees.map((a) => {
-                            const isMe =
-                                user && Number(user.id) === a.userId;
-
-                            return (
-                                <li
-                                    key={a.userId}
-                                    className={`flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium
-                                    ${
-                                        isMe
-                                            ? "bg-indigo-600 text-white"
-                                            : "bg-gray-200 text-gray-800"
-                                    }`}
+                        {assignees.map((a) => (
+                            <li
+                                key={a.userId}
+                                className="flex items-center gap-2 bg-gray-200 rounded-full px-3 py-1 text-sm"
+                            >
+                <span>
+                  {a.user.firstName} {a.user.lastName}
+                </span>
+                                <button
+                                    onClick={() => handleUnassignUser(a.userId)}
+                                    className="text-xs text-red-600 hover:underline"
                                 >
-                                    {a.user.imageUrl ? (
-                                        <img
-                                            src={a.user.imageUrl}
-                                            alt={a.user.firstName}
-                                            className="w-6 h-6 rounded-full object-cover"
-                                        />
-                                    ) : (
-                                        <div className="w-6 h-6 rounded-full bg-gray-400 flex items-center justify-center text-xs text-white">
-                                            {a.user.firstName.charAt(0)}
-                                        </div>
-                                    )}
-
-                                    <span>
-                                        {a.user.firstName} {a.user.lastName}
-                                        {isMe && " (Du)"}
-                                    </span>
-                                </li>
-                            );
-                        })}
+                                    Entfernen
+                                </button>
+                            </li>
+                        ))}
                     </ul>
                 ) : (
                     <p className="text-gray-500 italic">
@@ -224,72 +232,51 @@ export default function TaskPage() {
             </div>
 
             {/* ===== Comments ===== */}
-            <div className="rounded-lg bg-white p-6 shadow-md">
+            <div className="bg-white rounded-lg shadow p-6">
                 <h3 className="text-xl font-semibold mb-4">
                     Kommentare ({comments.length})
                 </h3>
 
-                {comments.length > 0 ? (
-                    <div className="max-h-96 overflow-y-auto space-y-3 pr-1">
-                        {comments.map((comment) => {
-                            const isMe =
-                                user &&
-                                Number(user.id) === comment.authorUserId;
-
-                            return (
-                                <div
-                                    key={comment.id}
-                                    className={`rounded p-3 border ${
-                                        isMe
-                                            ? "bg-indigo-50 border-indigo-200"
-                                            : "bg-gray-100 border-gray-200"
-                                    }`}
-                                >
-                                    <div className="text-sm font-medium text-gray-700">
-                                        {getAuthorLabel(comment.authorUserId)}
-                                    </div>
-                                    <p className="mt-1 text-gray-800 whitespace-pre-line">
-                                        {comment.content}
-                                    </p>
-                                    <div className="mt-1 text-xs text-gray-500">
-                                        {formatDate(comment.createdAt)}
-                                    </div>
-                                </div>
-                            );
-                        })}
-                    </div>
-                ) : (
-                    <p className="text-gray-500 italic">
-                        Noch keine Kommentare.
-                    </p>
-                )}
+                <div className="space-y-3 mb-4">
+                    {comments.map((c) => (
+                        <div key={c.id} className="bg-gray-100 rounded p-3">
+                            <p className="text-sm">{c.content}</p>
+                            <div className="text-xs text-gray-500 mt-1">
+                                {formatDate(c.createdAt)}
+                            </div>
+                        </div>
+                    ))}
+                </div>
 
                 {user && (
-                    <form
-                        onSubmit={handleAddComment}
-                        className="mt-4 space-y-2"
-                    >
-                        <textarea
-                            className="w-full border rounded p-2"
-                            rows={3}
-                            placeholder="Kommentar schreiben…"
-                            value={newComment}
-                            onChange={(e) => setNewComment(e.target.value)}
-                        />
+                    <form onSubmit={handleAddComment} className="space-y-2">
+            <textarea
+                className="w-full border rounded p-2"
+                rows={3}
+                value={newComment}
+                onChange={(e) => setNewComment(e.target.value)}
+                placeholder="Kommentar schreiben…"
+            />
                         <button
                             type="submit"
-                            disabled={isSubmitting || !newComment.trim()}
-                            className={`px-4 py-2 rounded text-white ${
-                                isSubmitting || !newComment.trim()
-                                    ? "bg-indigo-400 cursor-not-allowed"
-                                    : "bg-indigo-600 hover:bg-indigo-700"
-                            }`}
+                            disabled={!newComment.trim() || isSubmittingComment}
+                            className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50"
                         >
-                            {isSubmitting ? "Speichern…" : "Kommentar hinzufügen"}
+                            Kommentar hinzufügen
                         </button>
                     </form>
                 )}
             </div>
+
+            {/* ===== Assign Modal ===== */}
+            <AssignUserModal
+                isOpen={isAssignModalOpen}
+                onClose={() => setIsAssignModalOpen(false)}
+                users={projectUsers}
+                assignees={assignees}
+                onAssign={handleAssignUser}
+                isLoading={isAssigning}
+            />
         </div>
     );
 }

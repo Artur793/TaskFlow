@@ -4,6 +4,7 @@ import { projects } from "../schema/projects.schema"
 import {tasks} from "../schema/tasks.schema";
 import { CreateProject, UpdateProject} from "../../validation/project.validation";
 import { projectMembers } from "../schema/projectMembers.schema";
+import { users } from "../schema/users.schema";
 
 
 export class ProjectRepository  {
@@ -100,6 +101,48 @@ export class ProjectRepository  {
         }
 
         return Array.from(projectMap.values());
+    }
+
+    async getUsersForProject(projectId: number) {
+        // 1. Projekt laden (Owner-ID holen)
+        const project = await this.db.query.projects.findFirst({
+            where: eq(projects.id, projectId),
+        });
+
+        if (!project) {
+            return null;
+        }
+
+        // 2. Alle Mitglieder + Owner laden
+        const rows = await this.db
+            .select({
+                id: users.id,
+                firstName: users.firstName,
+                lastName: users.lastName,
+                email: users.email,
+                imageUrl: users.imageUrl,
+                createdAt: users.createdAt,
+                updatedAt: users.updatedAt,
+            })
+            .from(users)
+            .leftJoin(
+                projectMembers,
+                eq(users.id, projectMembers.userId)
+            )
+            .where(
+                or(
+                    eq(projectMembers.projectId, projectId),
+                    eq(users.id, project.createdByUserId) // Owner
+                )
+            );
+
+        // Doppelte entfernen (falls Owner auch Member ist)
+        const uniqueUsers = new Map<number, any>();
+        for (const u of rows) {
+            uniqueUsers.set(u.id, u);
+        }
+
+        return Array.from(uniqueUsers.values());
     }
 
     async addProjectMember(projectId: number, userId: number) {
