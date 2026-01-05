@@ -1,4 +1,4 @@
-import { eq, or, and } from "drizzle-orm";
+import { eq, or, and, ilike} from "drizzle-orm";
 import { Database } from "../db";
 
 import { projects } from "../schema/projects.schema";
@@ -7,7 +7,7 @@ import { projectMembers } from "../schema/projectMembers.schema";
 import { users } from "../schema/users.schema";
 
 import {
-    CreateProject,
+    dbCreateProject,
     UpdateProject,
 } from "../../validation/project.validation";
 
@@ -15,12 +15,23 @@ import {
 export class ProjectRepository {
     constructor(private readonly db: Database) {}
 
-    async getAllProjects(includeRelations = true) {
+    async getAllProjects(includeRelations = true, searchTerm = "" ) {
+        let whereCondition = undefined;
+
+        if (searchTerm) {
+            const term = `%${searchTerm}%`;
+            whereCondition = or(
+                ilike(projects.title, term),
+                ilike(projects.description, term)
+            );
+        }
+
         return this.db.query.projects.findMany({
-            // if includeRelations = true, also fetch related "tasks"
             with: includeRelations ? { tasks: true } : undefined,
+            where: whereCondition
         });
     }
+
 
     async getProjectById(id: number, includeRelations = true) {
         return this.db.query.projects.findFirst({
@@ -29,7 +40,25 @@ export class ProjectRepository {
         });
     }
 
-    async getProjectsByUserId(userId: number) {
+    async getProjectsByUserId(userId: number, searchTerm?: string) {
+
+        let whereCondition = or(
+            eq(projects.createdByUserId, userId),
+            eq(projectMembers.userId, userId)
+        );
+
+        // Sucheslogik hinzufügen
+        if (searchTerm) {
+            const term = `%${searchTerm}%`;
+            whereCondition = and(
+                whereCondition, // Bestehende Berechtigung
+                or(             // UND Suche matcht Titel oder Beschreibung
+                    ilike(projects.title, term),
+                    ilike(projects.description, term)
+                )
+            );
+        }
+
         const rows = await this.db
             .select({
                 projectId: projects.id,
@@ -58,12 +87,7 @@ export class ProjectRepository {
                 eq(projects.id, projectMembers.projectId)
             )
             .leftJoin(tasks, eq(tasks.projectId, projects.id))
-            .where(
-                or(
-                    eq(projects.createdByUserId, userId),
-                    eq(projectMembers.userId, userId)
-                )
-            );
+            .where(whereCondition);
 
         // ----------------------------
         // FLAT → NESTED (Projects + Tasks)
@@ -104,6 +128,23 @@ export class ProjectRepository {
         return Array.from(projectMap.values());
     }
 
+    async getProjectAuthor(projectId: number) {
+        const result = await this.db
+            .select({
+                id: users.id,
+                firstName: users.firstName,
+                lastName: users.lastName,
+                email: users.email,
+                imageUrl: users.imageUrl
+            })
+            .from(users)
+            .innerJoin(projects, eq(users.id, projects.createdByUserId))
+            .where(eq(projects.id, projectId))
+            .limit(1);
+
+        return result[0] || null;
+    }
+
     async getUsersForProject(projectId: number) {
         // 1. Projekt laden (Owner-ID holen)
         const project = await this.db.query.projects.findFirst({
@@ -133,7 +174,7 @@ export class ProjectRepository {
             .where(
                 or(
                     eq(projectMembers.projectId, projectId),
-                    eq(users.id, project.createdByUserId) // Owner
+                    eq(users.id, project.createdByUserId)
                 )
             );
 
@@ -171,7 +212,7 @@ export class ProjectRepository {
         return result.length > 0;
     }
 
-    async create_Project(data: CreateProject) {
+    async create_Project(data: dbCreateProject) {
        // A. Projekt erstellen
        const [newProject] = await this.db
        .insert(projects)

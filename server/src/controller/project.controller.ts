@@ -29,6 +29,8 @@ export class CreateProjectController {
     // Lädt alle Projekte, in denen der User Owner oder Mitglied ist
     async getUserProjects(req: Request, res: Response): Promise<void> {
         const userId = req.user?.id;
+        // 1. Suche aus Query-Parameter holen
+        const searchTerm = req.query.search as string | undefined;
 
         if (!userId) {
             res.status(401).json({ errors: 'Unauthorized' });
@@ -36,7 +38,8 @@ export class CreateProjectController {
         }
 
         try {
-            const projects = await this.projectRepository.getProjectsByUserId(userId);
+            // 2. Suche an Repository übergeben
+            const projects = await this.projectRepository.getProjectsByUserId(userId, searchTerm);
             res.json(projects);
         } catch (error) {
             console.error(error);
@@ -77,13 +80,40 @@ export class CreateProjectController {
         res.json(users);
     }
 
+    // GET /projects/:id/author
+    async getAuthor(req: Request, res: Response): Promise<void> {
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({ errors: 'Invalid project ID' });
+            return;
+        }
+        
+        try {
+            const author = await this.projectRepository.getProjectAuthor(id);
+            if (!author) {
+                res.status(404).json({ errors: 'Author not found' });
+                return;
+            }
+            res.json(author);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ errors: 'Could not fetch project author' });
+        }
+    }
+
     // POST /projects
     async createProjects(req: Request, res: Response): Promise<void> {
-        // validate request body with zod ; throws ValidationError of invalid
-        const data = createProjectSchema.parse(req.body);
 
-        const project = await this.projectRepository.create_Project(data);
-        res.status(201).send(project); // return created project with HTpp 201
+        const parsedData = createProjectSchema.parse(req.body);
+
+        const projectData = {
+            ...parsedData,
+            createdByUserId: req.user!.id, 
+        };
+
+        const project = await this.projectRepository.create_Project(projectData);
+        
+        res.status(201).send(project);
     }
 
     // PATCH /projects/:id

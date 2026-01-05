@@ -77,6 +77,11 @@ export class App {
             this.projectMembersController.checkMembership(req, res)
         );
 
+        // Author des Projekts abrufen
+        this.app.get("/projects/:id/author", verifyAccess, (req, res) => 
+            this.projectController.getAuthor(req, res)
+        );
+
         // Mitglied hinzufügen
         this.app.post("/projects/:projectId/members", verifyAccess, (req, res) => 
             this.projectMembersController.addMember(req, res)

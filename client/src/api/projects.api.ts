@@ -26,8 +26,9 @@ export type CreateProjectInput = {
  * → Projekte, bei denen der eingeloggte User
  *   entweder Owner oder Member ist
  */
-export function getMyProjects() {
-    return apiFetch<Project[]>("/projects/my-projects");
+export function getMyProjects(searchTerm?: string) {
+    const query = searchTerm ? `?search=${encodeURIComponent(searchTerm)}` : '';
+    return apiFetch<Project[]>(`/projects/my-projects${query}`);
 }
 
 export function getProjectById(id: number) {
@@ -39,6 +40,9 @@ export function getUsersForProject(projectId: number) {
     return apiFetch<User[]>(`/projects/${projectId}/users`);
 }
 
+export function getProjectAuthor(projectId: number) {
+    return apiFetch<{firstName: string, lastName: string, email: string}>(`/projects/${projectId}/author`);
+}
 
 export function createProject(data: CreateProjectInput) {
     return apiFetch<Project>("/projects", {
