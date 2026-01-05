@@ -1,5 +1,6 @@
 import { eq, desc } from "drizzle-orm";
 import { projects } from "../schema/projects.schema";
+import { projectMembers } from "../schema/projectMembers.schema";
 import {Database} from "../db";
 import { UpdateProject } from "../../validation/project.validation";
 
@@ -8,10 +9,20 @@ export class ProjectRepository {
 
     // 1. Projekt erstellen
     async create(data: typeof projects.$inferInsert) {
+        // A. Projekt erstellen
         const [newProject] = await this.db
             .insert(projects)
             .values(data)
             .returning();
+
+        
+        if (newProject) {
+            await this.db.insert(projectMembers).values({
+                projectId: newProject.id,
+                userId: data.createdByUserId,
+            });
+        }
+
         return newProject;
     }
 

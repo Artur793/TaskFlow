@@ -48,7 +48,11 @@ export default function Projects() {
   const toggleProject = (projectId: number) => {
     setOpenProjectIds((prev) => {
       const next = new Set(prev);
-      next.has(projectId) ? next.delete(projectId) : next.add(projectId);
+      if (next.has(projectId)) {
+        next.delete(projectId);
+      } else {
+        next.add(projectId);
+      }
       return next;
     });
   };

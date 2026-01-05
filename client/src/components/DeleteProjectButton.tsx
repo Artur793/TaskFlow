@@ -2,12 +2,13 @@
 import { useState } from 'react';
 import { Trash2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { deleteProject } from '../api/projects.api';
 
 interface DeleteProjectButtonProps {
   projectId: number;
   projectName: string;
-  onDeleteSuccess?: (deletedId: number) => void; // Callback für Listen-Updates
-  redirectAfterDelete?: boolean; // Soll nach dem Löschen weitergeleitet werden?
+  onDeleteSuccess?: (deletedId: number) => void;
+  redirectAfterDelete?: boolean;
 }
 
 export default function DeleteProjectButton({ 
@@ -20,11 +21,9 @@ export default function DeleteProjectButton({
   const navigate = useNavigate();
 
   const handleDelete = async (e: React.MouseEvent) => {
-    // Verhindert, dass Klicks auf den Button z.B. das Accordion öffnen
     e.stopPropagation();
     e.preventDefault();
 
-    // Sicherheitsabfrage
     if (!window.confirm(`Möchten Sie das Projekt "${projectName}" wirklich löschen? Alle zugehörigen Aufgaben werden ebenfalls gelöscht.`)) {
       return;
     }
@@ -32,15 +31,8 @@ export default function DeleteProjectButton({
     setIsDeleting(true);
 
     try {
-      const response = await fetch(`/api/projects/${projectId}`, {
-        method: 'DELETE',
-      });
+      await deleteProject(projectId);
 
-      if (!response.ok) {
-        throw new Error('Fehler beim Löschen des Projekts');
-      }
-
-      // Erfolgsfall
       if (onDeleteSuccess) {
         onDeleteSuccess(projectId);
       }

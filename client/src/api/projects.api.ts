@@ -19,7 +19,7 @@ export type CreateProjectInput = {
     startDate: string;
     dueDate: string;
     description?: string;
-    createdByUserId: number; // ✅ JETZT ERLAUBT
+    createdByUserId: number;
 };
 /**
  * GET /projects/my-projects

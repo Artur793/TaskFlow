@@ -44,7 +44,7 @@ export class TaskController {
     //POST/tasks
     async createTask(req: Request, res: Response) {
         const data = createTaskSchema.parse(req.body);
-        const userId = req.user?.id; // Aus Auth Middleware
+        const userId = req.user?.id;
 
         if (!userId) {
              return res.status(401).json({ errors: 'Unauthorized' });

@@ -84,7 +84,7 @@ export function initializeDependencyInjection() {
         task: new TaskController(
             DI.repositories.task,
             DI.repositories.taskAssignment,
-            DI.repositories.project
+            DI.repositories.projectMember
         ),
         comment: new CommentController(
             DI.repositories.comment,
@@ -94,7 +94,7 @@ export function initializeDependencyInjection() {
             DI.repositories.taskAssignment,
             DI.repositories.task,
             DI.repositories.user,
-            DI.repositories.project
+            DI.repositories.projectMember
         ),
         projectMember: new ProjectMembersController(
             DI.repositories.project,
