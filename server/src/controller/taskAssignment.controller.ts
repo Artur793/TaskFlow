@@ -1,10 +1,11 @@
 import { Request, Response} from 'express';
 import { z } from "zod";
 
-import {TaskAssignmentRepository} from "../database/repository/taskAssignment.repository";
+import { TaskAssignmentRepository } from '../database/repository/taskAssignment.repository';
 import {TaskRepository} from "../database/repository/task.repository";
 import {UserRepository} from "../database/repository/user.repository";
 import {ProjectRepository} from "../database/repository/project.repository";
+import type { taskAssignmemtFilter } from '../database/repository/taskAssignment.repository';
 
 
 export class TaskAssignmentController {
@@ -82,7 +83,15 @@ export class TaskAssignmentController {
      */
     async getTasksForUser(req: Request, res: Response) {
         const validatedUserId = z.coerce.number().parse(req.params.userId);
-        const tasks = await this.taskAssignmentRepository.getTasksForUser(validatedUserId);
+
+
+        const filter = {
+            searchTerm: req.query.search ? String(req.query.search) : "",
+            status: req.query.status ? String(req.query.status) : "",
+            priority: req.query.priority ? String(req.query.priority) : ""
+        }
+
+        const tasks = await this.taskAssignmentRepository.getTasksForUser(validatedUserId, filter);
         res.json(tasks);
     }
 }

@@ -16,18 +16,29 @@ export interface ProjectFilter {
 export class ProjectRepository  {
     constructor(private readonly db: Database) {}
 
-    async getAllProjects(includeRelations = true ) {
-        return this.db.query.projects.findMany({
-            //if includeRelations = true , also fetch related "tasks"
-            with: includeRelations ? {tasks: true } : undefined,
-        });
+    async getAllProjects(includeRelations = true, searchTerm = "" ) {
+        const lowerSearch = searchTerm.toLowerCase();
+
+        let conditions = [];
+        if (searchTerm) {
+            conditions.push(like(sql`LOWER(${projects.title})`, `%${lowerSearch}%`));
+            conditions.push(like(sql`LOWER(${projects.description})`, `%${lowerSearch}%`));
+        }
+
+        const rows = await this.db.query.projects.findMany({
+            with: includeRelations ? { tasks: true} : undefined,
+            where: searchTerm ? or(...conditions) : undefined
+        })
+
+        return rows;
     }
 
     async getProjectById(id: number, includeRelations = true ) {
         return this.db.query.projects.findFirst({
             where: eq(projects.id, id),
             // WHERE projects.id = id
-            with: includeRelations ? {tasks: true } : undefined,
+            with: includeRelations ? {tasks: true, members: true } : undefined,
+        
         })
     }
 
@@ -124,6 +135,7 @@ export class ProjectRepository  {
             conditions.push(like(sql`LOWER(${creator.firstName} || ' ' || ${creator.lastName})`, `%${lowerSearch}%`)); 
             conditions.push(like(sql`LOWER(${users.firstName} || ' ' || ${users.lastName})`, `%${lowerSearch}%`)); 
             conditions.push(like(sql`LOWER(${projects.title})`, `%${lowerSearch}%`));
+            conditions.push(like(sql`LOWER(${projects.description})`, `%${lowerSearch}%`));
         }
 
         let rows =  await this.db.select({
@@ -181,8 +193,8 @@ export class ProjectRepository  {
                 if (!project.members.find((member: any) => member.id === row.userId)) { 
                     project.members.push({
                         id: row.userId,
-                        firstname: row.firstName,
-                        lastname: row.lastName,
+                        firstName: row.firstName,
+                        lastName: row.lastName,
                         email: row.email,
                         phone: row.phoneNumber, 
                     });

@@ -15,7 +15,8 @@ export class CreateProjectController {
     async getProjects(req: Request, res: Response): Promise<void> {
         //process query parameter ; default : true -> load projects with theirs tasks
         const withRelations = req.query.withRelations !== "false";
-        const projects = await this.projectRepository.getAllProjects(withRelations);
+        const searchTerm = req.query.search ? String(req.query.search) : "";
+        const projects = await this.projectRepository.getAllProjects(withRelations, searchTerm);
         res.send(projects);
     }
 
@@ -200,4 +201,6 @@ export class CreateProjectController {
         const rows = await this.projectRepository.getProjectsWithUsersByUser(userId, searchTerm);
         res.send(rows);
     }
+
+
 }

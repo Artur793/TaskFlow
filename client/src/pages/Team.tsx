@@ -6,11 +6,9 @@ import { useNavigate } from 'react-router-dom';
 
 export default function Team() {
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedStatus, setSelectedStatus] = useState('Alle Status');
     const [memberDialog, setMemberDialog] = useState<User | null>(null);
 
     const [projects, setProjects] = useState<Project[]>([]);
-    const statuses = ['Alle Status', 'Offen', 'In Bearbeitung', 'Abgeschlossen'];
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -25,28 +23,23 @@ export default function Team() {
         <div className="space-y-8">
             {/* Header mit Filtern */}
             <div className="flex flex-col gap-6 mb-8">
-                <h1 className="text-3xl font-bold text-gray-900">Team</h1>
-
+                <div>
+                    <h1 className="text-3xl font-bold text-gray-900">
+                        Team
+                    </h1>
+                    <p className="text-gray-600">
+                        Alle Aufgaben, die dir beteiligt sind
+                    </p>
+                </div>
                 {/* Filter-Zeile */}
-                <div className="flex flex-col sm:flex-row gap-4 flex-wrap">
-                    {/* Status Filter */}
-                    <select
-                        value={selectedStatus}
-                        onChange={(e) => setSelectedStatus(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white"
-                    >
-                        {statuses.map(status => (
-                            <option key={status} value={status}>{status}</option>
-                        ))}
-                    </select>
-
+                <div className="flex flex-col sm:flex-row gap-4 flex-wrap"> 
                     {/* Suchfeld (bleibt rechtsbündig auf größeren Bildschirmen) */}
                     <input
                         type="search"
                         placeholder="Aufgaben suchen..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none sm:ml-auto w-full sm:w-64"
+                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none w-full sm:w-64"
                     />
                 </div>
             </div>
@@ -88,18 +81,8 @@ export default function Team() {
                 onClose={() => {
                     setMemberDialog(null);
                 }}
-                title={
-                    memberDialog ? `${memberDialog.firstName} ${memberDialog.lastName}` : 'Loading'
-                }
-            >
-                {memberDialog ? (
-                    <>
-                        <p>Email: {memberDialog.email ?? "—"}</p>
-                        <p>Phone: {memberDialog.phoneNumber ?? "—"}</p>
-                    </>
-                ) : (
-                    <p>Loading...</p>
-                )} 
+                user = {memberDialog!} 
+            >    
             </Modal>
         </div>
     );

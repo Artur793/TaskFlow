@@ -6,13 +6,15 @@ import DeleteProjectButton from '../components/DeleteProjectButton';
 import { getProjectById } from '../api/projects.api';
 import type { Project } from '../api/projects.api';
 import { createTask } from '../api/tasks.api';
+import { useAuth } from '../hooks/useAuth';
 
 export default function Project() {
   const { id } = useParams<{ id: string }>();
   const [project, setProject] = useState<Project | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [ isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -74,9 +76,9 @@ export default function Project() {
 
   // Tasks nach Status gruppieren
   const tasksByStatus = {
-    todo: project.tasks.filter(t => t.status.toLowerCase() === 'todo' || t.status.toLowerCase() === 'open'),
-    in_progress: project.tasks.filter(t => t.status.toLowerCase() === 'in_progress'),
-    done: project.tasks.filter(t => t.status.toLowerCase() === 'done' || t.status.toLowerCase() === 'erledigt'),
+    todo: project.tasks?.filter(t => t.status.toLowerCase() === 'todo' || t.status.toLowerCase() === 'open'),
+    in_progress: project.tasks?.filter(t => t.status.toLowerCase() === 'in_progress'),
+    done: project.tasks?.filter(t => t.status.toLowerCase() === 'done' || t.status.toLowerCase() === 'erledigt'),
   };
 
   return (
@@ -89,6 +91,8 @@ export default function Project() {
             <p className="text-gray-600 text-lg">{project.description}</p>
           </div>
 
+
+          { user?.id === project.createdByUserId && (
           <div className="flex gap-3">
             {/* Delete Button: Leitet nach dem Löschen zur Liste zurück */}
             <div>
@@ -97,7 +101,7 @@ export default function Project() {
                   projectName={project.title}
                   redirectAfterDelete={true}
               />
-          </div>
+            </div>
           
             {/* Button zum Öffnen des Modals */}
             <button 
@@ -107,6 +111,10 @@ export default function Project() {
               Neue Aufgabe erstellen
             </button>
           </div>
+          ) 
+        }
+          
+          
         </div>
 
         {/* Projekt-Infos */}
@@ -125,7 +133,7 @@ export default function Project() {
           </div>
           <div className="bg-white rounded-lg shadow p-5">
             <div className="text-sm text-gray-500">Anzahl Aufgaben</div>
-            <div className="font-semibold text-gray-900">{project.tasks.length}</div>
+            <div className="font-semibold text-gray-900">{project.tasks?.length}</div>
           </div>
         </div>
       </div>
@@ -137,7 +145,7 @@ export default function Project() {
           <h3 className="text-xl font-semibold text-gray-900">Offen</h3>
           <div className="space-y-3 min-h-32">
             {tasksByStatus.todo.length > 0 ? (
-              tasksByStatus.todo.map(task => (
+              tasksByStatus.todo?.map(task => (
                 <Link
                   key={task.id}
                   to={`/task/${task.id}`}

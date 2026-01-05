@@ -2,7 +2,7 @@
 
 export async function apiFetch<T>(
     url: string, // the API endpoint to call (e.g. "/tasks")
-    options: RequestInit = {} //optional fetch configuration (method , headers, body,etc..)
+    options: RequestInit = {}, //optional fetch configuration (method , headers, body,etc..)
 ) : Promise<T> {
 
     // Retrieves the stored access token from localStorage (used for authentication)
@@ -13,10 +13,10 @@ export async function apiFetch<T>(
         ...options, //spreads any custom fetch options provided by the caller
         headers: {
             "Content-Type": "application/json", // ensure the request body is a JSON
-            ...(token ? { Authorization: `Bearer ${token}` } : {} ),
+            ...(token ? { Authorization: `${token}` } : {} ),
             // if a token exists , add an Authorization header with a Bearer token
             ...options.headers, // Allows the caller to override or add additional headers
-        }
+        },
     });
 
     // check if the response status is Not in the 200-299 range

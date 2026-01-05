@@ -80,6 +80,16 @@ export default function ProfilePage() {
         setSuccessMessage(null);
         setErrorMessage(null);
 
+        /*
+        const phoneRegex=/^\+4[0-9]-[0-9]{5,14}$/; 
+        if (!phoneRegex.test(phoneNumber)) {
+            setErrorMessage("Falsche Phone Syntax");
+            setIsSaving(false);
+            return;
+        }
+        */
+
+
         try {
             const updated = await authService.updateUser(user.id, accessToken, {
                 firstName,

@@ -5,7 +5,8 @@ export type User = {
     firstName: string;
     lastName: string;
     email: string;
-    phoneNumber: string;
+    phoneNumber?: string;
+    imageUrl?: string;
 }
 
 export type Project = {
@@ -16,7 +17,7 @@ export type Project = {
     creatorFirstName: string;
     creatorLastName: string;
     creatorEmail: string;
-    creatorPhoneNumber: string;
+    creatorPhoneNumber?: string;
     startDate: string;
     dueDate: string;
     members: User[];

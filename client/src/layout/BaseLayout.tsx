@@ -1,53 +1,33 @@
 // src/components/BaseLayout.tsx
-import type { ReactNode } from 'react';
-<<<<<<< HEAD
-import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-=======
-import { Link, useLocation, useNavigate } from 'react-router-dom';
->>>>>>> 1fb0ac9ac1fa80c44ad6373967d0d387e31e6082
-import { useAuth } from '../hooks/useAuth';
-import { Modal} from '../components/MemberModal';
-import {
-  Home,
-  FolderOpen,
-  CheckSquare,
-  Users,
-  LogOut,
-  User,
-} from 'lucide-react';
+import type { ReactNode } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { Home, FolderOpen, CheckSquare, Users, LogOut, User } from "lucide-react";
 
 interface BaseLayoutProps {
-    children: ReactNode;
+  children: ReactNode;
 }
 
 const navigation = [
-  { name: 'Homepage', href: '/', icon: Home },
-  { name: 'Projekte', href: '/projects', icon: FolderOpen },
-  { name: 'Aufgaben', href: '/tasks', icon: CheckSquare },
-  { name: 'Team', href: '/team', icon: Users },
+  { name: "Homepage", href: "/", icon: Home },
+  { name: "Projekte", href: "/projects", icon: FolderOpen },
+  { name: "Aufgaben", href: "/tasks", icon: CheckSquare },
+  { name: "Team", href: "/team", icon: Users },
 ];
 
 export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
-  const navigate = useNavigate()
-
+  const navigate = useNavigate();
   const { user, actions, isLoggedIn } = useAuth();
-  const [ openProfile, setOpenProfile ] = useState<boolean>(false);
 
-  const displayName = user
-      ? `${user.firstName} ${user.lastName}`.trim()
-      : "Guest";
-
+  const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
   const avatarUrl = user?.imageUrl ?? null;
+
   const handleLogout = async () => {
-    // Logout-Logik hier einfügen
     try {
       await actions.logout();
-      // Navigation wird vom AuthProvider übernommen
     } catch (err) {
-      // 2. Fehler im Zustand speichern, damit er angezeigt werden kann
-      console.error("Login fehlgeschlagen:", err);
+      console.error("Logout failed:", err);
     }
   };
 
@@ -56,7 +36,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
       {/* Sidebar */}
       <div className="fixed inset-y-0 left-0 z-50 w-64 bg-gray-900">
         <div className="flex h-full flex-col">
-          {/* Logo / Titel oben */}
+          {/* Logo */}
           <div className="flex h-16 items-center justify-center border-b border-gray-800">
             <h1 className="text-2xl font-bold text-white">Taskflow</h1>
           </div>
@@ -71,78 +51,81 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-blue-600 text-white'
-                      : 'text-gray-300 hover:bg-gray-800 hover:text-white'
-                  }`}
+                  className={`
+                    relative flex items-center gap-3 rounded-lg px-4 py-3
+                    text-sm font-medium transition-colors
+                    ${isActive
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-300 hover:bg-gray-800 hover:text-white"
+                    }
+                  `}
                 >
-                  <Icon className="h-5 w-5" />
+                  {/* Active indicator bar */}
+                  {isActive && (
+                    <span className="absolute left-0 top-0 h-full w-1 rounded-r bg-white/70" />
+                  )}
+
+                  <Icon className="h-5 w-5 shrink-0" />
                   {item.name}
                 </Link>
               );
             })}
           </nav>
 
-          {/* User + Logout unten */}
-
+          {/* User + Logout */}
           <div className="border-t border-gray-800 p-4">
             <button
-                type="button"
-                onClick={() => navigate("/profile")}
-                className="flex w-full items-center gap-3 text-left"
+              type="button"
+              onClick={() => navigate("/profile")}
+              className="
+                flex w-full items-center gap-3 rounded-xl p-2
+                text-left transition hover:bg-gray-800
+              "
             >
-              <div className="shrink-0">
-                {avatarUrl ? (
-                    <img
-                        className="h-10 w-10 rounded-full object-cover"
-                        src={avatarUrl}
-                        alt={displayName}
-                    />
-                ) : (
-                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-600">
-                      <User className="h-6 w-6 text-white"/>
-                    </div>
-                )}
-              </div>
-              <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-white truncate">
+              {avatarUrl ? (
+                <img
+                  className="h-10 w-10 rounded-full object-cover"
+                  src={avatarUrl}
+                  alt={displayName}
+                />
+              ) : (
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-600">
+                  <User className="h-6 w-6 text-white" />
+                </div>
+              )}
+
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-medium text-white">
                   {displayName}
                 </p>
               </div>
             </button>
 
             {isLoggedIn && (
-                <button
-                    onClick={handleLogout}
-                    className="mt-4 flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-medium text-gray-300 hover:bg-gray-800 hover:text-white transition-colors"
-                >
-                  <LogOut className="h-5 w-5"/>
-                  Logout
-                </button>
+              <button
+                onClick={handleLogout}
+                className="
+                  mt-4 flex w-full items-center gap-3 rounded-lg px-4 py-3
+                  text-sm font-medium text-gray-300
+                  hover:bg-gray-800 hover:text-white transition-colors
+                "
+              >
+                <LogOut className="h-5 w-5" />
+                Logout
+              </button>
             )}
           </div>
         </div>
       </div>
 
-      {/* Hauptinhalt */}
-      <div className="flex flex-1 flex-col ml-64">
-        <main className="flex-1 overflow-y-auto bg-gray-50">
+      {/* Main content */}
+      <div className="ml-64 flex flex-1 flex-col bg-gray-50">
+        <main className="flex-1 overflow-y-auto">
           <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
             {children}
           </div>
         </main>
       </div>
-      <Modal open={openProfile} onClose={() => {setOpenProfile(false)}} title={user ? `${user.firstName} ${user.lastName}` : 'Profile'}>
-        {user ? (
-          <>
-            <p>Email: {user.email}</p>
-            <p>Phone: {user.phoneNumber ?? "—"}</p>
-          </>
-        ) : (
-          <p>Loading...</p>
-        )}
-      </Modal>
     </div>
   );
 }

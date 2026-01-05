@@ -1,76 +1,103 @@
-import { useEffect } from "react"
-import { createPortal } from "react-dom"
-import type { ReactNode } from 'react';
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
+import type { User } from "../api/team.api";
 
 interface ModalProps {
-  open: boolean
-  onClose: () => void
-  title?: string
-  children: ReactNode
+  open: boolean;
+  onClose: () => void;
+  user: User;
+ 
 }
 
-export function Modal({ open, onClose, title, children }: ModalProps) {
-  // Close on ESC
+export function Modal({ open, onClose, user }: ModalProps) {
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose()
-    }
+      if (e.key === "Escape") onClose();
+    };
 
-    document.addEventListener("keydown", handleKey)
-    return () => document.removeEventListener("keydown", handleKey)
-  }, [open, onClose])
+    document.addEventListener("keydown", handleKey);
+    return () => document.removeEventListener("keydown", handleKey);
+  }, [open, onClose]);
 
-  if (!open) return null
+  if (!open) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    <div className="fixed inset-0 z-50 flex items-center justify-center px-4">
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-black/50"
-        onClick={() => onClose()}
+        className="absolute inset-0 bg-black/40"
+        onClick={onClose}
       />
 
       {/* Modal */}
       <div
         role="dialog"
         aria-modal="true"
-        aria-labelledby="modal-title"
         className="
-          relative z-10
-          w-full max-w-md
-          rounded-lg bg-white
-          p-6 shadow-lg
+          relative z-10 w-full max-w-md
+          rounded-md bg-white
+          border border-gray-300
+          shadow-lg
         "
         onClick={(e) => e.stopPropagation()}
       >
-        {title && (
-          <h2
-            id="modal-title"
-            className="mb-4 text-lg font-semibold"
-          >
-            {title}
-          </h2>
-        )}
-
-        <div className="space-y-2">
-          {children}
+        {/* Header */}
+        <div className="px-6 py-4">
+          <div className="relative">
+            {user.imageUrl ? (
+              <img
+                src={user.imageUrl}
+                alt={`${user.firstName} ${user.lastName}`}
+                className="h-20 w-20 rounded-full object-cover"
+              />
+            ) : (
+              <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300 text-2xl font-semibold text-gray-700">
+                {user.firstName?.[0] ?? ""}
+              </div>
+            )}
+          </div>
         </div>
 
-        <div className="mt-6 flex justify-end">
+        {/* Text content */}
+        <div className="px-6 py-3 pt-0 space-y-3 text-sm text-gray-700">
+            <h1 className="text-xl font-bold text-gray-600">
+              {user.firstName} {user.lastName}
+            </h1>
+
+            <div className="grid gap-3 grid-cols-1">
+              <h2 className = "text-lg font-medium text-gray-600">
+                Email:
+              </h2>
+              <div className="text-gray-700 text-base">
+               &nbsp;&nbsp;&nbsp;{user.email} 
+              </div>
+              <h2 className="text-lg font-medium text-gray-600">
+                Phone Number:
+              </h2>
+              <div className="text-gray-700 text-base">
+                &nbsp;&nbsp;&nbsp;{user.phoneNumber ? user.phoneNumber : "--"}
+              </div>
+            </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex justify-end px-6 py-4">
           <button
-            onClick={ () => onClose() }
+            onClick={onClose}
             className="
-              rounded-md bg-gray-200 px-4 py-2
-              hover:bg-gray-300
+              rounded-md border border-gray-300
+              px-4 py-2 text-sm font-medium text-gray-700
+              hover:bg-gray-100
+              cursor-pointer
             "
           >
-            Close
+            Schließen
           </button>
         </div>
       </div>
     </div>,
     document.body
-  )
+  );
 }
