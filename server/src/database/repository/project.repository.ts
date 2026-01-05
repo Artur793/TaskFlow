@@ -146,24 +146,6 @@ export class ProjectRepository {
         return Array.from(uniqueUsers.values());
     }
 
-    async addProjectMember(projectId: number, userId: number) {
-        await this.db
-            .insert(projectMembers)
-            .values({ projectId, userId })
-            .onConflictDoNothing();
-    }
-
-    async removeProjectMember(projectId: number, userId: number) {
-        await this.db
-            .delete(projectMembers)
-            .where(
-                and(
-                    eq(projectMembers.projectId, projectId),
-                    eq(projectMembers.userId, userId)
-                )
-            );
-    }
-
     async isUserMemberOrOwner(
         projectId: number,
         userId: number
@@ -190,12 +172,21 @@ export class ProjectRepository {
     }
 
     async create_Project(data: CreateProject) {
-        const [project] = await this.db
-            .insert(projects)
-            .values(data)
-            .returning();
+       // A. Projekt erstellen
+       const [newProject] = await this.db
+       .insert(projects)
+       .values(data)
+       .returning();
 
-        return project;
+        // B. NEU: Den Ersteller automatisch als Mitglied hinzufügen
+        if (newProject) {
+            await this.db.insert(projectMembers).values({
+                projectId: newProject.id,
+                userId: data.createdByUserId,
+            });
+        }
+
+        return newProject;
     }
 
     async update_Project(id: number, data: UpdateProject) {
