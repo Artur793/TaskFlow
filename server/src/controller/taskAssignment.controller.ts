@@ -4,15 +4,14 @@ import { z } from "zod";
 import { TaskAssignmentRepository } from '../database/repository/taskAssignment.repository';
 import {TaskRepository} from "../database/repository/task.repository";
 import {UserRepository} from "../database/repository/user.repository";
-import {ProjectRepository} from "../database/repository/project.repository";
-import type { taskAssignmemtFilter } from '../database/repository/taskAssignment.repository';
+import {ProjectMemberRepository} from "../database/repository/projectMembers.repository";
 
 
 export class TaskAssignmentController {
     constructor(private readonly taskAssignmentRepository: TaskAssignmentRepository,
                 private readonly taskRepository: TaskRepository,
                 private readonly userRepository: UserRepository,
-                private readonly projectRepository: ProjectRepository, ) {}
+                private readonly projectMemberRepository: ProjectMemberRepository,  ) {}
 
     /**
      * POST /tasks/:taskId/assign
@@ -39,7 +38,7 @@ export class TaskAssignmentController {
         }
 
         //Check - Ist der User Mitglied im Projekt des Tasks?
-        const isMember = await this.projectRepository.isUserMemberOrOwner(task.projectId, validatedUserId);
+        const isMember = await this.projectMemberRepository.isMember(task.projectId, validatedUserId);
     
         if (!isMember) {
             return res.status(400).json({ 

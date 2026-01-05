@@ -1,97 +1,203 @@
-import { eq, or, and, like, sql } from "drizzle-orm"
-import {Database} from "../db"
-import { projects } from "../schema/projects.schema"
-import { CreateProject, UpdateProject, dbCreateProject } from "../../validation/project.validation";
+import { eq, or, and, ilike} from "drizzle-orm";
+import { Database } from "../db";
+
+import { projects } from "../schema/projects.schema";
+import { tasks } from "../schema/tasks.schema";
 import { projectMembers } from "../schema/projectMembers.schema";
 import { users } from "../schema/users.schema";
-import { tasks } from "../schema/tasks.schema";
-import { taskAssignments } from "../schema/taskAssignments.schema";
-import { alias } from "drizzle-orm/pg-core";
+
+import {
+    dbCreateProject,
+    UpdateProject,
+} from "../../validation/project.validation";
 
 
-export interface ProjectFilter {
-    searchTerm?: string,
-}
-
-export class ProjectRepository  {
+export class ProjectRepository {
     constructor(private readonly db: Database) {}
 
     async getAllProjects(includeRelations = true, searchTerm = "" ) {
-        const lowerSearch = searchTerm.toLowerCase();
+        let whereCondition = undefined;
 
-        let conditions = [];
         if (searchTerm) {
-            conditions.push(like(sql`LOWER(${projects.title})`, `%${lowerSearch}%`));
-            conditions.push(like(sql`LOWER(${projects.description})`, `%${lowerSearch}%`));
+            const term = `%${searchTerm}%`;
+            whereCondition = or(
+                ilike(projects.title, term),
+                ilike(projects.description, term)
+            );
         }
 
-        const rows = await this.db.query.projects.findMany({
-            with: includeRelations ? { tasks: true} : undefined,
-            where: searchTerm ? or(...conditions) : undefined
-        })
-
-        return rows;
+        return this.db.query.projects.findMany({
+            with: includeRelations ? { tasks: true } : undefined,
+            where: whereCondition
+        });
     }
 
-    async getProjectById(id: number, includeRelations = true ) {
+
+    async getProjectById(id: number, includeRelations = true) {
         return this.db.query.projects.findFirst({
             where: eq(projects.id, id),
-            // WHERE projects.id = id
-            with: includeRelations ? {tasks: true, members: true } : undefined,
-        
-        })
+            with: includeRelations ? { tasks: true } : undefined,
+        });
     }
 
-    async getProjectsByUserId(userId: number) {
-        return await this.db.select({
-            id: projects.id,
-            title: projects.title,
-            startDate: projects.startDate,
-            dueDate: projects.dueDate,
-            description: projects.description,
-            createdByUserId: projects.createdByUserId,
-            createdAt: projects.createdAt,
-            updatedAt: projects.updatedAt
-        })
-        .from(projects)
-        // Left Join, um zu prüfen, ob der User in der Member-Tabelle steht
-        .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
-        .where(
-            or(
-                // Bedingung 1: User ist der Ersteller (Owner)
-                eq(projects.createdByUserId, userId),
-                // Bedingung 2: User ist als Mitglied eingetragen
-                eq(projectMembers.userId, userId)
-            )
-        )
-        // Group By ist wichtig, falls ein User Owner UND Member wäre (sollte nicht passieren, aber sicher ist sicher),
-        // damit das Projekt nicht doppelt in der Liste auftaucht.
-        .groupBy(projects.id);
-    }
+    async getProjectsByUserId(userId: number, searchTerm?: string) {
 
-    async addProjectMember(projectId: number, userId: number) { 
-        await this.db.insert(projectMembers)
-            .values({
-                projectId,
-                userId
-            })
-            .onConflictDoNothing(); 
-    }
+        let whereCondition = or(
+            eq(projects.createdByUserId, userId),
+            eq(projectMembers.userId, userId)
+        );
 
-    async removeProjectMember(projectId: number, userId: number) {
-        await this.db.delete(projectMembers)
-            .where(
-                and(
-                    eq(projectMembers.projectId, projectId),
-                    eq(projectMembers.userId, userId)
+        // Sucheslogik hinzufügen
+        if (searchTerm) {
+            const term = `%${searchTerm}%`;
+            whereCondition = and(
+                whereCondition, // Bestehende Berechtigung
+                or(             // UND Suche matcht Titel oder Beschreibung
+                    ilike(projects.title, term),
+                    ilike(projects.description, term)
                 )
             );
+        }
+
+        const rows = await this.db
+            .select({
+                projectId: projects.id,
+                title: projects.title,
+                description: projects.description,
+                startDate: projects.startDate,
+                dueDate: projects.dueDate,
+                createdByUserId: projects.createdByUserId,
+                createdAt: projects.createdAt,
+                updatedAt: projects.updatedAt,
+
+                // ---- TASKS ----
+                taskId: tasks.id,
+                taskTitle: tasks.title,
+                taskStatus: tasks.status,
+                taskPriority: tasks.priority,
+                taskStartDate: tasks.startDate,
+                taskDueDate: tasks.dueDate,
+                taskDescription: tasks.description,
+                taskCreatedAt: tasks.createdAt,
+                taskUpdatedAt: tasks.updatedAt,
+            })
+            .from(projects)
+            .leftJoin(
+                projectMembers,
+                eq(projects.id, projectMembers.projectId)
+            )
+            .leftJoin(tasks, eq(tasks.projectId, projects.id))
+            .where(whereCondition);
+
+        // ----------------------------
+        // FLAT → NESTED (Projects + Tasks)
+        // ----------------------------
+        const projectMap = new Map<number, any>();
+
+        for (const row of rows) {
+            if (!projectMap.has(row.projectId)) {
+                projectMap.set(row.projectId, {
+                    id: row.projectId,
+                    title: row.title,
+                    description: row.description,
+                    startDate: row.startDate,
+                    dueDate: row.dueDate,
+                    createdByUserId: row.createdByUserId,
+                    createdAt: row.createdAt,
+                    updatedAt: row.updatedAt,
+                    tasks: [],
+                });
+            }
+
+            if (row.taskId) {
+                projectMap.get(row.projectId).tasks.push({
+                    id: row.taskId,
+                    projectId: row.projectId,
+                    title: row.taskTitle,
+                    status: row.taskStatus,
+                    priority: row.taskPriority,
+                    startDate: row.taskStartDate,
+                    dueDate: row.taskDueDate,
+                    description: row.taskDescription,
+                    createdAt: row.taskCreatedAt,
+                    updatedAt: row.taskUpdatedAt,
+                });
+            }
+        }
+
+        return Array.from(projectMap.values());
     }
 
-    async isUserMemberOrOwner(projectId: number, userId: number): Promise<boolean> {
-        const result = await this.db.select({ id: projects.id })
+    async getProjectAuthor(projectId: number) {
+        const result = await this.db
+            .select({
+                id: users.id,
+                firstName: users.firstName,
+                lastName: users.lastName,
+                email: users.email,
+                imageUrl: users.imageUrl
+            })
+            .from(users)
+            .innerJoin(projects, eq(users.id, projects.createdByUserId))
+            .where(eq(projects.id, projectId))
+            .limit(1);
+
+        return result[0] || null;
+    }
+
+    async getUsersForProject(projectId: number) {
+        // 1. Projekt laden (Owner-ID holen)
+        const project = await this.db.query.projects.findFirst({
+            where: eq(projects.id, projectId),
+        });
+
+        if (!project) {
+            return null;
+        }
+
+        // 2. Alle Mitglieder + Owner laden
+        const rows = await this.db
+            .select({
+                id: users.id,
+                firstName: users.firstName,
+                lastName: users.lastName,
+                email: users.email,
+                imageUrl: users.imageUrl,
+                createdAt: users.createdAt,
+                updatedAt: users.updatedAt,
+            })
+            .from(users)
+            .leftJoin(
+                projectMembers,
+                eq(users.id, projectMembers.userId)
+            )
+            .where(
+                or(
+                    eq(projectMembers.projectId, projectId),
+                    eq(users.id, project.createdByUserId)
+                )
+            );
+
+        // Doppelte entfernen (falls Owner auch Member ist)
+        const uniqueUsers = new Map<number, any>();
+        for (const u of rows) {
+            uniqueUsers.set(u.id, u);
+        }
+
+        return Array.from(uniqueUsers.values());
+    }
+
+    async isUserMemberOrOwner(
+        projectId: number,
+        userId: number
+    ): Promise<boolean> {
+        const result = await this.db
+            .select({ id: projects.id })
             .from(projects)
-            .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
+            .leftJoin(
+                projectMembers,
+                eq(projects.id, projectMembers.projectId)
+            )
             .where(
                 and(
                     eq(projects.id, projectId),
@@ -106,101 +212,37 @@ export class ProjectRepository  {
         return result.length > 0;
     }
 
-    async create_Project(data: dbCreateProject) { 
-        const project = await this.db.insert(projects).values(data).returning();
-        return project;
+    async create_Project(data: dbCreateProject) {
+       // A. Projekt erstellen
+       const [newProject] = await this.db
+       .insert(projects)
+       .values(data)
+       .returning();
+
+        // B. NEU: Den Ersteller automatisch als Mitglied hinzufügen
+        if (newProject) {
+            await this.db.insert(projectMembers).values({
+                projectId: newProject.id,
+                userId: data.createdByUserId,
+            });
+        }
+
+        return newProject;
     }
 
-    async update_Project(id: number , data: UpdateProject) {
-        const [project] = await this.db.update(projects)
-            .set(data) // update fields with provided data
+    async update_Project(id: number, data: UpdateProject) {
+        const [project] = await this.db
+            .update(projects)
+            .set(data)
             .where(eq(projects.id, id))
-            .returning(); //return the updated row
+            .returning();
+
         return project;
     }
 
     async delete_Project(id: number) {
-        await this.db.delete(projects)
+        await this.db
+            .delete(projects)
             .where(eq(projects.id, id));
-    }
- 
-    async getProjectsWithUsersByUser(userId: number, searchTerm = "") {
-
-        const lowerSearch = searchTerm.toLowerCase();
-
-        const creator = alias(users, "creator"); 
-        let conditions = []
-
-        if (searchTerm) {
-            conditions.push(like(sql`LOWER(${creator.firstName} || ' ' || ${creator.lastName})`, `%${lowerSearch}%`)); 
-            conditions.push(like(sql`LOWER(${users.firstName} || ' ' || ${users.lastName})`, `%${lowerSearch}%`)); 
-            conditions.push(like(sql`LOWER(${projects.title})`, `%${lowerSearch}%`));
-            conditions.push(like(sql`LOWER(${projects.description})`, `%${lowerSearch}%`));
-        }
-
-        let rows =  await this.db.select({
-            projectId: projects.id,
-            projectTitle: projects.title,
-            description: projects.description,
-
-            createdByUserId: projects.createdByUserId,
-            creatorFirstName: creator.firstName,
-            creatorLastName: creator.lastName,
-            creatorEmail: creator.email,
-            creatorPhoneNumber: creator.phoneNumber,
-
-            userId: users.id,
-            firstName: users.firstName,
-            lastName: users.lastName,
-            email: users.email,
-            phoneNumber: users.phoneNumber,
-        }).from(projects)
-        .leftJoin(creator, eq(projects.createdByUserId, creator.id))
-        .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
-        .leftJoin(users, eq(projectMembers.userId, users.id))
-        // Um auch den Project Owner zu bekommen, der ja nicht in der Member-Tabelle steht
-        .where(
-            and(
-                searchTerm ? or(...conditions) : undefined,
-                or(
-                    eq(projects.createdByUserId, userId),
-                    eq(projectMembers.userId, userId)
-                )
-            )
-        )
-
-        const projectMap = new Map<number, any>();
-
-        for (const row of rows) {
-            if (!projectMap.has(row.projectId)) {
-                projectMap.set(row.projectId, {
-                    id: row.projectId,
-                    title: row.projectTitle,
-                    description: row.description,
-
-                    createdByUserId: row.createdByUserId,
-                    creatorFirstName: row.creatorFirstName,
-                    creatorLastName: row.creatorLastName,
-                    creatorEmail: row.creatorEmail,
-                    creatorPhoneNumber: row.creatorPhoneNumber,
-
-                    members: [],
-                });
-            }
-
-            if (row.userId) {
-                const project = projectMap.get(row.projectId);
-                if (!project.members.find((member: any) => member.id === row.userId)) { 
-                    project.members.push({
-                        id: row.userId,
-                        firstName: row.firstName,
-                        lastName: row.lastName,
-                        email: row.email,
-                        phone: row.phoneNumber, 
-                    });
-                }
-            }
-        }
-        return Array.from(projectMap.values());
     }
 }

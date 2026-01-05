@@ -11,7 +11,7 @@ import { projects } from "./projects.schema";
 export const projectMembers = pgTable("project_members", {
     projectId: integer("project_id")
         .notNull()
-        .references(() => projects.id),
+        .references(() => projects.id, { onDelete: "cascade" }),
     userId: integer("user_id")
         .notNull()
         .references(() => users.id),

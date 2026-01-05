@@ -1,31 +1,43 @@
-import { apiFetch } from "./http";
+// client/src/api/team.api.ts
+import { getMyProjects, getProjectAuthor, type Project } from './projects.api';
+import { getProjectMembers, type ProjectMember } from './projectMembers.api';
 
-export type User = {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    phoneNumber?: string;
-    imageUrl?: string;
+// Der Typ, den deine View braucht
+export interface TeamProject extends Project {
+    members: ProjectMember[];
+    author?: { firstName: string | null; lastName: string | null; email: string };
 }
 
-export type Project = {
-    id: number;
-    title: string;
-    description: string;
-    createdByUserId: number;
-    creatorFirstName: string;
-    creatorLastName: string;
-    creatorEmail: string;
-    creatorPhoneNumber?: string;
-    startDate: string;
-    dueDate: string;
-    members: User[];
-}
-
-/** GET /projects/users
- * Projekte mit zugehörigen Benutzern laden
+/**
+ * Diese Funktion fasst die komplexen Aufrufe zusammen.
+ * Sie holt Projekte und lädt für jedes Projekt parallel Autor und Mitglieder nach.
  */
-export function getProjectsWithUsers(searchTerm: string) {
-    return apiFetch<Project[]>(`/projects/users${searchTerm ? `?search=${searchTerm}` : ""}`);
+export async function getProjectsWithUsers(searchTerm: string = ""): Promise<TeamProject[]> {
+    // 1. Projekte inkl. serverseitigem Suchfilter holen
+    const myProjects = await getMyProjects(searchTerm);
+
+    // 2. Daten anreichern (das was vorher in deinem useEffect stand)
+    const projectsWithMembers = await Promise.all(
+        myProjects.map(async (project) => {
+            try {
+                // Parallel Autor und Mitglieder laden für maximale Geschwindigkeit
+                const [members, authorData] = await Promise.all([
+                    getProjectMembers(project.id),
+                    getProjectAuthor(project.id)
+                ]);
+
+                return {
+                    ...project,
+                    members,
+                    author: authorData 
+                };
+            } catch (e) {
+                console.error(`Fehler bei Projekt ${project.id}`, e);
+                // Fallback, falls ein Unteraufruf fehlschlägt
+                return { ...project, members: [], author: undefined };
+            }
+        })
+    );
+
+    return projectsWithMembers;
 }

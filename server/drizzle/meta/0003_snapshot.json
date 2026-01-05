@@ -1,6 +1,6 @@
 {
-  "id": "09e89c9a-3750-48f0-8e13-1a3294a1bac5",
-  "prevId": "00000000-0000-0000-0000-000000000000",
+  "id": "19d0b30d-dae8-4daf-a65f-87eec88c8a5a",
+  "prevId": "4523aaff-13e2-461b-ad82-6d6ec11c7030",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -59,7 +59,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         },
         "comments_author_user_id_users_id_fk": {
@@ -118,7 +118,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         },
         "project_members_user_id_users_id_fk": {
@@ -262,7 +262,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         },
         "task_assignments_user_id_users_id_fk": {
@@ -372,7 +372,7 @@
           "columnsTo": [
             "id"
           ],
-          "onDelete": "no action",
+          "onDelete": "cascade",
           "onUpdate": "no action"
         }
       },

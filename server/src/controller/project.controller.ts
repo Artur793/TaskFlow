@@ -31,86 +31,101 @@ export class CreateProjectController {
     }
 
     // GET /projects/my-projects
+    // Lädt alle Projekte, in denen der User Owner oder Mitglied ist
     async getUserProjects(req: Request, res: Response): Promise<void> {
-        // Wir greifen auf den User zu, den die 'prepareAuthentication' Middleware
-        // in den Request gelegt hat.
         const userId = req.user?.id;
+        // 1. Suche aus Query-Parameter holen
+        const searchTerm = req.query.search as string | undefined;
 
-        // Sicherheitscheck: Falls die Route versehentlich ohne 'verifyAccess' aufgerufen wird
         if (!userId) {
-            res.status(401).json({ errors: 'Unauthorized: User not logged in' });
+            res.status(401).json({ errors: 'Unauthorized' });
             return;
         }
 
         try {
-            const projects = await this.projectRepository.getProjectsByUserId(userId);
-            res.send(projects);
+            // 2. Suche an Repository übergeben
+            const projects = await this.projectRepository.getProjectsByUserId(userId, searchTerm);
+            res.json(projects);
         } catch (error) {
             console.error(error);
-            res.status(500).json({ errors: 'Internal Server Error' });
+            res.status(500).json({ errors: 'Could not fetch user projects' });
+        }
+    }
+
+    // project.controller.ts
+
+// GET /projects/:id/users
+    async getUsersForProject(req: Request, res: Response): Promise<void> {
+        const projectId = Number(req.params.id);
+
+        if (isNaN(projectId)) {
+            res.status(400).json({ errors: "Invalid project ID" });
+            return;
+        }
+
+        // Projekt existiert?
+        const project = await this.projectRepository.getProjectById(projectId, false);
+        if (!project) {
+            res.status(404).json({ errors: "Project not found" });
+            return;
+        }
+
+        // Sicherheitscheck: Nur Mitglieder oder Owner dürfen die Liste sehen
+        const isAllowed = await this.projectRepository.isUserMemberOrOwner(
+            projectId,
+            req.user!.id
+        );
+
+        if (!isAllowed) {
+            res.status(403).json({ errors: "Forbidden" });
+            return;
+        }
+
+        const users = await this.projectRepository.getUsersForProject(projectId);
+        res.json(users);
+    }
+
+    // GET /projects/:id/author
+    async getAuthor(req: Request, res: Response): Promise<void> {
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({ errors: 'Invalid project ID' });
+            return;
+        }
+        
+        try {
+            const author = await this.projectRepository.getProjectAuthor(id);
+            if (!author) {
+                res.status(404).json({ errors: 'Author not found' });
+                return;
+            }
+            res.json(author);
+        } catch (error) {
+            console.error(error);
+            res.status(500).json({ errors: 'Could not fetch project author' });
         }
     }
 
     // POST /projects
     async createProjects(req: Request, res: Response): Promise<void> {
-        // validate request body with zod ; throws ValidationError of invalid
-        const data = createProjectSchema.parse(req.body);
-         
-        // Optional: Du könntest hier auch direkt den eingeloggten User als Owner setzen,
-        // falls das Frontend die ID nicht mitschickt:
-        const insertData: dbCreateProject = {
-            title: data.title,
-            description: data.description,
-            startDate: data.startDate,
-            dueDate: data.dueDate,
-            createdByUserId: req.user!.id
-        }
 
-        const [project] = await this.projectRepository.create_Project(insertData);
-        res.status(201).send(project); // return created project with HTpp 201
-    }
+        const parsedData = createProjectSchema.parse(req.body);
 
-    // POST /projects/:id/members
-    async addMemberToProject(req: Request, res: Response): Promise<void> {
-        const projectId = Number(req.params.id);
-        const { userId } = req.body; 
+        const projectData = {
+            ...parsedData,
+            createdByUserId: req.user!.id, 
+        };
 
-        if (!userId || isNaN(Number(userId))) {
-            res.status(400).json({ errors: 'Valid userId is required in body' });
-            return;
-        }
-
-        // --- SICHERHEITS-CHECK START ---
-        // 1. Projekt laden (ohne Relationen, da nicht benötigt)
-        const project = await this.projectRepository.getProjectById(projectId, false);
-
-        // 2. Existiert das Projekt?
-        if (!project) {
-            res.status(404).json({ errors: 'Project not found' });
-            return;
-        }
-
-        // 3. Gehört das Projekt dem User?
-        if (project.createdByUserId !== req.user!.id) {
-            res.status(403).json({ errors: 'Forbidden: Only the project owner can add members' });
-            return;
-        }
-        // --- SICHERHEITS-CHECK ENDE ---
+        const project = await this.projectRepository.create_Project(projectData);
         
-        try {
-            await this.projectRepository.addProjectMember(projectId, userId);
-            res.status(201).json({ message: 'Member added successfully' });
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ errors: 'Could not add member.' });
-        }
+        res.status(201).send(project);
     }
 
     // PATCH /projects/:id
      // PATCH /projects/:id
     async updateProject(req: Request, res: Response): Promise<void> {
         const id = Number(req.params.id);
-        const data = updateProjectSchema.parse(req.body);
+        const data = req.body;
 
         // --- SICHERHEITS-CHECK START ---
         const existingProject = await this.projectRepository.getProjectById(id, false);
@@ -151,56 +166,5 @@ export class CreateProjectController {
         await this.projectRepository.delete_Project(id);
         res.status(204).send(); 
     }
-
-    // DELETE /projects/:id/members/:userId
-    async removeMemberFromProject(req: Request, res: Response): Promise<void> {
-        const projectId = Number(req.params.id);
-        const userIdToRemove = Number(req.params.userId);
-
-        if (isNaN(projectId) || isNaN(userIdToRemove)) {
-            res.status(400).json({ errors: 'Invalid project or user ID' });
-            return;
-        }
-
-        // --- SICHERHEITS-CHECK START ---
-        // 1. Projekt laden (ohne Relationen, da nicht benötigt)
-        const project = await this.projectRepository.getProjectById(projectId, false);
-
-        // 2. Existiert das Projekt?
-        if (!project) {
-            res.status(404).json({ errors: 'Project not found' });
-            return;
-        }
-
-        // 3. Gehört das Projekt dem User?
-        if (project.createdByUserId !== req.user!.id) {
-            res.status(403).json({ errors: 'Forbidden: Only the project owner can remove members' });
-            return;
-        }
-        // --- SICHERHEITS-CHECK ENDE ---
-
-        try {
-            await this.projectRepository.removeProjectMember(projectId, userIdToRemove);
-            res.status(204).send(); 
-        } catch (error) {
-            console.error(error);
-            res.status(500).json({ errors: 'Could not remove member' });
-        }
-    }
-
-    // GET /pojects/users/
-    async getProjectsWithUsers(req: Request, res: Response): Promise<void> {
-        const userId = req.user?.id;
-        const searchTerm = req.query.search ? String(req.query.search) : "";
-
-        if (!userId) {
-            res.status(401).json({ errors: 'Unauthorized: User not logged in' });
-            return;
-        }
-
-        const rows = await this.projectRepository.getProjectsWithUsersByUser(userId, searchTerm);
-        res.send(rows);
-    }
-
 
 }

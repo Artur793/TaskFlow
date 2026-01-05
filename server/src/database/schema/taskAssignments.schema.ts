@@ -13,7 +13,7 @@ export const taskAssignments = pgTable(
     "task_assignments",
     {
         taskId: integer("task_id")
-            .references(() => tasks.id)
+            .references(() => tasks.id, { onDelete: "cascade" })
             .notNull(),
         userId: integer("user_id")
             .references(() => users.id)
