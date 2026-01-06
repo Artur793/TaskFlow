@@ -3,12 +3,13 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProjectsWithUsers, type TeamProject } from '../api/team.api';
 import { Modal } from '../components/MemberModal';
+import type { ProjectMember } from '../api/projectMembers.api';
 
 export default function Team() {
     const navigate = useNavigate();
     // Typ auf TeamProject[] geändert, damit 'members' und 'author' bekannt sind
     const [projects, setProjects] = useState<TeamProject[]>([]);
-    const [memberDialog, setMemberDialog] = useState<any | null>(null);
+    const [memberDialog, setMemberDialog] = useState<ProjectMember | null>(null);
 
     // Initiales Laden der Projekte (ohne Suchbegriff)
     useEffect(() => {
@@ -47,6 +48,7 @@ export default function Team() {
                                             firstName: project.author.firstName,
                                             lastName: project.author.lastName,
                                             email: project.author.email,
+                                            imageUrl: null,
                                             phoneNumber: null // Falls nicht im Author-Objekt enthalten
                                         });
                                     }

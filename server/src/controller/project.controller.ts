@@ -1,5 +1,5 @@
 import { Request , Response } from 'express';
-import { ProjectRepository, ProjectFilter } from "../database/repository/project.repository";
+import { ProjectRepository } from "../database/repository/project.repository";
 import { createProjectSchema, dbCreateProject, updateProjectSchema } from "../validation/project.validation";
 import { projects } from '../database/schema/projects.schema';
 import { start } from 'repl';

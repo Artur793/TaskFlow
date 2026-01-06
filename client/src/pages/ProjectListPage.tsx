@@ -25,7 +25,6 @@ export default function Projects() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState<string>("");
 
-  const { user } = useAuth();
 
   // ---------------------------------
   // LOAD PROJECTS (inkl. Tasks)
@@ -184,7 +183,6 @@ export default function Projects() {
                     {isOpen(project.id) ? <ChevronUp size={28} /> : <ChevronDown size={28} />}
                   </div>
                 </div>
-                }
               </div>
             </div>
 

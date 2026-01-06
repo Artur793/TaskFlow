@@ -8,6 +8,7 @@ import DeleteProjectButton from "../components/DeleteProjectButton";
 
 import { getProjectById, type Project } from "../api/projects.api";
 import { createTask, type Task } from "../api/tasks.api";
+import { useNavigate } from "react-router-dom";
 
 export default function ProjectPage() {
   const { id } = useParams<{ id: string }>();
@@ -17,7 +18,6 @@ export default function ProjectPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [ isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const { user } = useAuth();
   const navigate = useNavigate();
 
   // -----------------------------

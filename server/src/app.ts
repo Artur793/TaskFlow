@@ -74,11 +74,6 @@ export class App {
 
         // Projects
 
-        // Projects mit mitglieder 
-        this.app.get("/projects/users", verifyAccess, (req, res) => 
-            this.projectController.getProjectsWithUsers(req, res)
-        );
-
         // 1. "Meine Projekte" (Muss VOR /:id stehen!)
         this.app.get("/projects/my-projects", verifyAccess, (req, res) => 
             this.projectController.getUserProjects(req, res)
