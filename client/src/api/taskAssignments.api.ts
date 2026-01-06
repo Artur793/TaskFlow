@@ -22,6 +22,17 @@ export type TaskAssignmentUser = {
     };
 };
 
+export type Task = {
+    id: number;
+    title: string;
+    description?: string;
+    status: "todo" | "in_progress" | "done";
+    priority: "low" | "medium" | "high";
+    startDate: string; // YYYY-MM-DD
+    dueDate: string;   // YYYY-MM-DD
+    projectId: number;
+};
+
 /**
  * Assignment-Objekt (ohne Relation)
  * Rückgabe von POST /assign
@@ -77,7 +88,7 @@ export function unassignUserFromTask(taskId: number, userId: number) {
  * (Wird in Tasks.tsx genutzt)
  */
 export function getTasksForUser(userId: number) {
-    return apiFetch<any[]>(
+    return apiFetch<Task[]>(
         `/users/${userId}/tasks`
     );
 }

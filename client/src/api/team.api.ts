@@ -5,7 +5,7 @@ import { getProjectMembers, type ProjectMember } from './projectMembers.api';
 // Der Typ, den deine View braucht
 export interface TeamProject extends Project {
     members: ProjectMember[];
-    author?: { firstName: string | null; lastName: string | null; email: string };
+    author: { firstName: string; lastName: string; email: string };
 }
 
 /**
@@ -17,7 +17,7 @@ export async function getProjectsWithUsers(searchTerm: string = ""): Promise<Tea
     const myProjects = await getMyProjects(searchTerm);
 
     // 2. Daten anreichern (das was vorher in deinem useEffect stand)
-    const projectsWithMembers = await Promise.all(
+    const projectsWithMembers = (await Promise.all(
         myProjects.map(async (project) => {
             try {
                 // Parallel Autor und Mitglieder laden für maximale Geschwindigkeit
@@ -34,10 +34,10 @@ export async function getProjectsWithUsers(searchTerm: string = ""): Promise<Tea
             } catch (e) {
                 console.error(`Fehler bei Projekt ${project.id}`, e);
                 // Fallback, falls ein Unteraufruf fehlschlägt
-                return { ...project, members: [], author: undefined };
+                return null;
             }
         })
-    );
+    )).filter((project): project is TeamProject => project !== null);
 
     return projectsWithMembers;
 }

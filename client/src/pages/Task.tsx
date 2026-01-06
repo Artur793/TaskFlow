@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 
-import { useAuth } from "../providers/AuthProvider";
+import { useAuth } from "../providers/useAuth.ts";
 
 import { getTaskById, type Task } from "../api/tasks.api";
 import { getProjectById, type Project } from "../api/projects.api";
