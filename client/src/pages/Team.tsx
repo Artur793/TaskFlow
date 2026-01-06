@@ -1,7 +1,7 @@
 // Team.tsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { getProjectsWithUsers, TeamProject } from '../api/team.api';
+import { getProjectsWithUsers, type TeamProject } from '../api/team.api';
 import { Modal } from '../components/MemberModal';
 
 export default function Team() {
