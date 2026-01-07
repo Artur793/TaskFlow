@@ -1,15 +1,8 @@
-// src/components/BaseLayout.tsx
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
-import {
-  Home,
-  FolderOpen,
-  CheckSquare,
-  Users,
-  User,
-  LogOut,
-} from "lucide-react";
+import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight } from "lucide-react";
+import { useState } from "react";
 
 interface BaseLayoutProps {
   children: ReactNode;
@@ -22,16 +15,24 @@ const navigation = [
   { name: "Team", href: "/team", icon: Users },
 ];
 
+// Color theme
+const colors = {
+  pageBg: "#F7F3F3",        // page background
+  sidebarBg: "#2F4858",     // sidebar background
+  sidebarText: "#D9D9D9",   // sidebar text
+  sidebarActiveBg: "#34515A", // sidebar active / hover background
+  sidebarBorder: "#888493",  // borders in sidebar
+  sidebarActiveText: "#F7F3F3", // active text color
+  contentText: "#444444",   // main content text
+};
+
 export default function BaseLayout({ children }: BaseLayoutProps) {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, actions, isLoggedIn } = useAuth();
+  const [isOpen, setIsOpen] = useState<boolean>(true);
 
-  // Existing logic
-  const displayName = user
-    ? `${user.firstName} ${user.lastName}`.trim()
-    : "Guest";
-
+  const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
   const avatarUrl = user?.imageUrl ?? null;
 
   const handleLogout = async () => {
@@ -46,94 +47,155 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
     navigation.find((n) => n.href === location.pathname)?.name ?? "";
 
   return (
-    <div className="flex h-screen bg-gray-100 text-gray-700">
+    <div className="flex h-screen" style={{ backgroundColor: colors.pageBg, color: colors.contentText }}>
       {/* Sidebar */}
-      <aside className="w-64 bg-white border-r border-gray-300 flex flex-col">
-        {/* App Title */}
-        <div className="h-16 flex items-center px-6 border-b border-gray-300">
-          <h1 className="text-lg font-semibold text-gray-700">
-            Taskflow
-          </h1>
-        </div>
+      {isOpen ? (
+        <aside className="flex flex-col" style={{ width: 256, backgroundColor: colors.sidebarBg, color: colors.sidebarText }}>
+          {/* App Title */}
+          <div className="h-16 flex items-center justify-between px-6 border-b" style={{ borderColor: colors.sidebarBorder }}>
+            <h1 className="text-lg font-semibold" style={{ color: colors.sidebarActiveText }}>Taskflow</h1>
+            <button
+              type="button"
+              onClick={() => setIsOpen(false)}
+              className="p-2 rounded-md hover:bg-[#34515A] transition"
+            >
+              <ChevronRight className="h-6 w-6 rotate-180" style={{font: colors.sidebarText}}/>
+            </button>
+          </div>
 
-        {/* Navigation */}
-        <nav className="flex-1 px-3 py-4 space-y-1">
-          {navigation.map((item) => {
-            const Icon = item.icon;
-            const isActive = location.pathname === item.href;
+          {/* Navigation */}
+          <nav className="flex-1 px-3 py-4 space-y-1">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+              const isActive = location.pathname === item.href;
 
-            return (
-              <Link
-                key={item.name}
-                to={item.href}
-                className={`
-                  flex items-center gap-3 rounded-md px-3 py-2 text-sm
-                  border
-                  ${
-                    isActive
-                      ? "bg-gray-100 border-gray-300 text-gray-900"
-                      : "border-transparent hover:bg-gray-50"
-                  }
-                `}
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm border transition-colors`}
+                  style={{
+                    backgroundColor: isActive ? colors.sidebarActiveBg : "transparent",
+                    color: isActive ? colors.sidebarActiveText : colors.sidebarText,
+                    borderColor: isActive ? colors.sidebarBorder : "transparent",
+                  }}
+                >
+                  <Icon className="h-4 w-4" />
+                  {item.name}
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* User */}
+          <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
+            <button
+              onClick={() => navigate("/profile")}
+              className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition"
+            >
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  className="h-8 w-8 rounded-full object-cover"
+                  alt={displayName}
+                />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400">
+                  <User className="h-4 w-4 text-gray-100" />
+                </div>
+              )}
+
+              <div className="text-left">
+                <p className="text-sm font-medium truncate" style={{ color: colors.sidebarActiveText }}>
+                  {displayName}
+                </p>
+                <p className="text-xs" style={{ color: colors.sidebarText }}>Profil anzeigen</p>
+              </div>
+            </button>
+
+            {isLoggedIn && (
+              <button
+                onClick={handleLogout}
+                className="mt-2 flex items-center gap-2 text-xs hover:text-[#F7F3F3]"
+                style={{ color: colors.sidebarText }}
               >
-                <Icon className="h-4 w-4" />
-                {item.name}
-              </Link>
-            );
-          })}
-        </nav>
+                <LogOut className="h-3 w-3" />
+                Logout
+              </button>
+            )}
+          </div>
+        </aside>
+      ) : (
+        <aside className="flex flex-col" style={{ width: 80, backgroundColor: colors.sidebarBg, color: colors.sidebarText }}>
+          <div className="h-16 flex items-center justify-center border-b" style={{ borderColor: colors.sidebarBorder }}>
+            <button
+              type="button"
+              onClick={() => setIsOpen(true)}
+              className="p-2 rounded-md hover:bg-[#34515A] transition"
+            >
+              <ChevronRight className="h-6 w-6" style={{font: colors.sidebarText}} />
+            </button>
+          </div>
+          {/* Navigation */}
+          <nav className="flex-1 px-3 py-4 space-y-1">
+            {navigation.map((item) => {
+              const Icon = item.icon;
+              const isActive = location.pathname === item.href;
 
-        {/* User */}
-        <div className="border-t border-gray-300 p-4">
-          <button
-            onClick={() => navigate("/profile")}
-            className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-gray-100"
-          >
-            {avatarUrl ? (
-              <img
-                src={avatarUrl}
-                className="h-8 w-8 rounded-full object-cover"
-                alt={displayName}
-              />
-            ) : (
-              <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-300">
-                <User className="h-4 w-4 text-gray-700" />
+              return (
+                <Link
+                  key={item.name}
+                  to={item.href}
+                  className={`flex items-center justify-center gap-3 rounded-md px-3 py-2 text-sm border transition-colors`}
+                  style={{
+                    backgroundColor: isActive ? colors.sidebarActiveBg : "transparent",
+                    color: isActive ? colors.sidebarActiveText : colors.sidebarText,
+                    borderColor: isActive ? colors.sidebarBorder : "transparent",
+                  }}
+                >
+                  <Icon className="h-4 w-4" />
+                </Link>
+              );
+            })}
+          </nav>
+          
+          <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
+            <button
+              onClick={() => navigate("/profile")}
+              className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition"
+            >
+              {avatarUrl ? (
+                <img
+                  src={avatarUrl}
+                  className="h-8 w-8 rounded-full object-cover"
+                  alt={displayName}
+                />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400">
+                  <User className="h-4 w-4 text-gray-100" />
+                </div>
+              )}
+            </button>
+
+            {isLoggedIn && (
+              <div className="flex justify-center">
+                <button
+                  onClick={handleLogout}
+                  className="mt-2 flex items-center justify-center gap-2 text-xs hover:text-[#F7F3F3]"
+                  style={{ color: colors.sidebarText }}
+                >
+                  <LogOut className="h-3 w-3" /> 
+                </button>
               </div>
             )}
-
-            <div className="text-left">
-              <p className="text-sm font-medium truncate">
-                {displayName}
-              </p>
-              <p className="text-xs text-gray-500">
-                Profil anzeigen
-              </p>
-            </div>
-          </button>
-
-          {isLoggedIn && (
-            <button
-              onClick={handleLogout}
-              className="mt-2 flex items-center gap-2 text-xs text-gray-500 hover:text-gray-700"
-            >
-              <LogOut className="h-3 w-3" />
-              Logout
-            </button>
-          )}
-        </div>
-      </aside>
+          </div>
+        </aside>
+      )}
 
       {/* Main */}
       <main className="flex-1 flex flex-col">
-        {/* Header */}
-        <div className="h-16 flex items-center px-8 border-b border-gray-300 bg-white">
-          <h2 className="text-lg font-semibold text-gray-700">
-            {currentPage}
-          </h2>
-        </div>
-
         {/* Content */}
-        <div className="flex-1 overflow-y-auto px-8 py-6">
+        <div className="flex-1 overflow-y-auto px-8 py-6" style={{ color: colors.contentText }}>
           {children}
         </div>
       </main>
