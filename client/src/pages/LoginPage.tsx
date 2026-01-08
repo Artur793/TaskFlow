@@ -12,7 +12,7 @@ export default function LoginPage() {
         <div className="flex min-h-screen items-center justify-center bg-gray-100">
             <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
                 {message && (
-                    <div className="mb-4 rounded-md bg-green-50 p-3 text-sm text-green-800">
+                    <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-800">
                         {message}
                     </div>
                 )}
