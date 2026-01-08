@@ -265,6 +265,8 @@ export default function ProjectPage() {
         isOpen={isTaskModalOpen}
         onClose={() => setIsTaskModalOpen(false)}
         onSubmit={handleCreateTask}
+        projectStartDate={project.startDate}
+        projectDueDate={project.dueDate}
       />
     </div>
   );

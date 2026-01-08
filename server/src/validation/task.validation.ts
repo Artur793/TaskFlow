@@ -5,18 +5,14 @@ import { tasks} from "../database/schema/tasks.schema";
 export const TASK_STATUSES = ["todo", "in_progress", "done"] as const;
 export const PRIORITIES = ["low", "medium", "high"] as const;
 
-// ------------------------------
-// SELECT
-// ------------------------------
+// Select schema
 export const selectTaskSchema = createSelectSchema(tasks);
 
-// ------------------------------
-// CREATE
-// ------------------------------
+// Create schema
 export const createTaskSchema = createInsertSchema(tasks, {
     title: z.string().min(1, "Title should not be empty"),
+    status: z.enum(TASK_STATUSES).default("todo"),
     priority: z.enum(PRIORITIES),
-    // Drizzle expects a string for DATE columns → validate as string . error occurred with coerce date
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
     dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
     description: z.string().optional()
@@ -26,9 +22,7 @@ export const createTaskSchema = createInsertSchema(tasks, {
         path: ["dueDate"],
     });
 
-// ------------------------------
-// UPDATE
-// ------------------------------
+// Update schema
 export const updateTaskSchema = createInsertSchema(tasks, {
     title: z.string().min(1).optional(),
     status: z.enum(TASK_STATUSES).optional(),
@@ -52,9 +46,7 @@ export const updateTaskSchema = createInsertSchema(tasks, {
         }
     );
 
-// ------------------------------
-// TYPES
-// ------------------------------
+// Types
 export type DbTask = z.infer<typeof selectTaskSchema>;
 export type CreateTask = z.infer<typeof createTaskSchema>;
 export type UpdateTask = z.infer<typeof updateTaskSchema>;
