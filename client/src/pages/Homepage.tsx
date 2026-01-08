@@ -4,16 +4,15 @@ import { Link } from "react-router-dom";
 import { Calendar } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { getMyProjects, type Project } from "../api/projects.api";
+import { getProjectMembers } from "../api/projectMembers.api";
 
 export default function Homepage() {
   const { accessToken } = useAuth();
 
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
-
-  /* =========================
-     Daten laden
-  ========================= */
+  
+  const [teamMembersCount, setTeamMembersCount] = useState<number>(0);
 
   useEffect(() => {
     const loadProjects = async () => {
@@ -35,9 +34,31 @@ export default function Homepage() {
     loadProjects();
   }, [accessToken]);
 
-  /* =========================
-     Statistiken
-  ========================= */
+  useEffect(() => {
+    const countAllUniqueMembers = async () => {
+      if (projects.length === 0) {
+        setTeamMembersCount(0);
+        return;
+      }
+
+      const uniqueUserIds = new Set<number>();
+
+      await Promise.all(
+        projects.map(async (project) => {
+          try {
+            const members = await getProjectMembers(project.id);
+            members.forEach((m) => uniqueUserIds.add(m.id));
+          } catch (err) {
+            console.error(`Fehler bei Projekt ${project.id}:`, err);
+          }
+        })
+      );
+
+      setTeamMembersCount(uniqueUserIds.size);
+    };
+
+    countAllUniqueMembers();
+  }, [projects]);
 
   const allTasks = projects.flatMap((p) => p.tasks ?? []);
 
@@ -51,16 +72,12 @@ export default function Homepage() {
     const now = new Date();
     const diffDays =
         (due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-    return diffDays <= 7;
+    return diffDays <= 7 && diffDays >= -1;
   }).length;
 
   if (isLoading) {
     return <div className="p-6">Lade Dashboard...</div>;
   }
-
-  /* =========================
-     Render
-  ========================= */
 
   return (
       <div className="space-y-8 p-6 max-w-7xl mx-auto">
@@ -92,11 +109,13 @@ export default function Homepage() {
             />
           </Link>
 
-          <StatCard
-              value="N/A"
-              label="Teammitglieder"
-              color="text-purple-600"
-          />
+          <Link to="/team">
+            <StatCard
+                value={teamMembersCount}
+                label="Teammitglieder"
+                color="text-purple-600"
+            />
+          </Link>
 
           <Link to="/tasks">
             <StatCard
@@ -107,7 +126,7 @@ export default function Homepage() {
           </Link>
         </div>
 
-        {/* Projekte */}
+        {/* Projekte Liste (unverändert) */}
         <div>
           <h2 className="text-xl font-semibold text-gray-900 mb-4">
             Projekte
@@ -138,8 +157,8 @@ export default function Homepage() {
                                 {project.title}
                               </h3>
                               <span className="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded-full">
-                          Aktiv
-                        </span>
+                                Aktiv
+                              </span>
                             </div>
 
                             <p className="text-sm text-gray-600 mb-4 line-clamp-2">
@@ -149,12 +168,8 @@ export default function Homepage() {
                             {/* Fortschritt */}
                             <div className="mb-4">
                               <div className="flex justify-between text-sm mb-1">
-                          <span className="text-gray-600">
-                            Fortschritt
-                          </span>
-                                <span className="font-medium">
-                            {progress}%
-                          </span>
+                                <span className="text-gray-600">Fortschritt</span>
+                                <span className="font-medium">{progress}%</span>
                               </div>
                               <div className="w-full bg-gray-200 rounded-full h-2">
                                 <div
@@ -168,13 +183,9 @@ export default function Homepage() {
                           <div className="flex items-center justify-between text-sm mt-4">
                             <div className="flex items-center gap-2 text-gray-600">
                               <Calendar className="w-4 h-4" />
-                              {new Date(project.dueDate).toLocaleDateString(
-                                  "de-DE"
-                              )}
+                              {new Date(project.dueDate).toLocaleDateString("de-DE")}
                             </div>
-                            <span className="text-gray-600">
-                        {totalTasks} Aufgaben
-                      </span>
+                            <span className="text-gray-600">{totalTasks} Aufgaben</span>
                           </div>
                         </div>
                       </Link>
@@ -187,15 +198,11 @@ export default function Homepage() {
   );
 }
 
-/* =========================
-   StatCard
-========================= */
-
 function StatCard({
-                    value,
-                    label,
-                    color,
-                  }: {
+  value,
+  label,
+  color,
+}: {
   value: number | string;
   label: string;
   color: string;
