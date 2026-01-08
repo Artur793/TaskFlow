@@ -92,6 +92,17 @@ export function updateTask(
 }
 
 /**
+ * PATCH /tasks/:id
+ * Aktualisiert den Status einer Aufgabe (für Drag & Drop)
+ */
+export function updateTaskStatus(taskId: number, status: "todo" | "in_progress" | "done") {
+    return apiFetch<void>(`/tasks/${taskId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+    });
+}
+
+/**
  * DELETE /tasks/:id
  */
 export function deleteTask(id: number) {

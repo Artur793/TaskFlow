@@ -35,6 +35,7 @@ export const updateTaskSchema = createInsertSchema(tasks, {
         .optional(),
     description: z.string().optional(),
 })
+    .partial()
     .refine(
         (data) =>
             !data.startDate ||
