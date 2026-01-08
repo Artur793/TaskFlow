@@ -1,10 +1,12 @@
 // src/components/LoginForm.tsx
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 
 export default function LoginForm() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const { actions } = useAuth();
 
@@ -48,14 +50,28 @@ export default function LoginForm() {
             </div>
             <div>
                 <label htmlFor="password">Password</label>
-                <input
-                    id="password"
-                    type="password"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
-                />
+                <div className="relative mt-1">
+                    <input
+                        id="password"
+                        type={showPassword ? "text" : "password"}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        required
+                        className="block w-full rounded-md border-gray-300 px-1 pr-10 shadow-sm"
+                    />
+                    <button
+                        type="button"
+                        onClick={() => setShowPassword((prev) => !prev)}
+                        className="absolute inset-y-0 right-0 flex items-center px-2 text-gray-500 hover:text-gray-700"
+                        aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
+                    >
+                        {showPassword ? (
+                            <EyeSlashIcon className="h-5 w-5"/>
+                        ) : (
+                            <EyeIcon className="h-5 w-5"/>
+                        )}
+                    </button>
+                </div>
             </div>
             <button
                 type="submit"
