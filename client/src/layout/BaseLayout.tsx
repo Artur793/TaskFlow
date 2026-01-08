@@ -79,7 +79,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
               onClick={() => navigate("/profile")}
               className="
                 flex w-full items-center gap-3 rounded-xl p-2
-                text-left transition hover:bg-gray-800
+                text-left transition hover:bg-gray-800 cursor-pointer
               "
             >
               {avatarUrl ? (
@@ -107,7 +107,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                 className="
                   mt-4 flex w-full items-center gap-3 rounded-lg px-4 py-3
                   text-sm font-medium text-gray-300
-                  hover:bg-gray-800 hover:text-white transition-colors
+                  hover:bg-gray-800 hover:text-white transition-colors cursor-pointer
                 "
               >
                 <LogOut className="h-5 w-5" />
