@@ -168,6 +168,9 @@ export class App {
         this.app.post("/tasks/:taskId/comments", (req, res) =>
             this.commentController.createComment(req, res),
         );
+        this.app.post("/comments/:id/replies", (req, res) =>
+            this.commentController.createReply(req, res),
+        );
         this.app.patch("/comments/:id", (req, res) =>
             this.commentController.updateComment(req, res),
         );

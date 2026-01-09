@@ -8,8 +8,17 @@ export type Comment = {
     id: number;
     taskId: number;
     authorUserId: number;
+    parentCommentId?: number | null;
     content: string;
     createdAt: string;
+
+    author?: {
+        id: number ;
+        firstName: string;
+        lastName: string;
+        imageUrl: string;
+    }
+    replies?: Comment[];
 };
 
 /**
@@ -31,9 +40,21 @@ export function createComment(
     data: {
         content: string;
         authorUserId: number;
+        parentCommentId?: number | null;
     }
 ) {
     return apiFetch<Comment>(`/tasks/${taskId}/comments`, {
+        method: "POST",
+        body: JSON.stringify(data),
+    });
+}
+
+
+export function replyToComment(
+    commentId: number,
+    data: { content: string; authorUserId: number }
+) {
+    return apiFetch<Comment>(`/comments/${commentId}/replies`, {
         method: "POST",
         body: JSON.stringify(data),
     });

@@ -15,7 +15,13 @@ export class CommentRepository {
             with: {
                 author: true,
                 task: true,
-            }
+                replies: {
+                    with: {
+                        author: true,
+                    }
+                }
+            },
+            orderBy: (comments, { asc }) => [asc(comments.createdAt)],
         });
     }
 

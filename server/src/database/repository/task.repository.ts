@@ -15,7 +15,8 @@ export class TaskRepository {
                 comments : true, // include related comments
                 assignments : {
                     with: { user: true } // include the related assignment with users details
-                }
+                },
+                project : true
             } : undefined, // if false , no relations are included
         });
     }
@@ -28,7 +29,8 @@ export class TaskRepository {
                     comments: true ,
                     assignments: {
                         with: { user: true }
-                    }
+                    },
+                    project : true
                   } : undefined,
         })
     }
