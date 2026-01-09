@@ -36,13 +36,13 @@ export default function ProfilePage() {
     const [imageUrl, setImageUrl] = useState(user?.imageUrl ?? "");
 
     const [newPassword, setNewPassword] = useState("");
+    const [confirmNewPassword, setConfirmNewPassword] = useState("");
     const [passwordStrength, setPasswordStrength] = useState<PasswordStrength | null>(null);
 
     const [isSaving, setIsSaving] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string | null>(null);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    // Sync local state when user changes (e.g. on refresh)
     useEffect(() => {
         if (user) {
             setFirstName(user.firstName);
@@ -60,6 +60,10 @@ export default function ProfilePage() {
         setNewPassword(value);
         const strength = getPasswordStrength(value);
         setPasswordStrength(strength);
+        // if user clears the first field, also clear confirm field
+        if (!value) {
+            setConfirmNewPassword("");
+        }
     };
 
     const handleDiscard = () => {
@@ -69,6 +73,7 @@ export default function ProfilePage() {
         setPhoneNumber(user.phoneNumber ?? "");
         setImageUrl(user.imageUrl ?? "");
         setNewPassword("");
+        setConfirmNewPassword("");
         setPasswordStrength(null);
         setSuccessMessage(null);
         setErrorMessage(null);
@@ -80,15 +85,11 @@ export default function ProfilePage() {
         setSuccessMessage(null);
         setErrorMessage(null);
 
-        /*
-        const phoneRegex=/^\+4[0-9]-[0-9]{5,14}$/; 
-        if (!phoneRegex.test(phoneNumber)) {
-            setErrorMessage("Falsche Phone Syntax");
+        if (newPassword && newPassword !== confirmNewPassword) {
+            setErrorMessage("Die neuen Passwörter stimmen nicht überein.");
             setIsSaving(false);
             return;
         }
-        */
-
 
         try {
             const updated = await authService.updateUser(user.id, accessToken, {
@@ -106,6 +107,7 @@ export default function ProfilePage() {
 
             setSuccessMessage("Änderungen wurden erfolgreich gespeichert.");
             setNewPassword("");
+            setConfirmNewPassword("");
             setPasswordStrength(null);
         } catch (err) {
             setErrorMessage("Fehler beim Speichern der Änderungen.");
@@ -240,6 +242,24 @@ export default function ProfilePage() {
                         <p className={`mt-1 text-sm ${passwordStrength.color}`}>
                             {passwordStrength.text}
                         </p>
+                    )}
+
+                    {newPassword && (
+                        <div className="mt-3">
+                            <label
+                                htmlFor="confirmNewPassword"
+                                className="block text-sm font-medium text-gray-700"
+                            >
+                                Neues Passwort wiederholen
+                            </label>
+                            <input
+                                id="confirmNewPassword"
+                                type="password"
+                                value={confirmNewPassword}
+                                onChange={(e) => setConfirmNewPassword(e.target.value)}
+                                className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
+                            />
+                        </div>
                     )}
                 </div>
 

@@ -23,6 +23,7 @@ type AuthContextType = {
   accessToken: string | null;
   isLoggedIn: boolean;
   isLoading: boolean;
+  isAuthReady: boolean;
   message: string | null;
   actions: {
     logout: () => void;
@@ -63,6 +64,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   );
   const [user, setUser] = React.useState<User | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [isAuthReady, setIsAuthReady] = React.useState(false);
   const [message, setMessage] = React.useState<string | null>(null);
 
   const navigate = useNavigate();
@@ -81,6 +83,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const init = async () => {
       if (!accessToken) {
         setUser(null);
+        setIsAuthReady(true);
         return;
       }
 
@@ -88,6 +91,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.warn("Token expired, logging out");
         setAccessToken(null);
         setUser(null);
+        setIsAuthReady(true);
         return;
       }
 
@@ -95,6 +99,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!decoded) {
         setAccessToken(null);
         setUser(null);
+        setIsAuthReady(true);
         return;
       }
 
@@ -106,6 +111,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         console.error("Error fetching user profile:", error);
         setAccessToken(null);
         setUser(null);
+      } finally {
+        setIsAuthReady(true);
       }
     };
 
@@ -148,7 +155,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const onLogout = () => {
     setAccessToken(null);
     setUser(null);
-    navigate("/login");
+    navigate("/auth/login");
   };
 
   const onRegister = async (registerData: RegisterRequest) => {
@@ -159,7 +166,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       // Show success message and redirect to login
       setMessage("Registration successful! Please login with your new account.");
-      navigate("/login");
+      navigate("/auth/login");
     } catch (error) {
       const msg = extractErrorMessage(error);
       setMessage(msg);
@@ -171,13 +178,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const updateUserInContext = (updatedUser: User) => {
     setUser(updatedUser);
-  }
+  };
 
   const value: AuthContextType = {
     user,
     accessToken,
     isLoggedIn: !!user && !isTokenExpired(accessToken),
     isLoading,
+    isAuthReady,
     message,
     actions: {
       logout: onLogout,

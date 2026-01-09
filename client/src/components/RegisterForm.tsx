@@ -8,6 +8,7 @@ export default function RegisterForm() {
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordScore, setPasswordScore] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
     const { actions } = useAuth();
@@ -15,6 +16,11 @@ export default function RegisterForm() {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match.");
+            return;
+        }
 
         try {
             await actions.register({
@@ -126,6 +132,17 @@ export default function RegisterForm() {
                         </p>
                     );
                 })()}
+            </div>
+            <div>
+                <label htmlFor="confirmPassword">Confirm Password</label>
+                <input
+                    id="confirmPassword"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
             </div>
             <button
                 type="submit"
