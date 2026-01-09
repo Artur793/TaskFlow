@@ -8,6 +8,7 @@ import { primaryId, timestamps } from "./common";
 import { taskAssignments } from "./taskAssignments.schema";
 import { comments } from "./comments.schema";
 import { projects } from "./projects.schema";
+import { projectMembers } from "./projectMembers.schema";
 
 export const users = pgTable("users", {
     id: primaryId(),
@@ -26,4 +27,5 @@ export const userRelations = relations(users, ({ many }) => ({
     taskAssignments: many(taskAssignments),
     comments: many(comments),
     createdProjects: many(projects),
+    projectMembers: many(projectMembers),
 }));

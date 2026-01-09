@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE_URL = 'http://localhost:5000';
+const API_BASE_URL = 'http://localhost:5000/api';
 
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
@@ -38,6 +38,13 @@ export type RegisterResponse = {
         createdAt: string;
         updatedAt: string;
     };
+};
+
+export type UpdateUserRequest = {
+    firstName?: string;
+    lastName?: string;
+    imageUrl?: string;
+    phoneNumber?: string;
 };
 
 export type UserProfile = {
@@ -87,5 +94,30 @@ export const authService = {
             },
         });
         return response.data;
+    },
+
+    updateUser: async (userId: number, token: string, data: UpdateUserRequest): Promise<UserProfile> => {
+        const response = await apiClient.patch<UserProfile>(`/users/${userId}`, data, {
+            headers: {
+                Authorization: token,
+            },
+        });
+        return response.data;
+    },
+
+    changePassword: async (
+        userId: number,
+        token: string,
+        newPassword: string
+    ): Promise<void> => {
+        await apiClient.patch(
+            `/users/${userId}/password`,
+            { newPassword },
+            {
+                headers: {
+                    Authorization: token,
+                },
+            }
+        );
     },
 };

@@ -7,12 +7,14 @@ type AuthContextType = {
     accessToken: string | null;
     isLoggedIn: boolean;
     isLoading: boolean;
+    isAuthReady: boolean;
     message: string | null;
     actions: {
         logout: () => void;
         login: (loginData: LoginRequest) => Promise<void>;
         register: (registerData: RegisterRequest) => Promise<void>;
         clearMessage: () => void;
+        updateUserInContext: (user: User) => void;
     };
 };
 

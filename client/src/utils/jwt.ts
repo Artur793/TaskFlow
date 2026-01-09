@@ -22,7 +22,7 @@ export function isTokenExpired(token: string | null): boolean {
 
     try {
         const payload = JSON.parse(atob(token.split(".")[1]));
-        const expirationTime = payload.exp * 1000; // ms
+        const expirationTime = payload.exp * 1000 * 24 * 60 * 60; // ms
         return Date.now() >= expirationTime;
     } catch (error) {
         console.error("Error checking token expiration:", error);

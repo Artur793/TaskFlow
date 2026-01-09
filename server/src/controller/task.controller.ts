@@ -5,11 +5,13 @@ import {
     createTaskSchema,
     updateTaskSchema,
 } from "../validation/task.validation";
+import { ProjectMemberRepository} from '../database/repository/projectMembers.repository';
 
 export class TaskController {
     constructor(
         private readonly taskRepository: TaskRepository,
         private readonly taskAssignmentRepository: TaskAssignmentRepository,
+        private readonly projectMemberRepository: ProjectMemberRepository,
     ) {}
 
     //Get /task?projectId=1&withRelations=true
@@ -42,6 +44,20 @@ export class TaskController {
     //POST/tasks
     async createTask(req: Request, res: Response) {
         const data = createTaskSchema.parse(req.body);
+        const userId = req.user?.id;
+
+        if (!userId) {
+             return res.status(401).json({ errors: 'Unauthorized' });
+        }
+
+        const hasAccess = await this.projectMemberRepository.isMember(data.projectId, userId);
+
+        if (!hasAccess) {
+            return res.status(403).json({ 
+                errors: 'Forbidden: You are not a member of this project.' 
+            });
+        }
+
         const task = await this.taskRepository.create(data);
         res.status(201).send(task);
     }

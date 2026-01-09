@@ -15,6 +15,12 @@ export type Task = {
     projectId: number;
 };
 
+export type Filter = {
+    status?: string;
+    searchTerm?: string;
+    priority?: string;
+}
+
 /**
  * GET /tasks?projectId=...
  */
@@ -26,8 +32,15 @@ export function getTasksByProject(projectId: number) {
  * GET /users/:userId/tasks
  * Aufgaben für einen bestimmten User laden
  */
-export function getTasksForUser(userId: number) {
-    return apiFetch<Task[]>(`/users/${userId}/tasks`);
+export function getTasksForUser(userId: number, filter: Filter) {
+    const url = new URLSearchParams();
+    if (filter.searchTerm) url.set("search", filter.searchTerm);
+    if (filter.status && (["todo", "in_progress", "done", "all"].includes(filter.status))) 
+        url.set("status", filter.status)
+    if (filter.priority && (["low", "medium", "high", "all"].includes(filter.priority))) 
+        url.set("priority", filter.priority)
+    const query = url.toString();
+    return apiFetch<Task[]>(`/users/${userId}/tasks${query ? `?${query}` : ""}`);
 }
 /**
  * GET /tasks/:id

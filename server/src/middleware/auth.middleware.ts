@@ -7,10 +7,13 @@ export const prepareAuthentication = async (
     next: NextFunction,
 ) => {
     const authHeader = req.get("Authorization");
+
     if (authHeader) {
         try {
+            // The whole header as the token
             const token = DI.utils.jwt.verifyToken(authHeader);
             const user = await DI.repositories.user.getUserById(token.id);
+
             if (!user) {
                 throw new Error("User not found");
             }
@@ -21,13 +24,13 @@ export const prepareAuthentication = async (
             console.error("Auth error:", err);
         }
     }
+
     next();
 };
 
 export const verifyAccess: RequestHandler = (req: Request, res, _next) => {
     if (!req.user) {
-        res.status(401).json({ error: "No or invalid authorization provided" });
-        return;
+        return res.status(401).json({ error: "No or invalid authorization provided" });
     }
     _next();
 };

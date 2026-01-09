@@ -1,18 +1,26 @@
 // src/components/RegisterForm.tsx
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
+import { getZxcvbn } from "../utils/zxcvbn-setup";
 
 export default function RegisterForm() {
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [confirmPassword, setConfirmPassword] = useState("");
+    const [passwordScore, setPasswordScore] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
     const { actions } = useAuth();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+
+        if (password !== confirmPassword) {
+            setError("Passwords do not match.");
+            return;
+        }
 
         try {
             await actions.register({
@@ -30,6 +38,34 @@ export default function RegisterForm() {
             }
             console.error("Registration failed:", err);
         }
+    };
+
+    const handlePasswordChange = (value: string) => {
+        setPassword(value);
+
+        if (!value) {
+            setPasswordScore(null);
+            return;
+        }
+
+        const zxcvbn = getZxcvbn();
+        const result = zxcvbn(value);
+        setPasswordScore(result.score);
+    };
+
+    const getPasswordStrengthLabel = () => {
+        if (passwordScore === null) return null;
+
+        if (passwordScore <= 1) {
+            return { text: "Passwortstärke: Schwach", color: "text-red-600" };
+        }
+
+        if (passwordScore === 2) {
+            return { text: "Passwortstärke: Mittel", color: "text-yellow-500" };
+        }
+
+        // score 3–4
+        return { text: "Passwortstärke: Stark", color: "text-green-600" };
     };
 
     return (
@@ -76,12 +112,34 @@ export default function RegisterForm() {
                 />
             </div>
             <div>
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">Passwort</label>
                 <input
                     id="password"
                     type="password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                        handlePasswordChange(e.target.value);
+                    }}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+                {(() => {
+                    const strength = getPasswordStrengthLabel();
+                    if (!strength) return null;
+                    return (
+                        <p className={`mt-1 text-sm ${strength.color}`}>
+                            {strength.text}
+                        </p>
+                    );
+                })()}
+            </div>
+            <div>
+                <label htmlFor="confirmPassword">Confirm Password</label>
+                <input
+                    id="confirmPassword"
+                    type="password"
+                    value={confirmPassword}
+                    onChange={(e) => setConfirmPassword(e.target.value)}
                     required
                     className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
                 />

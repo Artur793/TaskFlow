@@ -1,15 +1,17 @@
 import { Request, Response} from 'express';
 import { z } from "zod";
 
-import {TaskAssignmentRepository} from "../database/repository/taskAssignment.repository";
+import { TaskAssignmentRepository } from '../database/repository/taskAssignment.repository';
 import {TaskRepository} from "../database/repository/task.repository";
 import {UserRepository} from "../database/repository/user.repository";
+import {ProjectMemberRepository} from "../database/repository/projectMembers.repository";
 
 
 export class TaskAssignmentController {
     constructor(private readonly taskAssignmentRepository: TaskAssignmentRepository,
                 private readonly taskRepository: TaskRepository,
-                private readonly userRepository: UserRepository, ) {}
+                private readonly userRepository: UserRepository,
+                private readonly projectMemberRepository: ProjectMemberRepository,  ) {}
 
     /**
      * POST /tasks/:taskId/assign
@@ -33,6 +35,15 @@ export class TaskAssignmentController {
         const user = await this.userRepository.getUserById(validatedUserId);
         if(!user){
             return res.status(404).json({errors:'user not found'});
+        }
+
+        //Check - Ist der User Mitglied im Projekt des Tasks?
+        const isMember = await this.projectMemberRepository.isMember(task.projectId, validatedUserId);
+    
+        if (!isMember) {
+            return res.status(400).json({ 
+                errors: 'User is not a member of the project and cannot be assigned to this task.' 
+            });
         }
 
         // create assignment between user and task
@@ -71,7 +82,15 @@ export class TaskAssignmentController {
      */
     async getTasksForUser(req: Request, res: Response) {
         const validatedUserId = z.coerce.number().parse(req.params.userId);
-        const tasks = await this.taskAssignmentRepository.getTasksForUser(validatedUserId);
+
+
+        const filter = {
+            searchTerm: req.query.search ? String(req.query.search) : "",
+            status: req.query.status ? String(req.query.status) : "",
+            priority: req.query.priority ? String(req.query.priority) : ""
+        }
+
+        const tasks = await this.taskAssignmentRepository.getTasksForUser(validatedUserId, filter);
         res.json(tasks);
     }
 }

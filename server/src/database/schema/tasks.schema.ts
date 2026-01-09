@@ -16,7 +16,7 @@ import { taskAssignments } from "./taskAssignments.schema";
 export const tasks = pgTable("tasks", {
     id: primaryId(),
     projectId: integer("project_id")
-        .references(() => projects.id)
+        .references(() => projects.id, { onDelete: "cascade" })
         .notNull(),
     title: text("title").notNull(),
     status: text("status").notNull(),
