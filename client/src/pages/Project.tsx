@@ -7,6 +7,7 @@ import { useAuth } from "../hooks/useAuth";
 import TaskFormModal, { type TaskFormData } from "../components/TaskFormModal";
 import DeleteProjectButton from "../components/DeleteProjectButton";
 import ProjectKanbanBoard from "../components/ProjectKanbanBoard";
+import AddMemberModal from "../components/AddMemberModal";
 
 import { getProjectById, type Project } from "../api/projects.api";
 import { createTask } from "../api/tasks.api";
@@ -22,6 +23,7 @@ export default function ProjectPage() {
   const [error, setError] = useState<string | null>(null);
   
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
 
   // -----------------------------
   // Load Data
@@ -47,9 +49,13 @@ export default function ProjectPage() {
     loadData();
   }, [id]);
 
-  // -----------------------------
-  // Create task
-  // -----------------------------
+  const handleMemberAdded = async () => {
+    if(!id) return;
+    // Nur Mitglieder neu laden, das geht schneller
+    const updatedMembers = await getProjectMembers(Number(id));
+    setMembers(updatedMembers);
+  };
+
   const handleCreateTask = async (formData: TaskFormData) => {
     if (!project) return;
 
@@ -83,9 +89,6 @@ export default function ProjectPage() {
     });
   };
 
-  // -----------------------------
-  // UI States
-  // -----------------------------
   if (isLoading) return <div className="p-8 text-center text-gray-500">Lade Projekt...</div>;
   if (error || !project) return <div className="p-8 text-center text-red-600">Fehler: {error ?? "Projekt nicht gefunden"}</div>;
 
@@ -99,6 +102,7 @@ export default function ProjectPage() {
             <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
           )}
           
+          { /* Projekt Mitglieder & Fälligkeitsdatum */ }
           <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
              <div className="flex items-center gap-1">
                 <Users size={16} />
@@ -115,6 +119,7 @@ export default function ProjectPage() {
         {user?.id === project.createdByUserId && (
           <div className="flex flex-wrap gap-3">
              <button
+               onClick={() => setIsAddMemberModalOpen(true)}
                className="cursor-pointer px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition shadow-sm flex items-center gap-2"
             >
                <Users size={18} />
@@ -157,6 +162,14 @@ export default function ProjectPage() {
         onSubmit={handleCreateTask}
         projectStartDate={project.startDate}
         projectDueDate={project.dueDate}
+      />
+
+      <AddMemberModal
+        isOpen={isAddMemberModalOpen}
+        onClose={() => setIsAddMemberModalOpen(false)}
+        projectId={project!.id}
+        currentMembers={members}
+        onMemberAdded={handleMemberAdded}
       />
     </div>
   );

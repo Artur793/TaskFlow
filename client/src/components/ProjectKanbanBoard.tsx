@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { DndContext, type DragEndEvent, useDraggable, useDroppable } from "@dnd-kit/core";
+import { DndContext,type DragEndEvent, useDraggable, useDroppable } from "@dnd-kit/core";
 import { Link } from "react-router-dom";
 import { updateTaskStatus } from "../api/tasks.api";
 import type { Task } from "../api/tasks.api";
@@ -27,7 +27,7 @@ function DraggableTaskCard({ task }: { task: Task }) {
           style={style}
           {...listeners}
           {...attributes}
-          className="bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow touch-none select-none"
+          className="z-10 bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow touch-none select-none"
         >
           <div className="flex justify-between items-start mb-2">
             <span className="font-medium text-sm text-gray-900 line-clamp-2 leading-snug">{task.title}</span>
