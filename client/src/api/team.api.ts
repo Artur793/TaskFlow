@@ -5,7 +5,7 @@ import { getProjectMembers, type ProjectMember } from './projectMembers.api';
 // Der Typ, den deine View braucht
 export interface TeamProject extends Project {
     members: ProjectMember[];
-    author: { firstName: string; lastName: string; email: string };
+    author: { firstName: string; lastName: string; email: string; phoneNumber: string};
 }
 
 /**
@@ -22,8 +22,8 @@ export async function getProjectsWithUsers(searchTerm: string = ""): Promise<Tea
             try {
                 // Parallel Autor und Mitglieder laden für maximale Geschwindigkeit
                 const [members, authorData] = await Promise.all([
-                    getProjectMembers(project.id, searchTerm = ""),
-                    getProjectAuthor(project.id, searchTerm = "")
+                    getProjectMembers(project.id),
+                    getProjectAuthor(project.id)
                 ]);
 
                 return {

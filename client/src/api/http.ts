@@ -22,5 +22,6 @@ export async function apiFetch<T>(
         throw new Error(text || "API error");
     }
 
+
     return response.json();
 }

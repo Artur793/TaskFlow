@@ -43,9 +43,6 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
     }
   };
 
-  const currentPage =
-    navigation.find((n) => n.href === location.pathname)?.name ?? "";
-
   return (
     <div className="flex h-screen" style={{ backgroundColor: colors.pageBg, color: colors.contentText }}>
       {/* Sidebar */}

@@ -6,7 +6,7 @@ export type ProjectMember = {
     id: number;
     firstName: string | null;
     lastName: string | null;
-    phoneNumber: string | null;
+    phoneNumber: string;
     email: string;
     imageUrl: string | null;
 };
