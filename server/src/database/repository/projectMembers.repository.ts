@@ -47,7 +47,8 @@ export class ProjectMemberRepository {
                 lastName: users.lastName,
                 email: users.email,
                 imageUrl: users.imageUrl,
-                joinedAt: projectMembers.joinedAt
+                joinedAt: projectMembers.joinedAt,
+                phoneNumber: users.phoneNumber
             })
             .from(projectMembers)
             .innerJoin(users, eq(projectMembers.userId, users.id))

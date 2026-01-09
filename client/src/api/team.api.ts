@@ -5,7 +5,7 @@ import { getProjectMembers, type ProjectMember } from './projectMembers.api';
 // Der Typ, den deine View braucht
 export interface TeamProject extends Project {
     members: ProjectMember[];
-    author: { firstName: string; lastName: string; email: string };
+    author: { firstName: string; lastName: string; email: string; phoneNumber: string};
 }
 
 /**
