@@ -1,4 +1,4 @@
-import { eq } from "drizzle-orm";
+import { eq, or, ilike } from "drizzle-orm";
 import { users } from "../schema/users.schema";
 import { Database } from "../db";
 import { CreateUser, UpdateUser } from "../../validation/user.validation";
@@ -7,7 +7,18 @@ export class UserRepository {
     constructor(private readonly db: Database) {
     }
 
-    async getAllUsers(includeRelations = false) {
+    async getAllUsers(includeRelations = false, searchTerm = "") {
+        let whereCondition = undefined;
+
+        if(searchTerm) {
+            const term = `%${searchTerm}%`;
+            whereCondition = or(
+                ilike(users.firstName, term),
+                ilike(users.lastName, term),
+                ilike(users.email, term)
+            )
+        }
+        
         return this.db.query.users.findMany({
             with: includeRelations
                 ? {

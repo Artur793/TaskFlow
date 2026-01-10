@@ -17,11 +17,13 @@ export const comments = pgTable("comments", {
     authorUserId: integer("author_user_id")
         .references(() => users.id)
         .notNull(),
+
+    parentCommentId: integer("parent_comment_id"), // nullable by default
     content: text("content").notNull(),
     ...timestamps
 });
 
-export const commentRelations = relations(comments, ({ one }) => ({
+export const commentRelations = relations(comments, ({ one , many }) => ({
     task: one(tasks, {
         fields: [comments.taskId],
         references: [tasks.id],
@@ -30,4 +32,15 @@ export const commentRelations = relations(comments, ({ one }) => ({
         fields: [comments.authorUserId],
         references: [users.id],
     }),
+
+    parent: one(comments, {
+        fields: [comments.parentCommentId],
+        references: [comments.id],
+        relationName: "comment_replies",
+    }),
+
+    replies: many(comments,{
+        relationName: "comment_replies",
+    })
+
 }));
