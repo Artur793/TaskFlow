@@ -1,4 +1,4 @@
-import { eq, or, and, ilike} from "drizzle-orm";
+import { eq, or, and, ilike, asc, desc} from "drizzle-orm";
 import { Database } from "../db";
 
 import { projects } from "../schema/projects.schema";
@@ -11,6 +11,11 @@ import {
     UpdateProject,
 } from "../../validation/project.validation";
 
+export type ProjectFilterOptions = {
+    searchTerm?: string;
+    sortBy?: 'title' | 'startDate' | 'dueDate';
+    sortOrder?: 'asc' | 'desc';
+};
 
 export class ProjectRepository {
     constructor(private readonly db: Database) {}
@@ -40,25 +45,42 @@ export class ProjectRepository {
         });
     }
 
-    async getProjectsByUserId(userId: number, searchTerm?: string) {
+    async getProjectsByUserId(userId: number, options: ProjectFilterOptions = {}) {
+        const { searchTerm, sortBy, sortOrder = 'asc' } = options;
 
+        // A. WHERE Bedingung (Basis + Suche)
         let whereCondition = or(
             eq(projects.createdByUserId, userId),
             eq(projectMembers.userId, userId)
         );
 
-        // Sucheslogik hinzufügen
         if (searchTerm) {
             const term = `%${searchTerm}%`;
             whereCondition = and(
-                whereCondition, // Bestehende Berechtigung
-                or(             // UND Suche matcht Titel oder Beschreibung
+                whereCondition,
+                or(             
                     ilike(projects.title, term),
                     ilike(projects.description, term)
                 )
             );
         }
 
+        // B. ORDER BY Logik
+        let orderByClause = [];
+        
+        // Standardmäßig nach ID sortieren, falls nichts gewählt wurde (stabilisiert die Liste)
+        // Oder nach sortBy Parametern:
+        if (sortBy === 'title') {
+            orderByClause.push(sortOrder === 'desc' ? desc(projects.title) : asc(projects.title));
+        } else if (sortBy === 'startDate') {
+            orderByClause.push(sortOrder === 'desc' ? desc(projects.startDate) : asc(projects.startDate));
+        } else if (sortBy === 'dueDate') {
+            orderByClause.push(sortOrder === 'desc' ? desc(projects.dueDate) : asc(projects.dueDate));
+        } else {
+            orderByClause.push(desc(projects.createdAt));
+        }
+
+        // C. DB Abfrage
         const rows = await this.db
             .select({
                 projectId: projects.id,
@@ -70,7 +92,6 @@ export class ProjectRepository {
                 createdAt: projects.createdAt,
                 updatedAt: projects.updatedAt,
 
-                // ---- TASKS ----
                 taskId: tasks.id,
                 taskTitle: tasks.title,
                 taskStatus: tasks.status,
@@ -87,10 +108,11 @@ export class ProjectRepository {
                 eq(projects.id, projectMembers.projectId)
             )
             .leftJoin(tasks, eq(tasks.projectId, projects.id))
-            .where(whereCondition);
+            .where(whereCondition)
+            .orderBy(...orderByClause);
 
         // ----------------------------
-        // FLAT → NESTED (Projects + Tasks)
+        // FLAT → NESTED
         // ----------------------------
         const projectMap = new Map<number, any>();
 

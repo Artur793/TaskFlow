@@ -6,28 +6,29 @@ import {
     updateTaskSchema,
 } from "../validation/task.validation";
 import { ProjectMemberRepository} from '../database/repository/projectMembers.repository';
+import { ProjectRepository } from '../database/repository/project.repository';
 
 export class TaskController {
     constructor(
         private readonly taskRepository: TaskRepository,
         private readonly taskAssignmentRepository: TaskAssignmentRepository,
         private readonly projectMemberRepository: ProjectMemberRepository,
+        private readonly projectRepository: ProjectRepository,
     ) {}
 
     //Get /task?projectId=1&withRelations=true
     async getTasks(req: Request, res: Response) {
         const projectId = req.query.projectId
-        ?Number(req.query.projectId) //convert query param to number if provided
+        ?Number(req.query.projectId)
         : undefined;
-        const withRelations = req.query.withRelations !== "false"; // include relations unless explicitly set to "false"
+        const withRelations = req.query.withRelations !== "false";
         let tasks;
         if (projectId) {
             tasks = await this.taskRepository.getByProjectId(projectId);
         }else {
-            // Get all tasks
             tasks = await this.taskRepository.getAllTasks(withRelations);
         }
-        res.send(tasks); // return tasks as json response
+        res.send(tasks);
     }
 
     // fetch a single task by its id GET /tasks/:id
@@ -58,6 +59,27 @@ export class TaskController {
             });
         }
 
+        const project = await this.projectRepository.getProjectById(data.projectId);
+
+        if (!project) {
+            return res.status(404).json({ 
+                errors: 'Project not found' 
+            });
+        }
+
+        if(data.startDate < project.startDate || data.dueDate > project.dueDate) {
+            return res.status(400).json({ 
+                errors: 'Task dates must be within project start and due dates.' 
+            });
+        }
+        
+        // Block wird nie erreicht, da die Validierung bereits im Schema erfolgt
+        if(data.dueDate < data.startDate) {
+            return res.status(400).json({ 
+                errors: 'Task due date cannot be earlier than start date.' 
+            });
+        }
+
         const task = await this.taskRepository.create(data);
         res.status(201).send(task);
     }
@@ -79,7 +101,7 @@ export class TaskController {
     async deleteTask(req: Request, res: Response) {
         const id = Number(req.params.id);
         await this.taskRepository.delete(id);
-        res.status(204).send(); // return 204 No content (successful deletion )
+        res.status(204).send();
 
     }
 
@@ -88,22 +110,4 @@ export class TaskController {
         const tasks = await this.taskRepository.getByProjectId(projectId);
         res.send(tasks);
     }
-
-   /* //POST /tasks/:id/assign (Body : {userId:number})
-    //assign a user to a task
-    async assignUser(req: Request, res: Response): Promise<void> {
-        const taskId= Number(req.params.id);
-        const {userId} = req.body;
-        await this.taskAssignmentRepository.assignUser(taskId, userId);
-        res.status(201).send();
-    }
-
-    //Delete /tasks/:taskId/unassign/:userId
-    // Remove a user assignment from a task
-    async unassignUser(req: Request, res: Response): Promise<void> {
-        const taskId= Number(req.params.taskId);
-        const userId = Number(req.params.userId);
-        await this.taskAssignmentRepository.removeUser(taskId, userId);
-        res.status(204).send();
-    } */
 }

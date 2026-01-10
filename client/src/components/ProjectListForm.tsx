@@ -21,6 +21,7 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
   const [startDate, setStartDate] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Reset Formular wenn Modal geöffnet wird
   useEffect(() => {
@@ -29,6 +30,7 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
       setDescription('');
       setStartDate('');
       setDueDate('');
+      setErrorMessage(null);
     }
   }, [isOpen]);
 
@@ -36,6 +38,12 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (new Date(dueDate) < new Date(startDate)) {
+      setErrorMessage("Das Fälligkeitsdatum darf nicht vor dem Startdatum liegen.");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await onSubmit({
@@ -63,6 +71,13 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
         </div>
         
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Fehlermeldung */}
+          {errorMessage && (
+            <div className="text-red-600 text-sm font-medium mb-4">
+              {errorMessage}
+            </div>
+          )}
+
           {/* Titel */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Projekttitel</label>

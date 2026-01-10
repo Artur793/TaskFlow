@@ -1,13 +1,14 @@
 // src/pages/Projects.tsx
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { ChevronDown, ChevronUp } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowUp, ArrowDown } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
 import {
   getMyProjects,
   createProject,
   type Project,
+  type ProjectFilter,
 } from "../api/projects.api";
 
 import ProjectListForm, {
@@ -23,26 +24,38 @@ export default function Projects() {
   const [error, setError] = useState<string | null>(null);
   const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState<string>("");
 
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [sortBy, setSortBy] = useState<'title' | 'startDate' | 'dueDate'>('title');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('asc');
 
   // ---------------------------------
   // LOAD PROJECTS (inkl. Tasks)
   // ---------------------------------
   useEffect(() => {
-    const loadProjects = async () => {
+    if (!user) {
+      setIsLoading(false);
+      return;
+    }
+    async function loadProjects() {
       try {
-        const data = await getMyProjects();
-        setProjects(data);
+        const filter: ProjectFilter = {
+          search: searchTerm,
+          sortBy,
+          sortOrder,
+        };
+        const [projectsData] = await Promise.all([getMyProjects(filter)]);
+        setProjects(projectsData);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Unbekannter Fehler");
+        console.error(err);
+        setError("Projekte konnten nicht geladen werden");
       } finally {
         setIsLoading(false);
       }
-    };
+    }
 
     loadProjects();
-  }, []);
+  }, [ user, searchTerm, sortBy, sortOrder]);
 
   // ---------------------------------
   // UI HELPERS
@@ -61,7 +74,6 @@ export default function Projects() {
 
   const isOpen = (projectId: number) => openProjectIds.has(projectId);
 
-  // Badge-Hilfsfunktionen (wie in der alten Version)
   const getStatusBadge = (status: string) => {
     const s = status.toLowerCase();
     if (s === "in_progress") return "bg-blue-100 text-blue-800";
@@ -115,7 +127,6 @@ export default function Projects() {
     <div className="space-y-8 p-6">
       <div className="flex justify-between items-start">
         <h1 className="text-4xl font-bold text-gray-900">Projekte</h1>
-
         <button
           onClick={() => setIsModalOpen(true)}
           className="cursor-pointer inline-block mb-4 px-5 py-3 bg-gray-800 text-white rounded-lg shadow hover:bg-gray-600 transition"
@@ -123,19 +134,46 @@ export default function Projects() {
           Neues Projekt erstellen
         </button>
       </div>
+
       <div className="flex flex-col gap-6 mb-8">
-                {/* Filter-Zeile */}
-                <div className="flex flex-col sm:flex-row gap-4 flex-wrap"> 
-                    {/* Suchfeld (bleibt rechtsbündig auf größeren Bildschirmen) */}
-                    <input
-                        type="search"
-                        placeholder="Aufgaben suchen..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="rounded-md border border-gray-300 px-4 py-3 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none w-full sm:w-64"
-                    />
-                </div>
-            </div>
+        {/* Filter- & Sortier-Zeile */}
+        <div className="flex flex-col sm:flex-row gap-4 flex-wrap bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+          
+          {/* SUCHFELD */}
+          <input
+            type="search"
+            placeholder="Projekte suchen..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="flex-1 rounded-md border border-gray-300 px-4 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none min-w-[200px]"
+          />
+
+          {/* SORTIERELEMENTE */}
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500 font-medium whitespace-nowrap">Sortieren nach:</span>
+            
+            {/* Dropdown für Sortierfeld */}
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none bg-white cursor-pointer"
+            >
+              <option value="title">Titel</option>
+              <option value="startDate">Startdatum</option>
+              <option value="dueDate">Fälligkeitsdatum</option>
+            </select>
+
+            {/* Button für Sortierrichtung (ASC/DESC) */}
+            <button
+              onClick={() => setSortOrder(prev => prev === 'asc' ? 'desc' : 'asc')}
+              className="p-2 border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 cursor-pointer"
+              title={sortOrder === 'asc' ? "Aufsteigend" : "Absteigend"}
+            >
+              {sortOrder === 'asc' ? <ArrowUp size={20} className="text-gray-600" /> : <ArrowDown size={20} className="text-gray-600" />}
+            </button>
+          </div>
+        </div>
+      </div>
 
       <div className="space-y-6">
         {projects.map((project) => (

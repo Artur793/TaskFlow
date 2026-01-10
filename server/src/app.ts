@@ -62,6 +62,9 @@ export class App {
         );
 
         // User (protected)
+        this.app.get("/users", verifyAccess, (req, res) =>
+            this.userController.getAllUsers(req, res),
+        );
         this.app.get("/users/:id", verifyAccess, (req, res) =>
             this.userController.getUser(req, res),
         );
