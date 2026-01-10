@@ -43,6 +43,11 @@ export default function TaskPage() {
     const [isSubmittingComment, setIsSubmittingComment] = useState(false);
     const [isAssigning, setIsAssigning] = useState(false);
 
+    //reply
+    const [replyTo, setReplyTo] = useState<number | null>(null);
+    const [replyText, setReplyText] = useState("");
+
+
     /* -------------------- Helpers -------------------- */
 
     function formatDate(date: string) {
@@ -55,6 +60,166 @@ export default function TaskPage() {
     function statusLabel(status: Task["status"]) {
         return status.replace("_", " ").toUpperCase();
     }
+
+    // kommentare in ein Tree umwandeln
+    function buildCommentTree(comments: Comment[]) {
+        const map = new Map<number, Comment>();
+        const roots: Comment[] = [];
+
+        comments.forEach(c => {
+            c.replies = [];
+            map.set(c.id, c);
+        });
+
+        comments.forEach(c => {
+            if (c.parentCommentId) {
+                map.get(c.parentCommentId)?.replies?.push(c);
+            } else {
+                roots.push(c);
+            }
+        });
+
+        return roots;
+    }
+
+    function getInitials(firstName?: string, lastName?: string) {
+        if (!firstName && !lastName) return "U";
+        return `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
+    }
+
+    function renderComments(
+        comments: Comment[],
+        projectUsers: User[],
+        depth = 0
+    ) {
+        return comments.map((c) => {
+            const author = projectUsers.find(
+                (u) => u.id === c.authorUserId
+            );
+
+            return (
+                <div
+                    key={c.id}
+                    style={{ marginLeft: depth * 24 }}
+                    className="mt-3"
+                >
+                    <div className="flex gap-3 bg-gray-100 rounded-lg p-4 border border-gray-200">
+
+                        {/* Avatar */}
+                        <div className="flex-shrink-0">
+                            {author?.imageUrl ? (
+                                <img
+                                    src={author.imageUrl}
+                                    alt="Avatar"
+                                    className="w-10 h-10 rounded-full object-cover"
+                                />
+                            ) : (
+                                <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-semibold text-gray-700">
+                                    {getInitials(
+                                        author?.firstName,
+                                        author?.lastName
+                                    )}
+                                </div>
+                            )}
+                        </div>
+
+                        {/* Comment Body */}
+                        <div className="flex-1">
+                            {/* Header */}
+                            <div className="flex items-center justify-between mb-1">
+                            <span className="text-sm font-semibold text-gray-900">
+                                {author
+                                    ? `${author.firstName} ${author.lastName}`
+                                    : "Unbekannter Benutzer"}
+                            </span>
+                                <span className="text-xs text-gray-500">
+                                {formatDate(c.createdAt)}
+                            </span>
+                            </div>
+
+                            {/* Content */}
+                            <p className="text-sm text-gray-700 whitespace-pre-line">
+                                {c.content}
+                            </p>
+
+                            {/* 🔹 Antworten Button */}
+                            {user && (
+                                <button
+                                    onClick={() => setReplyTo(c.id)}
+                                    className="text-xs text-indigo-600 mt-2 hover:underline"
+                                >
+                                    Antworten
+                                </button>
+                            )}
+
+                            {/* 🔹 Inline Reply Form */}
+                            {replyTo === c.id && (
+                                <form
+                                    className="mt-2 space-y-2"
+                                    onSubmit={async (e) => {
+                                        e.preventDefault();
+                                        if (!replyText.trim() || !user) return;
+
+                                        const reply = await createComment(taskId, {
+                                            content: replyText.trim(),
+                                            authorUserId: user.id,
+                                            parentCommentId: c.id, // 🔥 WICHTIG
+                                        });
+
+                                        setComments((prev) => [...prev, reply]);
+                                        setReplyText("");
+                                        setReplyTo(null);
+                                    }}
+                                >
+                                <textarea
+                                    className="w-full border rounded p-2 text-sm"
+                                    rows={2}
+                                    value={replyText}
+                                    onChange={(e) =>
+                                        setReplyText(e.target.value)
+                                    }
+                                    placeholder="Antwort schreiben…"
+                                />
+                                    <div className="flex gap-2">
+                                        <button
+                                            type="submit"
+                                            className="text-xs bg-indigo-600 text-white px-3 py-1 rounded"
+                                        >
+                                            Antworten
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setReplyTo(null);
+                                                setReplyText("");
+                                            }}
+                                            className="text-xs text-gray-500"
+                                        >
+                                            Abbrechen
+                                        </button>
+                                    </div>
+                                </form>
+                            )}
+                        </div>
+                    </div>
+
+                    {/* 🔹 Replies rekursiv */}
+                    {c.replies && c.replies.length > 0 && (
+                        <div className="mt-2">
+                            {renderComments(
+                                c.replies,
+                                projectUsers,
+                                depth + 1
+                            )}
+                        </div>
+                    )}
+                </div>
+            );
+        });
+    }
+
+
+
 
     /* -------------------- Load data -------------------- */
 
@@ -238,25 +403,21 @@ export default function TaskPage() {
                 </h3>
 
                 <div className="space-y-3 mb-4">
-                    {comments.map((c) => (
-                        <div key={c.id} className="bg-gray-100 rounded p-3">
-                            <p className="text-sm">{c.content}</p>
-                            <div className="text-xs text-gray-500 mt-1">
-                                {formatDate(c.createdAt)}
-                            </div>
-                        </div>
-                    ))}
+                    {renderComments(
+                        buildCommentTree(comments),
+                        projectUsers
+                    )}
                 </div>
 
                 {user && (
                     <form onSubmit={handleAddComment} className="space-y-2">
-            <textarea
-                className="w-full border rounded p-2"
-                rows={3}
-                value={newComment}
-                onChange={(e) => setNewComment(e.target.value)}
-                placeholder="Kommentar schreiben…"
-            />
+                        <textarea
+                            className="w-full border rounded p-2"
+                            rows={3}
+                            value={newComment}
+                            onChange={(e) => setNewComment(e.target.value)}
+                            placeholder="Kommentar schreiben…"
+                        />
                         <button
                             type="submit"
                             disabled={!newComment.trim() || isSubmittingComment}

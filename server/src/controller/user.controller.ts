@@ -9,6 +9,14 @@ export class UserController {
         private readonly passwordHasher: PasswordHasher
         ) {}
 
+    // GET /users?withRelations=true
+    async getAllUsers(req: Request, res: Response): Promise<void> {
+        const includeRelations = req.query.withRelations !== "false";
+        const searchTerm = req.query.search ? String(req.query.search) : "";
+        const users = await this.userRepository.getAllUsers(includeRelations, searchTerm);
+        res.send(users);
+    }
+
     // GET /users/:id  → own profile only
     async getUser(req: Request, res: Response): Promise<void> {
         const id = Number(req.params.id);

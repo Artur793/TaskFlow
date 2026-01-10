@@ -69,6 +69,7 @@ export class TaskAssignmentRepository {
         const rows = await this.db.select({
             id: tasks.id,
             title: tasks.title,
+            projectId: tasks.projectId,
             description: tasks.description,
             priority: tasks.priority,
             status: tasks.status,

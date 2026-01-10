@@ -1,5 +1,5 @@
 import { Request , Response } from 'express';
-import { ProjectRepository } from "../database/repository/project.repository";
+import { ProjectRepository, ProjectFilterOptions } from "../database/repository/project.repository";
 import { createProjectSchema, dbCreateProject, updateProjectSchema } from "../validation/project.validation";
 import { projects } from '../database/schema/projects.schema';
 import { start } from 'repl';
@@ -34,17 +34,22 @@ export class CreateProjectController {
     // Lädt alle Projekte, in denen der User Owner oder Mitglied ist
     async getUserProjects(req: Request, res: Response): Promise<void> {
         const userId = req.user?.id;
-        // 1. Suche aus Query-Parameter holen
-        const searchTerm = req.query.search as string | undefined;
 
         if (!userId) {
             res.status(401).json({ errors: 'Unauthorized' });
             return;
         }
 
+        // 1. Filter & Sortierung aus Query extrahieren
+        const filter: ProjectFilterOptions = {
+            searchTerm: req.query.search ? String(req.query.search) : undefined,
+            sortBy: (req.query.sortBy as 'title' | 'startDate' | 'dueDate') || undefined,
+            sortOrder: (req.query.sortOrder as 'asc' | 'desc') || 'asc'
+        };
+
         try {
-            // 2. Suche an Repository übergeben
-            const projects = await this.projectRepository.getProjectsByUserId(userId, searchTerm);
+            // 2. An Repository übergeben
+            const projects = await this.projectRepository.getProjectsByUserId(userId, filter);
             res.json(projects);
         } catch (error) {
             console.error(error);
@@ -52,9 +57,7 @@ export class CreateProjectController {
         }
     }
 
-    // project.controller.ts
-
-// GET /projects/:id/users
+    // GET /projects/:id/users
     async getUsersForProject(req: Request, res: Response): Promise<void> {
         const projectId = Number(req.params.id);
 
@@ -122,7 +125,6 @@ export class CreateProjectController {
     }
 
     // PATCH /projects/:id
-     // PATCH /projects/:id
     async updateProject(req: Request, res: Response): Promise<void> {
         const id = Number(req.params.id);
         const data = req.body;
