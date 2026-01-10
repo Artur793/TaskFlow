@@ -18,6 +18,8 @@ export default function Tasks() {
         "all" | "todo" | "in_progress" | "done"
     >("all");
     const [searchTerm, setSearchTerm] = useState("");
+    const [filterProjectTitle, setFilterProjectTitle] = useState("");
+
 
     // -----------------------------
     // LOAD DATA
@@ -69,7 +71,11 @@ export default function Tasks() {
             .toLowerCase()
             .includes(searchTerm.toLowerCase());
 
-        return statusMatch && searchMatch;
+        const projectMatch = (projectTitleById.get(task.projectId) ?? "")
+            .toLowerCase()
+            .includes(filterProjectTitle.toLowerCase());
+
+        return statusMatch && searchMatch && projectMatch;
     });
 
     // -----------------------------
@@ -104,6 +110,13 @@ export default function Tasks() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                     className="border rounded px-4 py-2 flex-1"
                 />
+                <input
+                    type="search"
+                    placeholder="Project title suchen…"
+                    value={filterProjectTitle}
+                    onChange={(e) => setFilterProjectTitle(e.target.value)}
+                    className="border rounded px-4 py-2 flex-1"
+                />
             </div>
 
             {/* Task-Liste */}
@@ -120,8 +133,8 @@ export default function Tasks() {
                                     <div>
                                         <span className="text-gray-500">Projekt:</span>{" "}
                                         <span className="font-semibold">
-                      {projectTitleById.get(task.projectId) ?? "—"}
-                    </span>
+                                        { projectTitleById.get(task.projectId) ?? "*"}
+                                        </span>
                                     </div>
 
                                     <div>
@@ -137,13 +150,15 @@ export default function Tasks() {
                                     <div>
                                         <span className="text-gray-500">Fällig am:</span>{" "}
                                         <span className="font-semibold">
-                      {new Date(task.dueDate).toLocaleDateString("de-DE")}
-                    </span>
+                                        {new Date(task.dueDate).toLocaleDateString("de-DE")}
+                                        </span>
                                     </div>
                                 </div>
 
                                 {task.description && (
+
                                     <p className="mt-2 text-sm text-gray-600 line-clamp-2">
+                                        <p className="text-gray-500">Beschreibung :</p>
                                         {task.description}
                                     </p>
                                 )}

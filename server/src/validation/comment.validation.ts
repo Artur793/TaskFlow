@@ -9,6 +9,7 @@ export const createCommentSchema = createInsertSchema(comments, {
     taskId: z.number().int().positive(),        // must be a valid task ID
     authorUserId: z.number().int().positive(),  // must be a valid user ID
     content: z.string().min(1, "Comment cannot be empty"), // text must not be empty
+    parentCommentId: z.number().int().positive().nullable().optional(),
 });
 
 export const updateCommentSchema = createInsertSchema(comments, {

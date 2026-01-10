@@ -21,29 +21,53 @@ export type CreateProjectInput = {
     description?: string;
     createdByUserId: number;
 };
+
+export type ProjectFilter = {
+    search?: string;
+    sortBy?: 'title' | 'startDate' | 'dueDate';
+    sortOrder?: 'asc' | 'desc';
+};
+
 /**
  * GET /projects/my-projects
  * → Projekte, bei denen der eingeloggte User
  *   entweder Owner oder Member ist
  */
-export function getMyProjects(searchTerm?: string) {
-    const query = searchTerm ? `?search=${encodeURIComponent(searchTerm)}` : '';
-    return apiFetch<Project[]>(`/projects/my-projects${query}`);
+export function getMyProjects(filter: ProjectFilter = {}) {
+    const url = new URLSearchParams();
+
+    if (filter.search) url.set("search", filter.search);
+    if (filter.sortBy) url.set("sortBy", filter.sortBy);
+    if (filter.sortOrder) url.set("sortOrder", filter.sortOrder);
+
+    const query = url.toString();
+    return apiFetch<Project[]>(`/projects/my-projects${query ? `?${query}` : ""}`);
 }
 
+/**
+ * GET /projects/:id
+ */
 export function getProjectById(id: number) {
     return apiFetch<Project>(`/projects/${id}`);
 }
 
-
+/**
+ * GET /projects/:id/users
+ */
 export function getUsersForProject(projectId: number) {
     return apiFetch<User[]>(`/projects/${projectId}/users`);
 }
 
+/**
+ * GET /projects/:id/author
+ */
 export function getProjectAuthor(projectId: number) {
     return apiFetch<{firstName: string, lastName: string, email: string}>(`/projects/${projectId}/author`);
 }
 
+/**
+ * POST /projects
+ */
 export function createProject(data: CreateProjectInput) {
     return apiFetch<Project>("/projects", {
         method: "POST",
@@ -51,6 +75,9 @@ export function createProject(data: CreateProjectInput) {
     });
 }
 
+/**
+ * PATCH /projects/:id
+ */
 export function updateProject(
     id: number,
     data: Partial<Omit<CreateProjectInput, "createdByUserId">>
@@ -61,6 +88,9 @@ export function updateProject(
     });
 }
 
+/**
+ * DELETE /projects/:id
+ */
 export function deleteProject(id: number) {
     return apiFetch<void>(`/projects/${id}`, {
         method: "DELETE",

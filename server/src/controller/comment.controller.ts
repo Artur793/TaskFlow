@@ -39,6 +39,26 @@ export class CommentController {
         res.status(201).send(comment);
     }
 
+    // POST /comments/:id/replies
+    async createReply(req: Request, res: Response) {
+        const parentId = Number(req.params.id);
+
+        const parent = await this.commentRepository.getById(parentId);
+        if (!parent) {
+            res.status(404).json({ error: "Parent comment not found" });
+            return;
+        }
+
+        const data = createCommentSchema.parse({
+            ...req.body,
+            taskId: parent.taskId,
+            parentCommentId: parentId,
+        });
+
+        const reply = await this.commentRepository.create(data);
+        res.status(201).send(reply);
+    }
+
     // PATCH /comments/:id
     async updateComment(req: Request, res: Response): Promise<void> {
         const id = Number(req.params.id);

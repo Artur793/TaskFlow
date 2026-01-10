@@ -1,12 +1,10 @@
-// client/src/components/TaskFormModal.tsx
 import React, { useState, useEffect } from 'react';
 
-// Datenstruktur für eine neue Aufgabe
 export interface TaskFormData {
   title: string;
   description: string;
   status: "todo" | "in_progress" | "done";
-  priority:"low" | "medium" | "high";
+  priority: "low" | "medium" | "high";
   startDate: string;
   dueDate: string;
 }
@@ -15,10 +13,17 @@ interface TaskFormModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSubmit: (data: TaskFormData) => Promise<void>;
+  projectStartDate: string;
+  projectDueDate: string;
 }
 
-export default function TaskFormModal({ isOpen, onClose, onSubmit }: TaskFormModalProps) {
-  // Lokaler State für Formularfelder
+export default function TaskFormModal({
+  isOpen,
+  onClose,
+  onSubmit,
+  projectStartDate,
+  projectDueDate,
+}: TaskFormModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [status, setStatus] = useState<"todo" | "in_progress" | "done">("todo");
@@ -26,8 +31,8 @@ export default function TaskFormModal({ isOpen, onClose, onSubmit }: TaskFormMod
   const [startDate, setStartDate] = useState('');
   const [dueDate, setDueDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  // Reset bei Öffnen
   useEffect(() => {
     if (isOpen) {
       setTitle('');
@@ -36,6 +41,7 @@ export default function TaskFormModal({ isOpen, onClose, onSubmit }: TaskFormMod
       setPriority('medium');
       setStartDate('');
       setDueDate('');
+      setErrorMessage(null);
     }
   }, [isOpen]);
 
@@ -43,6 +49,19 @@ export default function TaskFormModal({ isOpen, onClose, onSubmit }: TaskFormMod
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (new Date(dueDate) < new Date(startDate)) {
+      setErrorMessage("Das Enddatum darf nicht vor dem Startdatum liegen.");
+      return;
+    }
+
+    if (new Date(startDate) < new Date(projectStartDate) || new Date(dueDate) > new Date(projectDueDate)) {
+      setErrorMessage(
+        `Die Aufgabe muss zwischen dem Projektzeitraum (${new Date(projectStartDate).toLocaleDateString()} - ${new Date(projectDueDate).toLocaleDateString()}) liegen.`
+      );
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await onSubmit({
@@ -51,7 +70,7 @@ export default function TaskFormModal({ isOpen, onClose, onSubmit }: TaskFormMod
         status,
         priority,
         startDate,
-        dueDate
+        dueDate,
       });
       onClose();
     } catch (error) {
@@ -67,8 +86,15 @@ export default function TaskFormModal({ isOpen, onClose, onSubmit }: TaskFormMod
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50">
           <h3 className="text-lg font-semibold text-gray-900">Neue Aufgabe erstellen</h3>
         </div>
-        
+
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
+          {/* Fehlermeldung */}
+          {errorMessage && (
+            <div className="text-red-600 text-sm font-medium mb-4">
+              {errorMessage}
+            </div>
+          )}
+
           {/* Titel */}
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-1">Titel</label>
