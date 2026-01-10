@@ -7,6 +7,7 @@ type AuthContextType = {
     accessToken: string | null;
     isLoggedIn: boolean;
     isLoading: boolean;
+    isAuthReady: boolean;
     message: string | null;
     actions: {
         logout: () => void;

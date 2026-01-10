@@ -157,6 +157,7 @@ export class ProjectRepository {
                 firstName: users.firstName,
                 lastName: users.lastName,
                 email: users.email,
+                phoneNumber: users.phoneNumber,
                 imageUrl: users.imageUrl
             })
             .from(users)
@@ -185,6 +186,7 @@ export class ProjectRepository {
                 lastName: users.lastName,
                 email: users.email,
                 imageUrl: users.imageUrl,
+                phoneNumber: users.phoneNumber,
                 createdAt: users.createdAt,
                 updatedAt: users.updatedAt,
             })
@@ -200,12 +202,13 @@ export class ProjectRepository {
                 )
             );
 
+        console.log(rows);
+
         // Doppelte entfernen (falls Owner auch Member ist)
         const uniqueUsers = new Map<number, any>();
         for (const u of rows) {
             uniqueUsers.set(u.id, u);
         }
-
         return Array.from(uniqueUsers.values());
     }
 
