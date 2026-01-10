@@ -49,6 +49,6 @@ export class App {
             this.taskAssignmentController,
             this.projectMembersController,
         );
-        this.app.use("/api", router);
+        this.app.use(router);
     }
 }
