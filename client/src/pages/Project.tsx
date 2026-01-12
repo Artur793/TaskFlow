@@ -87,6 +87,16 @@ export default function ProjectPage() {
     });
   };
 
+  const handleTaskDeleted = (deletedTaskId: number) => {
+    setProject((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        tasks: prev.tasks?.filter((t) => t.id !== deletedTaskId) ?? [],
+      };
+    });
+  };
+
   if (isLoading) return <div className="p-8 text-center text-gray-500">Lade Projekt...</div>;
   if (error || !project) return <div className="p-8 text-center text-red-600">Fehler: {error ?? "Projekt nicht gefunden"}</div>;
 
@@ -133,7 +143,7 @@ export default function ProjectPage() {
 
             <button
               onClick={() => setIsTaskModalOpen(true)}
-              className="cursor-pointer px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition shadow-sm flex items-center gap-2"
+              className="cursor-pointer px-4 py-2 bg-[#00565a] text-white rounded-lg hover:bg-[#004144] transition shadow-sm flex items-center gap-2"
             >
               <CheckSquare size={18} />
               <span>Aufgabe erstellen</span>
@@ -155,7 +165,8 @@ export default function ProjectPage() {
                 initialTasks={project.tasks} 
                 projectId={project.id}
                 key={project.tasks.length}
-                onTaskUpdate={handleTaskStatusChange} 
+                onTaskUpdate={handleTaskStatusChange}
+                onTaskDelete={handleTaskDeleted} 
             />
         )}
       </div>

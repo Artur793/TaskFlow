@@ -63,7 +63,7 @@ export default function DeleteProjectButton({
       <button
         onClick={handleTrashClick}
         disabled={isDeleting}
-        className="p-2 text-red-600 hover:text-red-600 rounded-full transition-colors cursor-pointer hover:bg-red-50"
+        className="p-2 text-red-600 hover:text-red-700 rounded-full transition-colors cursor-pointer hover:bg-red-50"
         title="Projekt löschen"
       >
         <Trash2 size={20} className={isDeleting ? 'opacity-50' : ''} />
