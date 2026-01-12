@@ -38,7 +38,7 @@ function DraggableTaskCard({ task }: { task: Task }) {
              </span>
              <Link 
                 to={`/task/${task.id}`} 
-                className="text-indigo-600 hover:text-indigo-800 font-medium hover:underline"
+                className="text-indigo-600 hover:text-indigo-800 font-medium"
                 onPointerDown={(e) => e.stopPropagation()}
              >
                 Details
