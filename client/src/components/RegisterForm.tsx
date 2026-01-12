@@ -18,7 +18,7 @@ export default function RegisterForm() {
         setError(null);
 
         if (password !== confirmPassword) {
-            setError("Passwords do not match.");
+            setError("Passwörter stimmen nicht überein.");
             return;
         }
 
@@ -34,9 +34,9 @@ export default function RegisterForm() {
             if (err instanceof Error) {
                 setError(err.message);
             } else {
-                setError("An unknown error occurred.");
+                setError("Ein Fehler ist aufgetreten.");
             }
-            console.error("Registration failed:", err);
+            console.error("Registrierung fehlgeschlagen:", err);
         }
     };
 
@@ -70,7 +70,7 @@ export default function RegisterForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="text-center text-2xl font-bold">Register</h2>
+            <h2 className="text-center text-2xl font-bold">Registrieren</h2>
 
             {error && (
                 <div className="rounded-md bg-red-50 p-4">
@@ -79,7 +79,7 @@ export default function RegisterForm() {
             )}
 
             <div>
-                <label htmlFor="firstName">First name</label>
+                <label htmlFor="firstName">Vorname</label>
                 <input
                     id="firstName"
                     type="text"
@@ -90,7 +90,7 @@ export default function RegisterForm() {
                 />
             </div>
             <div>
-                <label htmlFor="lastName">Last name</label>
+                <label htmlFor="lastName">Nachname</label>
                 <input
                     id="lastName"
                     type="text"
@@ -134,7 +134,7 @@ export default function RegisterForm() {
                 })()}
             </div>
             <div>
-                <label htmlFor="confirmPassword">Confirm Password</label>
+                <label htmlFor="confirmPassword">Passwort bestätigen</label>
                 <input
                     id="confirmPassword"
                     type="password"
@@ -148,7 +148,7 @@ export default function RegisterForm() {
                 type="submit"
                 className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
             >
-                Register
+                Registrieren
             </button>
         </form>
     );

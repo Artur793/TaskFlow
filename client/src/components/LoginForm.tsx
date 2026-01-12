@@ -21,15 +21,15 @@ export default function LoginForm() {
             if (err instanceof Error) {
                 setError(err.message);
             } else {
-                setError("An unknown error occurred.");
+                setError("Ein Fehler ist aufgetreten.");
             }
-            console.error("Login failed:", err);
+            console.error("Login fehlgeschlagen:", err);
         }
     };
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="text-center text-2xl font-bold">Login</h2>
+            <h2 className="text-center text-2xl font-bold">Anmeldung</h2>
 
             {error && (
                 <div className="rounded-md bg-red-50 p-4">
@@ -49,7 +49,7 @@ export default function LoginForm() {
                 />
             </div>
             <div>
-                <label htmlFor="password">Password</label>
+                <label htmlFor="password">Passwort</label>
                 <div className="relative mt-1">
                     <input
                         id="password"
@@ -77,7 +77,7 @@ export default function LoginForm() {
                 type="submit"
                 className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
             >
-                Login
+                Einloggen
             </button>
         </form>
     );

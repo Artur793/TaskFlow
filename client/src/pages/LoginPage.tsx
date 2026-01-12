@@ -21,7 +21,7 @@ export default function LoginPage() {
                     <>
                         <LoginForm />
                         <p className="mt-4 text-center text-sm">
-                            No account yet?{" "}
+                            Haben Sie noch kein Konto?{" "}
                             <button
                                 onClick={() => {
                                     actions.clearMessage();
@@ -29,7 +29,7 @@ export default function LoginPage() {
                                 }}
                                 className="font-medium text-indigo-600 hover:text-indigo-500"
                             >
-                                Register
+                                Registrieren
                             </button>
                         </p>
                     </>
@@ -37,7 +37,7 @@ export default function LoginPage() {
                     <>
                         <RegisterForm />
                         <p className="mt-4 text-center text-sm">
-                            Already have an account?{" "}
+                            Haben Sie schon ein Konto?{" "}
                             <button
                                 onClick={() => {
                                     actions.clearMessage();
@@ -45,7 +45,7 @@ export default function LoginPage() {
                                 }}
                                 className="font-medium text-indigo-600 hover:text-indigo-500"
                             >
-                                Login
+                                Anmelden
                             </button>
                         </p>
                     </>
