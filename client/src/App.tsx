@@ -13,9 +13,12 @@ import ProfilePage from "./pages/ProfilePage";
 
 // 1. Eine Komponente zum Schutz von Routen
 const ProtectedRoute = () => {
-  const { isLoggedIn, isLoading } = useAuth();
+  const { isLoggedIn, isLoading, isAuthReady } = useAuth();
 
-  
+  if (!isAuthReady) {
+      return null;
+  }
+
   if ( isLoading ) return <div>Loading...</div>
   // Wenn eingeloggt, zeige die untergeordneten Routen im BaseLayout an.
   // Wenn nicht, leite zur Login-Seite weiter.
