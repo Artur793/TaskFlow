@@ -51,7 +51,22 @@ services:
     depends_on:
       - server 
 
+  postgres-test:
+    image: postgres:16
+    container_name: postgres_test
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: myapp_test
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: test_password
+    ports:
+      - "5433:5432"   # host:container mapping
+    volumes:
+      - postgres_test_data:/var/lib/postgresql/data
+
+
 volumes:
   pgdata:
 
+  postgres_test_data:
 
