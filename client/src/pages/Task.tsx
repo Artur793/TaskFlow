@@ -93,7 +93,7 @@ export default function TaskPage() {
         if (!firstName && !lastName) return "U";
         return `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
     }
-    // hilfe funktion zum delete Comment und replies
+    // Hilfe Funktion zum delete Comment und replies
     function removeCommentWithReplies(
         comments: Comment[],
         deletedId: number
