@@ -9,6 +9,13 @@ import { useNavigate } from "react-router-dom";
 // TYPES
 // ============================================
 
+export type AuthMessageType = "success" | "error";
+
+export type AuthMessage = {
+  type: AuthMessageType;
+  text: string;
+};
+
 export type User = {
   id: number;
   email: string;
@@ -24,7 +31,7 @@ type AuthContextType = {
   isLoggedIn: boolean;
   isLoading: boolean;
   isAuthReady: boolean;
-  message: string | null;
+  message: AuthMessage | null;
   actions: {
     logout: () => void;
     login: (loginData: LoginRequest) => Promise<void>;
@@ -65,7 +72,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = React.useState<User | null>(null);
   const [isLoading, setIsLoading] = React.useState(false);
   const [isAuthReady, setIsAuthReady] = React.useState(false);
-  const [message, setMessage] = React.useState<string | null>(null);
+  const [message, setMessage] = React.useState<AuthMessage | null>(null);
 
   const navigate = useNavigate();
 
@@ -126,7 +133,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const { accessToken } = await authService.login(loginData);
 
       if (!accessToken) {
-        setMessage("No token received from server");
+        setMessage({ type: "error", text: "Kein Token erhalten vom Server" });
         return;
       }
 
@@ -134,7 +141,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       const decoded = decodeJWT(accessToken);
       if (!decoded) {
-        setMessage("Failed to decode token");
+        setMessage({ type: "error", text: "Fehler beim Dekodieren des Tokens" });
         return;
       }
 
@@ -145,7 +152,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       navigate("/");
     } catch (error) {
       const msg = extractErrorMessage(error);
-      setMessage(msg);
+      setMessage({ type: "error", text: msg });
       return;
     } finally {
       setIsLoading(false);
@@ -164,12 +171,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       await authService.register(registerData);
 
-      // Show success message and redirect to login
-      setMessage("Registration successful! Please login with your new account.");
+      setMessage({
+        type: "success",
+        text: "Registrierung erfolgreich! Bitte melden Sie sich mit Ihrem neuen Konto an.",
+      });
       navigate("/auth/login");
     } catch (error) {
       const msg = extractErrorMessage(error);
-      setMessage(msg);
+      setMessage({ type: "error", text: msg });
       return;
     } finally {
       setIsLoading(false);

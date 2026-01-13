@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { getZxcvbn } from "../utils/zxcvbn-setup";
+import AuthAlert from "./AuthAlert";
 
 export default function RegisterForm() {
     const [firstName, setFirstName] = useState("");
@@ -11,11 +12,12 @@ export default function RegisterForm() {
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordScore, setPasswordScore] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
-    const { actions } = useAuth();
+    const { message, actions } = useAuth();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+        actions.clearMessage();
 
         if (password !== confirmPassword) {
             setError("Passwörter stimmen nicht überein.");
@@ -70,13 +72,15 @@ export default function RegisterForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="text-center text-2xl font-bold">Registrieren</h2>
+            {message && <AuthAlert message={message}/>}
 
             {error && (
-                <div className="rounded-md bg-red-50 p-4">
+                <div className="mb-4 rounded-md bg-red-50 p-3">
                     <p className="text-sm font-medium text-red-800">{error}</p>
                 </div>
             )}
+
+            <h2 className="text-center text-2xl font-bold">Registrieren</h2>
 
             <div>
                 <label htmlFor="firstName">Vorname</label>

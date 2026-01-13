@@ -2,17 +2,19 @@
 import { useState } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
+import AuthAlert from "./AuthAlert";
 
 export default function LoginForm() {
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const { actions } = useAuth();
+    const { message, actions } = useAuth();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError(null);
+        actions.clearMessage();
 
         try {
             await actions.login({ email, password });
@@ -29,13 +31,15 @@ export default function LoginForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            <h2 className="text-center text-2xl font-bold">Anmeldung</h2>
+            {message && <AuthAlert message={message}/>}
 
             {error && (
-                <div className="rounded-md bg-red-50 p-4">
+                <div className="mb-4 rounded-md bg-red-50 p-3">
                     <p className="text-sm font-medium text-red-800">{error}</p>
                 </div>
             )}
+
+            <h2 className="text-center text-2xl font-bold">Anmeldung</h2>
 
             <div>
                 <label htmlFor="email">Email</label>

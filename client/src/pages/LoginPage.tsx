@@ -6,17 +6,11 @@ import RegisterForm from "../components/RegisterForm";
 
 export default function LoginPage() {
     const [isLoginView, setIsLoginView] = useState(true);
-    const { message, actions } = useAuth();
+    const { actions } = useAuth();
 
     return (
         <div className="flex min-h-screen items-center justify-center bg-gray-100">
             <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-md">
-                {message && (
-                    <div className="mb-4 rounded-md bg-red-50 p-3 text-sm text-red-800">
-                        {message}
-                    </div>
-                )}
-
                 {isLoginView ? (
                     <>
                         <LoginForm />
