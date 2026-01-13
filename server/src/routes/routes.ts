@@ -29,6 +29,9 @@ export function createRoutes(
     );
 
     // User (protected)
+    router.get("/users", verifyAccess, (req, res) =>
+        userController.getAllUsers(req, res),
+    );
     router.get("/users/:id", verifyAccess, (req, res) =>
         userController.getUser(req, res),
     );

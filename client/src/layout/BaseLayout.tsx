@@ -70,15 +70,19 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                 <Link
                   key={item.name}
                   to={item.href}
-                  className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm border transition-colors`}
+                >
+                 <div
+                  className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm border transition-colors
+                    ${!isActive && "hover:bg-[#34515A]"}
+                  `}
                   style={{
-                    backgroundColor: isActive ? colors.sidebarActiveBg : "transparent",
                     color: isActive ? colors.sidebarActiveText : colors.sidebarText,
                     borderColor: isActive ? colors.sidebarBorder : "transparent",
                   }}
-                >
-                  <Icon className="h-4 w-4" />
-                  {item.name}
+                > 
+                    <Icon className="h-4 w-4" />
+                    {item.name}
+                  </div>
                 </Link>
               );
             })}
@@ -102,7 +106,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                 </div>
               )}
 
-              <div className="text-left">
+              <div className="text-left max-w-[140px]">
                 <p className="text-sm font-medium truncate" style={{ color: colors.sidebarActiveText }}>
                   {displayName}
                 </p>
