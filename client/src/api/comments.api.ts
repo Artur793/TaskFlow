@@ -52,7 +52,7 @@ export function createComment(
 
 export function replyToComment(
     commentId: number,
-    data: { content: string; authorUserId: number }
+    data: { content: string; authorUserId: number; parentCommentId?: number | null; }
 ) {
     return apiFetch<Comment>(`/comments/${commentId}/replies`, {
         method: "POST",
@@ -79,3 +79,11 @@ export function deleteComment(id: number) {
         method: "DELETE",
     });
 }
+
+export function updatecomment (id:number , content: string) {
+    return apiFetch<Comment>(`/comments/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ content }),
+    });
+}
+

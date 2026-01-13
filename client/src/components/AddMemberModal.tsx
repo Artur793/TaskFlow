@@ -1,15 +1,16 @@
 // client/src/components/AddMemberModal.tsx
 import { useState, useEffect } from "react";
-import { X, Search, UserPlus, Check } from "lucide-react";
+import { X, Search, UserPlus, UserMinus, Lock } from "lucide-react";
 import { searchUsers, type User } from "../api/users.api";
-import { addProjectMember, type ProjectMember } from "../api/projectMembers.api";
+import { addProjectMember, removeProjectMember, type ProjectMember } from "../api/projectMembers.api";
+import { getProjectById } from "../api/projects.api";
 
 interface AddMemberModalProps {
   isOpen: boolean;
   onClose: () => void;
   projectId: number;
   currentMembers: ProjectMember[];
-  onMemberAdded: () => void;
+  onMemberChanged?: () => void;
 }
 
 export default function AddMemberModal({
@@ -17,14 +18,25 @@ export default function AddMemberModal({
   onClose,
   projectId,
   currentMembers,
-  onMemberAdded,
+  onMemberChanged,
 }: AddMemberModalProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const [users, setUsers] = useState<User[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [addingId, setAddingId] = useState<number | null>(null);
+  const [removingId, setRemovingId] = useState<number | null>(null);
+  const [ownerId, setOwnerId] = useState<number | null>(null);
 
-  // Suche ausführen (Debounce könnte man hier noch optimieren, der Einfachheit halber direkt)
+  // Projekt-Owner laden, sobald das Modal aufgeht
+  useEffect(() => {
+    if (isOpen && projectId) {
+        getProjectById(projectId)
+            .then(project => setOwnerId(project.createdByUserId))
+            .catch(err => console.error("Konnte Projekt-Owner nicht laden", err));
+    }
+  }, [isOpen, projectId]);
+
+  // Suche ausführen
   useEffect(() => {
     if (!isOpen) return;
 
@@ -40,47 +52,60 @@ export default function AddMemberModal({
       }
     };
 
-    // Kleiner Delay beim Tippen
-    const timer = setTimeout(doSearch, 300);
-    return () => clearTimeout(timer);
+    doSearch();
   }, [searchTerm, isOpen]);
 
-  // Reset beim Öffnen
+  // Reset Input bei Öffnung
   useEffect(() => {
     if (isOpen) {
       setSearchTerm("");
-      setUsers([]);
     }
   }, [isOpen]);
+
+  // Reset Adding/Removing State bei Mitglieder-Änderung
+  useEffect(() => {
+    setAddingId(null);
+    setRemovingId(null);
+  }, [currentMembers]);
 
   const handleAddUser = async (userId: number) => {
     setAddingId(userId);
     try {
       await addProjectMember(projectId, userId);
-      onMemberAdded(); // Liste im Hintergrund aktualisieren
+      onMemberChanged?.();
     } catch (err) {
       alert("Fehler beim Hinzufügen des Nutzers.");
       console.error(err);
-    } finally {
-      setAddingId(null);
+      setAddingId(null); 
+    }
+  };
+
+  const handleRemoveUser = async (userId: number) => {
+    setRemovingId(userId);
+    try {
+      await removeProjectMember(projectId, userId);
+      onMemberChanged?.();
+    } catch (err) {
+      alert("Fehler beim Entfernen des Nutzers.");
+      console.error(err);
+      setRemovingId(null);
     }
   };
 
   if (!isOpen) return null;
 
   return (
-    // 1. Overlay (fixiert, ganzer Screen, Blur, blockiert Klicks)
     <div 
         className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
         onClick={(e) => e.stopPropagation()}
     >
       
-      {/* 2. Modal Box */}
+      {/* Modal Box */}
       <div className="bg-white rounded-xl shadow-2xl w-full max-w-lg mx-4 overflow-hidden flex flex-col max-h-[80vh]">
         
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex justify-between items-center">
-          <h3 className="text-lg font-semibold text-gray-900">Projektmitglied hinzufügen</h3>
+          <h3 className="text-lg font-semibold text-gray-900">Projektmitglieder verwalten</h3>
           <button onClick={onClose} className="text-gray-500 hover:text-gray-700 cursor-pointer">
             <X size={20} />
           </button>
@@ -102,39 +127,59 @@ export default function AddMemberModal({
         </div>
 
         {/* User List */}
-        <div className="flex-1 overflow-y-auto p-2 space-y-1">
-          {isLoading ? (
-            <div className="text-center py-8 text-gray-500">Suche Benutzer...</div>
+        <div className="flex-1 overflow-y-auto p-2 min-h-[300px]">
+          {isLoading && users.length === 0 ? (
+            <div className="text-center py-8 text-gray-500">Lade Benutzer...</div>
           ) : users.length === 0 ? (
-            <div className="text-center py-8 text-gray-500">Keine Benutzer gefunden.</div>
+            <div className="text-center py-8 text-gray-500">
+               Keine Benutzer gefunden
+            </div>
           ) : (
             users.map((user) => {
-              // Prüfen ob User schon im Team ist
-              const isAlreadyMember = currentMembers.some(m => m.id === user.id);
+              const isAlreadyMember = currentMembers.some(m => (m.userId ?? m.userId) === user.id);
+              const isOwner = user.id === ownerId;
+
+              const isBeingAdded = addingId === user.id;
+              const isBeingRemoved = removingId === user.id;
+              
+              const btnClass = "cursor-pointer w-9 h-9 flex items-center justify-center rounded-full transition disabled:opacity-50";
 
               return (
                 <div key={user.id} className="flex items-center justify-between p-3 hover:bg-gray-50 rounded-lg group">
                   <div className="flex flex-col">
-                    <span className="font-medium text-gray-900">{user.firstName} {user.lastName}</span>
+                    <span className="font-medium text-gray-900">
+                        {user.firstName} {user.lastName} 
+                        {isOwner && <span className="ml-2 text-xs text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">Admin</span>}
+                    </span>
                     <span className="text-sm text-gray-500">{user.email}</span>
                   </div>
 
-                  {isAlreadyMember ? (
-                    <span className="flex items-center text-green-600 text-sm font-medium px-3 py-1 bg-green-50 rounded-full">
-                      <Check size={14} className="mr-1" /> Im Team
-                    </span>
+                  {/* Button Logik */}
+                  {isOwner ? (
+                      <button
+                        disabled
+                        className="w-9 h-9 flex items-center justify-center rounded-full bg-gray-100 text-gray-400 cursor-not-allowed"
+                        title="Der Projektersteller kann nicht entfernt werden"
+                      >
+                        <Lock size={18} />
+                      </button>
+                  ) : isAlreadyMember && !isBeingAdded ? (
+                    <button
+                      onClick={() => handleRemoveUser(user.id)}
+                      disabled={isBeingRemoved || isBeingAdded}
+                      className={`${btnClass} bg-red-50 text-red-600 hover:bg-red-100`}
+                      title="Aus dem Projekt entfernen"
+                    >
+                       <UserMinus size={20} />
+                    </button>
                   ) : (
                     <button
                       onClick={() => handleAddUser(user.id)}
-                      disabled={addingId === user.id}
-                      className="cursor-pointer p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition disabled:opacity-50"
+                      disabled={isBeingAdded || isBeingRemoved}
+                      className={`${btnClass} bg-indigo-50 text-indigo-600 hover:bg-indigo-100`}
                       title="Zum Projekt hinzufügen"
                     >
-                      {addingId === user.id ? (
-                        <span className="w-5 h-5 block border-2 border-indigo-600 border-t-transparent rounded-full animate-spin" />
-                      ) : (
-                        <UserPlus size={20} />
-                      )}
+                       <UserPlus size={20} />
                     </button>
                   )}
                 </div>

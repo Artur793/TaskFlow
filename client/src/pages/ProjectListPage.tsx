@@ -185,7 +185,7 @@ export default function Projects() {
             >
               <div className="flex justify-between items-start">
                 <div className="flex-1 pr-4">
-                  <h2 className="text-2xl font-bold text-gray-900 hover:text-indigo-900 hover:underline">
+                  <h2 className="text-2xl font-bold text-gray-900 hover:text-indigo-900">
                     <Link
                       to={`/project/${project.id}`}
                       onClick={(e) => e.stopPropagation()}

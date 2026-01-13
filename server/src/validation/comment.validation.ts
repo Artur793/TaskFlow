@@ -12,8 +12,8 @@ export const createCommentSchema = createInsertSchema(comments, {
     parentCommentId: z.number().int().positive().nullable().optional(),
 });
 
-export const updateCommentSchema = createInsertSchema(comments, {
-    content: z.string().min(1, "Comment cannot be empty").optional(), // only text can be updated
+export const updateCommentSchema = z.object({
+    content: z.string().min(1, "Comment cannot be empty"),
 });
 
 // ------------------------------

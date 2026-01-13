@@ -1,55 +1,91 @@
-import { useState } from "react";
-import { DndContext,type DragEndEvent, useDraggable, useDroppable } from "@dnd-kit/core";
+// client/src/components/ProjectKanbanBoard.tsx
+import { useState, useEffect } from "react";
+import { 
+  DndContext, 
+  type DragEndEvent, 
+  type DragStartEvent,
+  useDraggable, 
+  useDroppable,
+  DragOverlay
+} from "@dnd-kit/core";
 import { Link } from "react-router-dom";
 import { updateTaskStatus } from "../api/tasks.api";
 import type { Task } from "../api/tasks.api";
+import DeleteTaskButton from "./DeleteTaskButton";
 
-// --- Draggable Task Card ---
-function DraggableTaskCard({ task }: { task: Task }) {
-  const { attributes, listeners, setNodeRef, transform } = useDraggable({
-    id: `task-${task.id}`,
-    data: { task },
-  });
-
-  const style = transform ? {
-    transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
-    zIndex: 999,
-  } : undefined;
-
+// --- 1. Reine UI-Komponente ---
+function TaskCard({ task, onDelete, isOverlay = false }: { task: Task; onDelete?: (id: number) => void; isOverlay?: boolean }) {
   const priorityColor = 
     task.priority === "high" ? "bg-red-100 text-red-800" :
     task.priority === "medium" ? "bg-orange-100 text-orange-800" :
     "bg-gray-100 text-gray-800";
 
-    return (
-        <div
-          ref={setNodeRef}
-          style={style}
-          {...listeners}
-          {...attributes}
-          className="z-10 bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 cursor-grab active:cursor-grabbing hover:shadow-md transition-shadow touch-none select-none"
-        >
-          <div className="flex justify-between items-start mb-2">
-            <span className="font-medium text-sm text-gray-900 line-clamp-2 leading-snug">{task.title}</span>
-          </div>
-          <div className="flex justify-between items-center text-xs mt-2">
-             <span className={`px-2 py-0.5 rounded-full font-medium ${priorityColor}`}>
-               {task.priority === 'high' ? 'Hoch' : task.priority === 'medium' ? 'Mittel' : 'Niedrig'}
-             </span>
-             <Link 
-                to={`/task/${task.id}`} 
-                className="text-indigo-600 hover:text-indigo-800 font-medium hover:underline"
-                onPointerDown={(e) => e.stopPropagation()}
-             >
-                Details
-             </Link>
-          </div>
-        </div>
-      );
-    }
+  return (
+    <div className={`bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 touch-none select-none group ${isOverlay ? 'shadow-2xl scale-105 cursor-grabbing' : 'hover:shadow-md cursor-grab active:cursor-grabbing'}`}>
+      <div className="flex justify-between items-start mb-2">
+        <span className="font-medium text-sm text-gray-900 line-clamp-2 leading-snug mr-2">
+            {task.title}
+        </span>
+        
+        {/* Delete Button nur anzeigen wenn onDelete existiert (im Overlay brauchen wir ihn z.B. nicht zwingend funktional) */}
+        {onDelete && (
+             <DeleteTaskButton 
+             taskId={task.id} 
+             taskTitle={task.title} 
+             onDeleteSuccess={onDelete} 
+         />
+        )}
+      </div>
+      
+      {/* Priorität und Details Link */}
+      <div className="flex justify-between items-center text-xs mt-2">
+          <span className={`px-2 py-0.5 rounded-full font-medium ${priorityColor}`}>
+            {task.priority === 'high' ? 'Hoch' : task.priority === 'medium' ? 'Mittel' : 'Niedrig'}
+          </span>
+          <Link 
+            to={`/task/${task.id}`} 
+            className="text-indigo-600 hover:text-indigo-800 font-medium"
+            onPointerDown={(e) => e.stopPropagation()}
+          >
+            Details
+          </Link>
+      </div>
+    </div>
+  );
+}
 
-// --- Droppable Column ---
-function TaskColumn({ status, title, tasks }: { status: "todo" | "in_progress" | "done"; title: string; tasks: Task[] }) {
+// --- 2. Draggable Wrapper ---
+function DraggableTaskCard({ task, onDelete }: { task: Task; onDelete: (id: number) => void }) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `task-${task.id}`,
+    data: { task },
+  });
+
+  // Stil anpassen wenn gezogen wird
+  const style = {
+    opacity: isDragging ? 0.3 : 1,
+  };
+
+  // Rendern der TaskCard mit Drag-and-Drop-Funktionalität
+  return (
+    <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+      <TaskCard task={task} onDelete={onDelete} />
+    </div>
+  );
+}
+
+// --- 3. Column ---
+function TaskColumn({ 
+    status, 
+    title, 
+    tasks, 
+    onDeleteTask 
+}: { 
+    status: "todo" | "in_progress" | "done"; 
+    title: string; 
+    tasks: Task[];
+    onDeleteTask: (id: number) => void;
+}) {
     const { setNodeRef, isOver } = useDroppable({
       id: status,
     });
@@ -60,6 +96,7 @@ function TaskColumn({ status, title, tasks }: { status: "todo" | "in_progress" |
     done: "bg-green-100 text-green-800 border-green-200",
   };
 
+  // Rendern der Spalte mit Aufgaben
   return (
     <div 
       ref={setNodeRef} 
@@ -67,7 +104,7 @@ function TaskColumn({ status, title, tasks }: { status: "todo" | "in_progress" |
         isOver ? "ring-2 ring-indigo-400 bg-indigo-50/50" : ""
       }`}
     >
-      <div className={`p-3 rounded-t-xl border-b ${headerColors[status]} flex justify-between items-center sticky top-0`}>
+      <div className={`p-3 rounded-t-xl border-b ${headerColors[status]} flex justify-between items-center sticky top-0 bg-opacity-90 backdrop-blur-sm z-10`}>
         <h4 className="text-sm font-bold uppercase tracking-wide">
           {title}
         </h4>
@@ -77,7 +114,11 @@ function TaskColumn({ status, title, tasks }: { status: "todo" | "in_progress" |
       </div>
       <div className="space-y-1 p-3">
         {tasks.map((task) => (
-        <DraggableTaskCard key={task.id} task={task} />
+          <DraggableTaskCard 
+            key={task.id} 
+            task={task} 
+            onDelete={onDeleteTask}
+          />
         ))}
         {tasks.length === 0 && (
           <div className="h-64 rounded-lg flex items-center justify-center text-gray-400 text-sm italic">
@@ -94,15 +135,31 @@ interface ProjectKanbanBoardProps {
   initialTasks: Task[];
   projectId: number;
   onTaskUpdate: (taskId: number, newStatus: "todo" | "in_progress" | "done") => void;
+  onTaskDelete?: (taskId: number) => void;
 }
 
-export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: ProjectKanbanBoardProps) {
-  // Lokaler State für sofortiges UI-Feedback
+export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate, onTaskDelete }: ProjectKanbanBoardProps) {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
+  const [activeTask, setActiveTask] = useState<Task | null>(null);
 
+  // Synchronisieren der Tasks wenn initialTasks sich ändert
+  useEffect(() => {
+    setTasks(initialTasks);
+  }, [initialTasks]);
+
+  // Speichern welcher Task gerade gezogen wird
+  const handleDragStart = (event: DragStartEvent) => {
+    if (event.active.data.current?.task) {
+      setActiveTask(event.active.data.current.task);
+    }
+  };
+
+  // Handle Drag End: Status aktualisieren und API-Aufruf
   const handleDragEnd = async (event: DragEndEvent) => {
-    const { active, over } = event;
+    setActiveTask(null);
 
+    // Wenn nicht über einem gültigen Drop-Bereich losgelassen, nichts tun
+    const { active, over } = event;
     if (!over) return; 
 
     const taskId = Number(active.id.toString().replace("task-", ""));
@@ -111,14 +168,12 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: Proje
     const currentTask = tasks.find(t => t.id === taskId);
     if (!currentTask || currentTask.status === newStatus) return;
 
-    // 1. Optimistic Update (UI sofort aktualisieren)
     setTasks((prev) =>
       prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t))
     );
 
     onTaskUpdate(taskId, newStatus);
 
-    // 2. API Call im Hintergrund
     try {
         await updateTaskStatus(taskId, newStatus);
       } catch (error) {
@@ -127,18 +182,32 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: Proje
       }
     };
 
-  // Tasks gruppieren
+    const handleTaskDelete = (deletedTaskId: number) => {
+      setTasks(prev => prev.filter(t => t.id !== deletedTaskId));
+      if (onTaskDelete) {
+        onTaskDelete(deletedTaskId);
+    }
+  };
+
   const todoTasks = tasks.filter((t) => t.status === "todo");
   const inProgressTasks = tasks.filter((t) => t.status === "in_progress");
   const doneTasks = tasks.filter((t) => t.status === "done");
 
+  // Rendern des Kanban-Boards mit Drag-and-Drop
   return (
-    <DndContext onDragEnd={handleDragEnd}>
-        <div className="flex flex-col md:flex-row gap-4 p-4 overflow-hidden">
-            <TaskColumn status="todo" title="Zu erledigen" tasks={todoTasks} />
-            <TaskColumn status="in_progress" title="In Bearbeitung" tasks={inProgressTasks} />
-            <TaskColumn status="done" title="Erledigt" tasks={doneTasks} />
+    <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        <div className="flex flex-col md:flex-row gap-4 p-4">
+            <TaskColumn status="todo" title="Zu erledigen" tasks={todoTasks} onDeleteTask={handleTaskDelete}/>
+            <TaskColumn status="in_progress" title="In Bearbeitung" tasks={inProgressTasks} onDeleteTask={handleTaskDelete}/>
+            <TaskColumn status="done" title="Erledigt" tasks={doneTasks} onDeleteTask={handleTaskDelete}/>
         </div>
+
+        {/* DragOverlay rendert den Task global über allem anderen */}
+        <DragOverlay>
+          {activeTask ? (
+             <TaskCard task={activeTask} isOverlay /> 
+          ) : null}
+        </DragOverlay>
     </DndContext>
   );
 }

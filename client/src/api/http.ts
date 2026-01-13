@@ -4,7 +4,7 @@ export async function apiFetch<T>(
 ): Promise<T> {
     const token = localStorage.getItem("accessToken");
 
-    const response = await fetch(`/api${url}`, {
+    const response = await fetch(`/api${url}`, { // fehler war erstmal hier
         ...options,
         headers: {
             "Content-Type": "application/json",
