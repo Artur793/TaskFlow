@@ -1,6 +1,6 @@
 // src/pages/Project.tsx
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import { Users, Calendar, CheckSquare } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
@@ -49,9 +49,8 @@ export default function ProjectPage() {
     loadData();
   }, [id]);
 
-  const handleMemberAdded = async () => {
+  const handleMemberChanged = async () => {
     if(!id) return;
-    // Nur Mitglieder neu laden, das geht schneller
     const updatedMembers = await getProjectMembers(Number(id));
     setMembers(updatedMembers);
   };
@@ -65,7 +64,6 @@ export default function ProjectPage() {
         projectId: project.id,
       });
 
-      // Update lokalen State -> Das löst durch den "key" im JSX einen Reset des Kanban Boards aus
       setProject((prev) =>
         prev ? { ...prev, tasks: [...(prev.tasks ?? []), newTask] } : prev
       );
@@ -89,6 +87,16 @@ export default function ProjectPage() {
     });
   };
 
+  const handleTaskDeleted = (deletedTaskId: number) => {
+    setProject((prev) => {
+      if (!prev) return null;
+      return {
+        ...prev,
+        tasks: prev.tasks?.filter((t) => t.id !== deletedTaskId) ?? [],
+      };
+    });
+  };
+
   if (isLoading) return <div className="p-8 text-center text-gray-500">Lade Projekt...</div>;
   if (error || !project) return <div className="p-8 text-center text-red-600">Fehler: {error ?? "Projekt nicht gefunden"}</div>;
 
@@ -98,20 +106,27 @@ export default function ProjectPage() {
       <div className="flex flex-col md:flex-row justify-between items-start gap-4">
         <div>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
-          {project.description && (
-            <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
-          )}
+          <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
           
           { /* Projekt Mitglieder & Fälligkeitsdatum */ }
           <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
              <div className="flex items-center gap-1">
                 <Users size={16} />
-                <span>{members.length} Mitglieder</span>
+                <Link to="/team"
+                  className="hover:text-indigo-800 font-medium">
+                  <span>{members.length} Mitglieder</span>
+                </Link>
              </div>
              <div className="flex items-center gap-1">
                 <Calendar size={16} />
                 <span>Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}</span>
              </div>
+             <div className="flex items-center gap-1">
+                <CheckSquare size={16} />
+                <span>
+                  {project.tasks?.length ?? 0} {project.tasks?.length === 1 ? "Aufgabe" : "Aufgaben"}
+                </span>
+              </div>
           </div>
         </div>
 
@@ -128,7 +143,7 @@ export default function ProjectPage() {
 
             <button
               onClick={() => setIsTaskModalOpen(true)}
-              className="cursor-pointer px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition shadow-sm flex items-center gap-2"
+              className="cursor-pointer px-4 py-2 bg-[#00565a] text-white rounded-lg hover:bg-[#004144] transition shadow-sm flex items-center gap-2"
             >
               <CheckSquare size={18} />
               <span>Aufgabe erstellen</span>
@@ -150,7 +165,8 @@ export default function ProjectPage() {
                 initialTasks={project.tasks} 
                 projectId={project.id}
                 key={project.tasks.length}
-                onTaskUpdate={handleTaskStatusChange} 
+                onTaskUpdate={handleTaskStatusChange}
+                onTaskDelete={handleTaskDeleted} 
             />
         )}
       </div>
@@ -169,7 +185,7 @@ export default function ProjectPage() {
         onClose={() => setIsAddMemberModalOpen(false)}
         projectId={project!.id}
         currentMembers={members}
-        onMemberAdded={handleMemberAdded}
+        onMemberChanged={handleMemberChanged}
       />
     </div>
   );

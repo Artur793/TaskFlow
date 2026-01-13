@@ -3,7 +3,7 @@ import { apiFetch } from "./http";
 
 // Typ-Definition für ein Projektmitglied (basierend auf dem Join im Backend)
 export type ProjectMember = {
-    id: number;
+    userId: number;
     firstName: string | null;
     lastName: string | null;
     phoneNumber: string;
