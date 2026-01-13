@@ -3,29 +3,16 @@
 ## Quick Start
 
 ### Windows PowerShell
+please start Docker before
+
 ```powershell
-docker-compose -f docker-compose.test.yml up -d
-$env:DATABASE_URL = "postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test"
-Start-Sleep -Seconds 10
-cd server
-npm run db:migrate
-npm run test:integration
-npm run test:unit
-cd ..
-docker-compose -f docker-compose.test.yml down
+./scripts/run-tests
+
 ```
 
 ### Linux/Mac/WSL
 ```bash
-docker-compose -f docker-compose.test.yml up -d
-export DATABASE_URL="postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test"
-sleep 10
-cd server
-npm run db:migrate
-npm run test:integration
-npm run test:unit
-cd ..
-docker-compose -f docker-compose.test.yml down
+chmod +x scripts/run-tests
 ```
 
 ## NPM Commands (run from `server/` directory)

@@ -8,16 +8,19 @@ import { users } from '../../src/database/schema/users.schema';
 import { taskAssignments } from '../../src/database/schema/taskAssignments.schema';
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcrypt';
+import { Database } from '../../src/database/db';
+import { User } from '../../../client/src/api/users.api';
+import { Project } from '../../../client/src/api/projects.api';
 
 describe('TaskRepository (Integration)', () => {
-  let db: any;
+  let db: Database;
   let repository: TaskRepository;
   let pool: Pool;
 
-  let testUser1: any;
-  let testUser2: any;
-  let testProject1: any;
-  let testProject2: any;
+  let testUser1: User;
+  let testUser2: User;
+  let testProject1: Project;
+  let testProject2: Project;
 
   beforeAll(async () => {
     const testDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
@@ -92,9 +95,20 @@ describe('TaskRepository (Integration)', () => {
         },
       ])
       .returning();
+    let project1 = {
+        ...projectResults[0],
+        updatedAt: projectResults[0].updatedAt.toISOString().slice(0, 10),
+        createdAt: projectResults[0].createdAt.toISOString().slice(0, 10),
+    }
 
-    testProject1 = projectResults[0];
-    testProject2 = projectResults[1];
+    let project2 = {
+        ...projectResults[1],
+        updatedAt: projectResults[1].updatedAt.toISOString().slice(0, 10),
+        createdAt: projectResults[1].createdAt.toISOString().slice(0, 10),
+    }
+
+    testProject1 = project1;
+    testProject2 = project2;
   });
 
   afterAll(async () => {

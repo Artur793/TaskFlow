@@ -8,19 +8,24 @@ import { users } from '../../src/database/schema/users.schema';
 import { tasks } from '../../src/database/schema/tasks.schema';
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcrypt';
+import { Database } from '../../src/database/db';
+import { User } from '../../../client/src/api/users.api';
+import { Project } from '../../../client/src/api/projects.api';
+import { Task } from '../../../client/src/api/tasks.api';
+import { create } from 'node:domain';
 
 describe('ProjectRepository (Integration)', () => {
-  let db: any;
+  let db: Database;
   let repository: ProjectRepository;
   let pool: Pool;
 
   // Test data
-  let testUser1: any;
-  let testUser2: any;
-  let testUser3: any;
-  let testProject1: any;
-  let testProject2: any;
-  let testTask1: any;
+  let testUser1: User;
+  let testUser2: User;
+  let testUser3: User;
+  let testProject1: Project;
+  let testProject2: Project;
+  let testTask1: Task;
 
   beforeAll(async () => {
     // Create a connection pool for the test database
@@ -116,8 +121,19 @@ describe('ProjectRepository (Integration)', () => {
       ])
       .returning();
 
-    testProject1 = projectResults[0];
-    testProject2 = projectResults[1];
+    let project1 = {
+        ...projectResults[0],
+        updatedAt: projectResults[0].updatedAt.toISOString().slice(0, 10),
+        createdAt: projectResults[0].createdAt.toISOString().slice(0, 10),
+    }
+
+    let project2 = {
+        ...projectResults[1],
+        updatedAt: projectResults[1].updatedAt.toISOString().slice(0, 10),
+        createdAt: projectResults[1].createdAt.toISOString().slice(0, 10),
+    }
+    testProject1 = project1;
+    testProject2 = project2;
 
     // Create test tasks
     const taskResults = await db
@@ -153,7 +169,14 @@ describe('ProjectRepository (Integration)', () => {
       ])
       .returning();
 
-    testTask1 = taskResults[0];
+    const task = {
+        ...taskResults[0],
+        status: taskResults[0].status as 'todo' | 'in_progress' | 'done',
+        priority: taskResults[0].priority as 'low' | 'medium' | 'high',
+        description: taskResults[0].description || '',
+    }
+
+    testTask1 = task;
 
     // Add project members
     await db.insert(projectMembers).values([

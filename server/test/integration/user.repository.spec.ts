@@ -6,16 +6,18 @@ import { users } from '../../src/database/schema/users.schema';
 import { eq } from 'drizzle-orm';
 import * as bcrypt from 'bcrypt';
 import { createUserSchema } from '../../src/validation/user.validation';
+import { Database } from '../../src/database/db';
+import { User } from '../../../client/src/api/users.api';
 
 describe('UserRepository (Integration)', () => {
-  let db: any;
+  let db: Database;
   let repository: UserRepository;
   let pool: Pool;
 
   // Test data
-  let testUser1: any;
-  let testUser2: any;
-  let testUser3: any;
+  let testUser1: User;
+  let testUser2: User;
+  let testUser3: User;
 
   beforeAll(async () => {
     const testDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
