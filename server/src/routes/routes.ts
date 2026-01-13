@@ -29,6 +29,9 @@ export function createRoutes(
     );
 
     // User (protected)
+    router.get("/users", verifyAccess, (req, res) =>
+        userController.getAllUsers(req, res),
+    );
     router.get("/users/:id", verifyAccess, (req, res) =>
         userController.getUser(req, res),
     );
@@ -135,6 +138,9 @@ export function createRoutes(
     router.post("/tasks/:taskId/comments", (req, res) =>
         commentController.createComment(req, res),
     );
+    router.post("/comments/:id/replies" , (req, res) =>
+        commentController.createReply(req, res),
+    )
     router.patch("/comments/:id", (req, res) =>
         commentController.updateComment(req, res),
     );
