@@ -61,19 +61,48 @@ export class CommentController {
 
     // PATCH /comments/:id
     async updateComment(req: Request, res: Response): Promise<void> {
-        const id = Number(req.params.id);
-        const data = updateCommentSchema.parse(req.body);
-        const updated = await this.commentRepository.update(id, data);
-        if (!updated) {
-            res.status(404).json({ errors: ["Comment not found"] });
+        if (!req.user) {
+            res.status(401).json({ errors: ["Unauthorized"] });
             return;
         }
+        const id = Number(req.params.id);
+        const userId = req.user.id;
+
+        const existing = await this.commentRepository.getById(id)
+        if (!existing) {
+            res.status(404).json({ errors: ['Comment not found'] });
+            return;
+        }
+        if(existing.authorUserId!== userId) {
+            res.status(403).json({ errors: ['Not Allowed'] });
+            return;
+        }
+        const data = updateCommentSchema.parse(req.body);
+        const updated = await this.commentRepository.update(id, data);
+
         res.send(updated);
+
     }
 
     // DELETE /comments/:id
     async deleteComment(req: Request, res: Response): Promise<void> {
+        if (!req.user) {
+            res.status(401).json({ errors: ["Unauthorized"] });
+            return;
+        }
         const id = Number(req.params.id);
+        const userId = req.user.id;
+
+        const existing = await this.commentRepository.getById(id);
+        if (!existing) {
+            res.status(404).json({ errors: ['Comment not found'] });
+            return;
+        }
+
+        if (existing.authorUserId !== userId) {
+            res.status(403).json({ errors: ['Not Allowed'] });
+            return;
+        }
         await this.commentRepository.delete(id);
         res.status(204).send();
     }
