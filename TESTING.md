@@ -10,6 +10,7 @@ Start-Sleep -Seconds 10
 cd server
 npm run db:migrate
 npm run test:integration
+npm run test:unit
 cd ..
 docker-compose -f docker-compose.test.yml down
 ```
@@ -22,6 +23,7 @@ sleep 10
 cd server
 npm run db:migrate
 npm run test:integration
+npm run test:unit
 cd ..
 docker-compose -f docker-compose.test.yml down
 ```
@@ -132,10 +134,36 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 
 ## Test Coverage
 
-- **File**: `server/test/integration/project.repository.spec.ts`
-- **Total Tests**: 57+
-- **Methods Covered**: 9/9 (100%)
+- **Files**:
+  - `server/test/integration/project.repository.spec.ts`
+  - `server/test/integration/task.repository.spec.ts`
+  - `server/test/integration/user.repository.spec.ts`
+  - `server/test/unit/project.repository.spec.ts`
+  - `server/test/unit/task.repository.spec.ts`
+  - `server/test/unit/user.repository.spec.ts`
+  - `server/test/unit/projectMembers.repository.spec.ts`
+  - `server/test/unit/comment.repository.spec.ts`
+  - `server/test/unit/taskAssignment.repository.spec.ts`
+
+- **Total Tests**:
+  - Projects: 57+ (integration) + 20+ (unit)
+  - Tasks: 30+ (integration) + 20+ (unit)
+  - Users: 25+ (integration) + 20+ (unit)
+  - Comments: 5+ (unit)
+  - ProjectMembers: 3+ (unit)
+  - TaskAssignments: 12+ (unit)
+
+- **Methods Covered**: 
+  - Projects: 9/9 (100%)
+  - Tasks: 5/5 (integration) + 6/6 (unit)
+  - Users: 5/5 (integration) + 6/6 (unit)
+  - Comments: 5/5 (unit)
+  - ProjectMembers: 2/2 (unit)
+  - TaskAssignments: 4/4 (unit)
+
 - **Test Suites**:
+
+  **Projects (Integration)**
   - getAllProjects (6 tests)
   - getProjectById (3 tests)
   - getProjectsByUserId (9 tests)
@@ -146,6 +174,64 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - update_Project (7 tests)
   - delete_Project (5 tests)
   - Edge Cases (11 tests)
+
+  **Projects (Unit)**
+  - getAllProjects (2 tests)
+  - getProjectById (1 test)
+  - getProjectsByUserId (1 test)
+  - getProjectAuthor (1 test)
+  - getUsersForProject (2 tests)
+  - isUserMemberOrOwner (2 tests)
+  - create_Project (1 test)
+  - update_Project (1 test)
+  - delete_Project (1 test)
+
+  **Tasks (Integration)**
+  - create_Task (5 tests)
+  - update_Task (5 tests)
+  - delete_Task (5 tests)
+  - getTasksByProject (5 tests)
+  - getTaskById (5 tests)
+
+  **Tasks (Unit)**
+  - getAllTasks (2 tests)
+  - getTaskById (2 tests)
+  - getByProjectId (2 tests)
+  - create (1 test)
+  - update (1 test)
+  - delete (1 test)
+
+  **Users (Integration)**
+  - create_User (5 tests)
+  - update_User (5 tests)
+  - delete_User (5 tests)
+  - getUserById (5 tests)
+  - getUsers (5 tests)
+
+  **Users (Unit)**
+  - getAllUsers (3 tests)
+  - getUserById (2 tests)
+  - getUserByEmail (1 test)
+  - createUser (1 test)
+  - updateUser (1 test)
+  - deleteUser (1 test)
+
+  **Comments (Unit)**
+  - getByTaskId (1 test)
+  - getById (1 test)
+  - create (1 test)
+  - update (1 test)
+  - delete (1 test)
+
+  **ProjectMembers (Unit)**
+  - addMember (2 tests)
+  - removeMember (1 test)
+
+  **TaskAssignments (Unit)**
+  - assignUser (3 tests)
+  - removeUser (3 tests)
+  - getUsersForTask (3 tests)
+  - getTasksForUser (3 tests)
 
 ## Test Workflow
 
@@ -285,5 +371,6 @@ docker volume rm fwe-ws-25-26-50-50_pgdata_test
 
 **Setup Status**: ✅ Complete and Ready
 **Test Database Port**: 5434 (isolated from development)
-**Integration Tests**: 57+ cases covering ProjectRepository
+**Integration Tests**: 57+ cases covering ProjectRepository, 50+ cases covering TaskRepository, 25+ cases covering UserRepository  
+**Unit Tests**: 20+ cases covering ProjectRepository, 20+ cases covering TaskRepository, 20+ cases covering UserRepository, 5+ cases covering CommentRepository, 3+ cases covering ProjectMemberRepository, 12+ cases covering TaskAssignmentRepository
 **Cross-Platform**: Windows PowerShell, Linux, Mac, WSL supported

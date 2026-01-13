@@ -1,190 +1,118 @@
-import { TaskRepository } from "../../src/database/repository/task.repository";
+import { TaskAssignmentRepository, taskAssignmemtFilter } from "../../src/database/repository/taskAssignment.repository";
+import { taskAssignments } from "../../src/database/schema/taskAssignments.schema";
 import { tasks } from "../../src/database/schema/tasks.schema";
-import { eq } from "drizzle-orm";
+import { users } from "../../src/database/schema/users.schema";
+import { eq, and, like, sql, or } from "drizzle-orm";
 
-describe("TaskRepository (unit)", () => {
-  let repository: TaskRepository;
+describe("TaskAssignmentRepository (unit)", () => {
+  let repository: TaskAssignmentRepository;
   let db: any;
 
   beforeEach(() => {
     db = {
+      insert: jest.fn(),
+      delete: jest.fn(),
       query: {
-        tasks: {
+        taskAssignments: {
           findMany: jest.fn(),
-          findFirst: jest.fn(),
         },
       },
-      insert: jest.fn(),
-      update: jest.fn(),
-      delete: jest.fn(),
+      select: jest.fn().mockReturnThis(),
+      from: jest.fn().mockReturnThis(),
+      innerJoin: jest.fn().mockReturnThis(),
+      where: jest.fn().mockReturnThis(),
     };
 
-    repository = new TaskRepository(db);
+    repository = new TaskAssignmentRepository(db);
   });
 
   // ---------------------------
-  // getAllTasks
+  // assignUser
   // ---------------------------
-  describe("getAllTasks", () => {
-    it("returns tasks with relations", async () => {
-      const tasksData = [{ id: 1 }];
-      db.query.tasks.findMany.mockResolvedValue(tasksData);
-
-      const result = await repository.getAllTasks(true);
-
-      expect(db.query.tasks.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          with: expect.objectContaining({
-            comments: true,
-            assignments: expect.objectContaining({ with: { user: true } }),
-            project: true,
-          }),
-        })
-      );
-      expect(result).toEqual(tasksData);
-    });
-
-    it("returns tasks without relations", async () => {
-      const tasksData = [{ id: 1 }];
-      db.query.tasks.findMany.mockResolvedValue(tasksData);
-
-      const result = await repository.getAllTasks(false);
-
-      expect(db.query.tasks.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ with: undefined })
-      );
-      expect(result).toEqual(tasksData);
-    });
-  });
-
-  // ---------------------------
-  // getTaskById
-  // ---------------------------
-  describe("getTaskById", () => {
-    it("returns task with relations", async () => {
-      const task = { id: 1 };
-      db.query.tasks.findFirst.mockResolvedValue(task);
-
-      const result = await repository.getTaskById(1, true);
-
-      expect(db.query.tasks.findFirst).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: eq(tasks.id, 1),
-          with: expect.objectContaining({
-            comments: true,
-            assignments: expect.objectContaining({ with: { user: true } }),
-            project: true,
-          }),
-        })
-      );
-      expect(result).toBe(task);
-    });
-
-    it("returns task without relations", async () => {
-      const task = { id: 1 };
-      db.query.tasks.findFirst.mockResolvedValue(task);
-
-      const result = await repository.getTaskById(1, false);
-
-      expect(db.query.tasks.findFirst).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: eq(tasks.id, 1),
-          with: undefined,
-        })
-      );
-      expect(result).toBe(task);
-    });
-  });
-
-  // ---------------------------
-  // getByProjectId
-  // ---------------------------
-  describe("getByProjectId", () => {
-    it("returns tasks for project with relations", async () => {
-      const tasksData = [{ id: 1 }];
-      db.query.tasks.findMany.mockResolvedValue(tasksData);
-
-      const result = await repository.getByProjectId(5, true);
-
-      expect(db.query.tasks.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: eq(tasks.projectId, 5),
-          with: expect.objectContaining({
-            comments: true,
-            assignments: expect.objectContaining({ with: { user: true } }),
-          }),
-        })
-      );
-      expect(result).toEqual(tasksData);
-    });
-
-    it("returns tasks for project without relations", async () => {
-      const tasksData = [{ id: 1 }];
-      db.query.tasks.findMany.mockResolvedValue(tasksData);
-
-      const result = await repository.getByProjectId(5, false);
-
-      expect(db.query.tasks.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({
-          where: eq(tasks.projectId, 5),
-          with: undefined,
-        })
-      );
-      expect(result).toEqual(tasksData);
-    });
-  });
-
-  // ---------------------------
-  // create
-  // ---------------------------
-  describe("create", () => {
-    it("inserts a new task and returns it", async () => {
-      const newTask = { id: 1, title: "Test Task" };
-
+  describe("assignUser", () => {
+    it("should insert a task assignment and return it", async () => {
+      const assignment = { taskId: 1, userId: 2 };
       db.insert.mockReturnValue({
         values: jest.fn().mockReturnThis(),
-        returning: jest.fn().mockResolvedValue([newTask]),
+        returning: jest.fn().mockResolvedValue([assignment]),
       });
 
-      const result = await repository.create({ title: "Test Task" } as any);
+      const result = await repository.assignUser(1, 2);
 
-      expect(db.insert).toHaveBeenCalledWith(tasks);
-      expect(result).toEqual(newTask);
+      expect(db.insert).toHaveBeenCalledWith(taskAssignments);
+      expect(result).toEqual(assignment);
     });
   });
 
   // ---------------------------
-  // update
+  // removeUser
   // ---------------------------
-  describe("update", () => {
-    it("updates a task and returns it", async () => {
-      const updatedTask = { id: 1, title: "Updated Task" };
-
-      db.update.mockReturnValue({
-        set: jest.fn().mockReturnThis(),
-        where: jest.fn().mockReturnThis(),
-        returning: jest.fn().mockResolvedValue([updatedTask]),
-      });
-
-      const result = await repository.update(1, { title: "Updated Task" } as any);
-
-      expect(db.update).toHaveBeenCalledWith(tasks);
-      expect(result).toEqual(updatedTask);
-    });
-  });
-
-  // ---------------------------
-  // delete
-  // ---------------------------
-  describe("delete", () => {
-    it("deletes a task by id", async () => {
+  describe("removeUser", () => {
+    it("should delete a task assignment by taskId and userId", async () => {
       const whereMock = jest.fn();
       db.delete.mockReturnValue({ where: whereMock });
 
-      await repository.delete(1);
+      await repository.removeUser(1, 2);
 
-      expect(db.delete).toHaveBeenCalledWith(tasks);
-      expect(whereMock).toHaveBeenCalledWith(eq(tasks.id, 1));
+      expect(db.delete).toHaveBeenCalledWith(taskAssignments);
+      expect(whereMock).toHaveBeenCalledWith(
+        and(
+          eq(taskAssignments.taskId, 1),
+          eq(taskAssignments.userId, 2)
+        )
+      );
+    });
+  });
+
+  // ---------------------------
+  // getUsersForTask
+  // ---------------------------
+  describe("getUsersForTask", () => {
+    it("should return all users assigned to a task", async () => {
+      const mockUsers = [{ userId: 1 }, { userId: 2 }];
+      db.query.taskAssignments.findMany.mockResolvedValue(mockUsers);
+
+      const result = await repository.getUsersForTask(1);
+
+      expect(db.query.taskAssignments.findMany).toHaveBeenCalledWith({
+        where: eq(taskAssignments.taskId, 1),
+        with: { user: true },
+      });
+      expect(result).toEqual(mockUsers);
+    });
+  });
+
+  // ---------------------------
+  // getTasksForUser
+  // ---------------------------
+  describe("getTasksForUser", () => {
+    it("should return tasks for a user with filters", async () => {
+      const mockTasks = [{ id: 1, title: "Task 1" }];
+      db.where.mockResolvedValue(mockTasks);
+
+      const filter: taskAssignmemtFilter = { searchTerm: "Task", status: "open", priority: "high" };
+
+      const result = await repository.getTasksForUser(1, filter);
+
+      // Ensure the query builder was called
+      expect(db.select).toHaveBeenCalled();
+      expect(db.from).toHaveBeenCalledWith(taskAssignments);
+      expect(db.innerJoin).toHaveBeenCalledTimes(2);
+      expect(db.where).toHaveBeenCalled();
+      expect(result).toEqual(mockTasks);
+    });
+
+    it("should handle empty filters", async () => {
+      const mockTasks = [{ id: 1, title: "Task 1" }];
+      db.where.mockResolvedValue(mockTasks);
+
+      const filter: taskAssignmemtFilter = {};
+
+      const result = await repository.getTasksForUser(1, filter);
+
+      expect(db.select).toHaveBeenCalled();
+      expect(db.where).toHaveBeenCalled();
+      expect(result).toEqual(mockTasks);
     });
   });
 });
