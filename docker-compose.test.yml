@@ -1,0 +1,24 @@
+version: '3.9'
+
+services:
+  test-db:
+    image: postgres:16.1
+    restart: always
+    container_name: taskflow-test-db
+    environment:
+      POSTGRES_DB: taskflow_test
+      POSTGRES_USER: taskflow_test_user
+      POSTGRES_PASSWORD: taskflow_test_pass
+    ports:
+      - "5434:5432"
+    healthcheck:
+      test: [ 'CMD', 'pg_isready', '-U', 'taskflow_test_user', '-d', 'taskflow_test' ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - pgdata_test:/var/lib/postgresql/data
+
+volumes:
+  pgdata_test:
+    driver: local

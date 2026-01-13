@@ -8,4 +8,7 @@ module.exports = {
   transform: {
     ...tsJestTransformCfg,
   },
+  // Run tests serially to avoid database conflicts
+  maxWorkers: 1,
+  testTimeout: 30000,
 };
