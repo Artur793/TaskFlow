@@ -10,12 +10,12 @@ services:
   - name: postgres:16
     alias: db
 
-variables:
+variables: 
   POSTGRES_DB: taskflow_dev
   POSTGRES_USER: taskflow_user
   POSTGRES_PASSWORD: taskflow_pass
-  POSTGRES_HOST_AUTH_METHOD: trust
   DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
+  POSTGRES_HOST_AUTH_METHOD: trust
   NODE_ENV: test
   JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
 
@@ -41,6 +41,8 @@ run_migration:
 
 build_backend:
   stage: build
+  variables:
+    
   script:
     - cd server
     - npm run build
@@ -51,6 +53,18 @@ build_backend:
 
 test_backend:
   stage: test
+  services:
+    - name: postgres:16
+      alias: test-db
+  variables:
+    POSTGRES_DB: taskflow_test
+    POSTGRES_USER: taskflow_test_user
+    POSTGRES_PASSWORD: taskflow_test_pass
+    DATABASE_URL: "postgresql://taskflow_test_user:taskflow_test_pass@test-db:5432/taskflow_test"
+    NODE_ENV: test
+    JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
   script:
     - cd server
-    - npm test || echo "Tests noch nicht implementiert"
+    - npm run db:migrate
+    - npm run test:unit
+    - npm run test:integration

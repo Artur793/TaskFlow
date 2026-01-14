@@ -59,7 +59,7 @@ npm run test:watch              # All tests with watch
 ### Windows
 ```powershell
 # Setup
-& .\scripts\setup-test-db.ps1
+.\scripts\setup-test-db.ps1
 
 # Run tests
 cd server
