@@ -64,5 +64,4 @@ test_backend:
     NODE_ENV: test
     JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
   script:
-    - cd server
-    - .\scripts\setup-test-db.ps1
+    - .\scripts\run-tests.ps1
