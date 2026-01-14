@@ -66,4 +66,5 @@ test_backend:
   script:
     - cd server
     - npm run db:migrate
-    - npm test 
+    - npm run test:unit
+    - npm run test:integration
