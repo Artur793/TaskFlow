@@ -7,7 +7,7 @@ export default defineConfig({
     out: './drizzle',
     casing: 'snake_case',
     dbCredentials: {
-        url: ENV.DATABASE_URL,
+        url: ENV.DATABASE_URL || "postgres://test_user:test_password@localhost:5433/myapp_test",
     },
     migrations: {
         table: 'migrations',

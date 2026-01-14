@@ -1,5 +1,5 @@
 // client/src/api/team.api.ts
-import { getMyProjects, getProjectAuthor, type Project } from './projects.api';
+import { getMyProjects, getProjectAuthor, type Project, type ProjectFilter } from './projects.api';
 import { getProjectMembers, type ProjectMember } from './projectMembers.api';
 
 // Der Typ, den deine View braucht
@@ -14,7 +14,12 @@ export interface TeamProject extends Project {
  */
 export async function getProjectsWithUsers(searchTerm: string = ""): Promise<TeamProject[]> {
     // 1. Projekte inkl. serverseitigem Suchfilter holen
-    const myProjects = await getMyProjects(searchTerm);
+    const filter: ProjectFilter = {};
+    if (searchTerm) {
+        filter.search = searchTerm;
+    }
+
+    const myProjects = await getMyProjects(filter);
 
     // 2. Daten anreichern (das was vorher in deinem useEffect stand)
     const projectsWithMembers = (await Promise.all(

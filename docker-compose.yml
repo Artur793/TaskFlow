@@ -51,7 +51,9 @@ services:
     depends_on:
       - server 
 
+  
+
 volumes:
   pgdata:
 
-
+  
