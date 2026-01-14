@@ -92,7 +92,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
           <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
             <button
               onClick={() => navigate("/profile")}
-              className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition"
+              className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
             >
               {avatarUrl ? (
                 <img
@@ -117,7 +117,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
             {isLoggedIn && (
               <button
                 onClick={handleLogout}
-                className="mt-2 flex items-center gap-2 text-xs hover:text-[#F7F3F3]"
+                className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
                 style={{ color: colors.sidebarText }}
               >
                 <LogOut className="h-3 w-3" />
