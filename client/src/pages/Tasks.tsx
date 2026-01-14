@@ -158,7 +158,7 @@ export default function Tasks() {
                                 {task.description && (
 
                                     <p className="mt-2 text-sm text-gray-600 line-clamp-2">
-                                        <p className="text-gray-500">Beschreibung :</p>
+                                        <span className="text-gray-500">Beschreibung :</span>
                                         {task.description}
                                     </p>
                                 )}

@@ -27,7 +27,6 @@ export class ProjectRepository {
             const term = `%${searchTerm}%`;
             whereCondition = or(
                 ilike(projects.title, term),
-                ilike(projects.description, term)
             );
         }
 
@@ -60,7 +59,6 @@ export class ProjectRepository {
                 whereCondition,
                 or(             
                     ilike(projects.title, term),
-                    ilike(projects.description, term)
                 )
             );
         }

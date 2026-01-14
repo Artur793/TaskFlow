@@ -20,6 +20,7 @@ export class UserRepository {
         }
         
         return this.db.query.users.findMany({
+            where: whereCondition,
             with: includeRelations
                 ? {
                 taskAssignments: {
