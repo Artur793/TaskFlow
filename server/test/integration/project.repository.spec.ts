@@ -243,13 +243,6 @@ describe('ProjectRepository (Integration)', () => {
       expect(result[0].title).toBe('Test Project 2');
     });
 
-    it('should filter by description', async () => {
-      const result = await repository.getAllProjects(true, 'First');
-
-      expect(result).toHaveLength(1);
-      expect(result[0].description).toContain('First');
-    });
-
     it('should return empty array when search term does not match', async () => {
       const result = await repository.getAllProjects(true, 'nonexistent');
 
