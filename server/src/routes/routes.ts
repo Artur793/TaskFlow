@@ -1,4 +1,10 @@
 import { Router } from "express";
+import multer from "multer";
+import fs from "fs";
+
+import { verifyAccess } from "../middleware/auth.middleware";
+import { uploadMiddleware } from "../config/multer.config";
+
 import { CreateProjectController } from "../controller/project.controller";
 import { AuthController } from "../controller/auth.controller";
 import { UserController } from "../controller/user.controller";
@@ -6,7 +12,7 @@ import { TaskController } from "../controller/task.controller";
 import { CommentController } from "../controller/comment.controller";
 import { TaskAssignmentController } from "../controller/taskAssignment.controller";
 import { ProjectMembersController } from "../controller/projectMembers.controller";
-import { verifyAccess } from "../middleware/auth.middleware";
+import { FileController } from "../controller/file.controller";
 
 export function createRoutes(
     projectController: CreateProjectController,
@@ -16,8 +22,35 @@ export function createRoutes(
     commentController: CommentController,
     taskAssignmentController: TaskAssignmentController,
     projectMembersController: ProjectMembersController,
+    fileController: FileController
 ): Router {
     const router = Router();
+  
+    // File Upload Route
+    // 1. Upload
+    router.post("/projects/:projectId/files", 
+        verifyAccess,
+        uploadMiddleware.single("file"),
+        (req, res) => fileController.uploadFile(req, res)
+    );
+
+    // 2. Liste laden
+    router.get("/projects/:projectId/files", 
+        verifyAccess, 
+        (req, res) => fileController.getProjectFiles(req, res)
+    );
+
+    // 3. Download
+    router.get("/files/:fileId/download", 
+        verifyAccess, 
+        (req, res) => fileController.downloadFile(req, res)
+    );
+
+    // 4. Löschen
+    router.delete("/files/:fileId", 
+        verifyAccess, 
+        (req, res) => fileController.deleteFile(req, res)
+    );
 
     // Auth (public)
     router.post("/auth/register", (req, res) =>
