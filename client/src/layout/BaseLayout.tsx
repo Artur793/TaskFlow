@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight } from "lucide-react";
 import { useState } from "react";
+import { NotificationBell } from "../components/NotificationBell";
+
 
 interface BaseLayoutProps {
   children: ReactNode;
@@ -90,39 +92,51 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
 
           {/* User */}
           <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
-            <button
-              onClick={() => navigate("/profile")}
-              className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
-            >
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  className="h-8 w-8 rounded-full object-cover"
-                  alt={displayName}
-                />
-              ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400">
-                  <User className="h-4 w-4 text-gray-100" />
-                </div>
-              )}
+            <div className="flex items-center gap-2">
+              <button
+                  onClick={() => navigate("/profile")}
+                  className="flex flex-1 items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
+              >
+                {avatarUrl ? (
+                    <img
+                        src={avatarUrl}
+                        className="h-8 w-8 rounded-full object-cover"
+                        alt={displayName}
+                    />
+                ) : (
+                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400">
+                      <User className="h-4 w-4 text-gray-100" />
+                    </div>
+                )}
 
-              <div className="text-left max-w-[140px]">
-                <p className="text-sm font-medium truncate" style={{ color: colors.sidebarActiveText }}>
-                  {displayName}
-                </p>
-                <p className="text-xs" style={{ color: colors.sidebarText }}>Profil anzeigen</p>
+                <div className="text-left max-w-[140px]">
+                  <p
+                      className="text-sm font-medium truncate"
+                      style={{ color: colors.sidebarActiveText }}
+                  >
+                    {displayName}
+                  </p>
+                  <p className="text-xs" style={{ color: colors.sidebarText }}>
+                    Profil anzeigen
+                  </p>
+                </div>
+              </button>
+
+              {/* Small bell next to profile */}
+              <div className="flex items-center">
+                <NotificationBell />
               </div>
-            </button>
+            </div>
 
             {isLoggedIn && (
-              <button
-                onClick={handleLogout}
-                className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
-                style={{ color: colors.sidebarText }}
-              >
-                <LogOut className="h-3 w-3" />
-                Logout
-              </button>
+                <button
+                    onClick={handleLogout}
+                    className="mt-2 flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
+                    style={{ color: colors.sidebarText }}
+                >
+                  <LogOut className="h-3 w-3" />
+                  Logout
+                </button>
             )}
           </div>
         </aside>

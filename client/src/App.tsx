@@ -10,6 +10,7 @@ import Task from './pages/Task';
 import LoginPage from './pages/LoginPage';
 import Team from './pages/Team';
 import ProfilePage from "./pages/ProfilePage";
+import { NotificationProvider } from './providers/NotificationProvider';
 
 // 1. Eine Komponente zum Schutz von Routen
 const ProtectedRoute = () => {
@@ -23,9 +24,11 @@ const ProtectedRoute = () => {
   // Wenn eingeloggt, zeige die untergeordneten Routen im BaseLayout an.
   // Wenn nicht, leite zur Login-Seite weiter.
   return isLoggedIn ? (
-    <BaseLayout>
-      <Outlet />
-    </BaseLayout>
+      <NotificationProvider>
+          <BaseLayout>
+              <Outlet />
+          </BaseLayout>
+      </NotificationProvider>
   ) : (
     <Navigate to="/auth/login" replace />
   );
