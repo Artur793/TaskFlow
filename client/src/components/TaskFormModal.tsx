@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 export interface TaskFormData {
   title: string;
   description: string;
-  status: "todo" | "in_progress" | "done";
+  status: "todo" | "in_progress" | "done" | "unsuccessful";
   priority: "low" | "medium" | "high";
   startDate: string;
   dueDate: string;
@@ -26,7 +26,7 @@ export default function TaskFormModal({
 }: TaskFormModalProps) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<"todo" | "in_progress" | "done">("todo");
+  const [status, setStatus] = useState<"todo" | "in_progress" | "done" | "unsuccessful">("todo");
   const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
   const [startDate, setStartDate] = useState('');
   const [dueDate, setDueDate] = useState('');
@@ -125,12 +125,13 @@ export default function TaskFormModal({
               <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
               <select
                 value={status}
-                onChange={(e) => setStatus(e.target.value as "todo" | "in_progress" | "done")}
+                onChange={(e) => setStatus(e.target.value as "todo" | "in_progress" | "done" | "unsuccessful")}
                 className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
               >
                 <option value="todo">To Do</option>
                 <option value="in_progress">In Bearbeitung</option>
                 <option value="done">Erledigt</option>
+                <option value="unsuccessful">Unvollständig</option>
               </select>
             </div>
             <div>

@@ -15,7 +15,7 @@ export default function Tasks() {
     const [error, setError] = useState<string | null>(null);
 
     const [filterStatus, setFilterStatus] = useState<
-        "all" | "todo" | "in_progress" | "done"
+        "all" | "todo" | "in_progress" | "done" | "unsuccessful"
     >("all");
     const [searchTerm, setSearchTerm] = useState("");
     const [filterProjectTitle, setFilterProjectTitle] = useState("");
@@ -101,6 +101,7 @@ export default function Tasks() {
                     <option value="todo">Offen</option>
                     <option value="in_progress">In Bearbeitung</option>
                     <option value="done">Erledigt</option>
+                    <option value="unsuccessful">Unvollständig</option>
                 </select>
 
                 <input

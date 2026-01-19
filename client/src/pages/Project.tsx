@@ -75,7 +75,7 @@ export default function ProjectPage() {
     }
   };
 
-  const handleTaskStatusChange = (taskId: number, newStatus: "todo" | "in_progress" | "done") => {
+  const handleTaskStatusChange = (taskId: number, newStatus: "todo" | "in_progress" | "done" | "unsuccessful") => {
     setProject((prev) => {
       if (!prev) return null;
       return {

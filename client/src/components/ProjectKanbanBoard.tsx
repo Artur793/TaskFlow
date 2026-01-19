@@ -10,7 +10,7 @@ import {
 } from "@dnd-kit/core";
 import { Link } from "react-router-dom";
 import { updateTaskStatus } from "../api/tasks.api";
-import type { Task } from "../api/tasks.api";
+import type { Task } from "../api/taskAssignments.api"; // Importpfad ggf. anpassen, falls Task woanders liegt, aber Typ muss übereinstimmen
 import { getUsersForTask, type TaskAssignmentUser } from "../api/taskAssignments.api";
 import { Modal } from "./MemberModal";
 
@@ -46,7 +46,6 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
               {task.title}
           </span>
           
-          {/* User Icon statt Delete Button */}
           {assignedUser && (
             <div 
               className="shrink-0 cursor-pointer transition-transform hover:scale-110"
@@ -71,7 +70,6 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
           )}
         </div>
         
-        {/* Priorität und Details Link */}
         <div className="flex justify-between items-center text-xs mt-2">
             <span className={`px-2 py-0.5 rounded-full font-medium ${priorityColor}`}>
               {task.priority === 'high' ? 'Hoch' : task.priority === 'medium' ? 'Mittel' : 'Niedrig'}
@@ -86,7 +84,6 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
         </div>
       </div>
 
-      {/* Member Modal Integration */}
       {assignedUser && (
         <div 
           onPointerDown={(e) => e.stopPropagation()} 
@@ -104,19 +101,16 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
 }
 
 // --- 2. Draggable Wrapper ---
-// onDelete Prop entfernt, da nicht mehr benötigt in TaskCard
 function DraggableTaskCard({ task }: { task: Task }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `task-${task.id}`,
     data: { task },
   });
 
-  // Stil anpassen wenn gezogen wird
   const style = {
     opacity: isDragging ? 0.3 : 1,
   };
 
-  // Rendern der TaskCard mit Drag-and-Drop-Funktionalität
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
       <TaskCard task={task} />
@@ -130,7 +124,7 @@ function TaskColumn({
     title, 
     tasks 
 }: { 
-    status: "todo" | "in_progress" | "done"; 
+    status: "todo" | "in_progress" | "done" | "unsuccessful"; 
     title: string; 
     tasks: Task[];
 }) {
@@ -142,9 +136,9 @@ function TaskColumn({
     todo: "bg-blue-100 text-blue-800 border-blue-200",
     in_progress: "bg-orange-100 text-orange-800 border-orange-200",
     done: "bg-green-100 text-green-800 border-green-200",
+    unsuccessful: "bg-gray-200 text-gray-800 border-gray-300",
   };
 
-  // Rendern der Spalte mit Aufgaben
   return (
     <div 
       ref={setNodeRef} 
@@ -181,36 +175,31 @@ function TaskColumn({
 interface ProjectKanbanBoardProps {
   initialTasks: Task[];
   projectId: number;
-  onTaskUpdate: (taskId: number, newStatus: "todo" | "in_progress" | "done") => void;
-  // onTaskDelete entfernt, da nicht mehr im UI genutzt
+  onTaskUpdate: (taskId: number, newStatus: "todo" | "in_progress" | "done" | "unsuccessful") => void;
 }
 
 export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: ProjectKanbanBoardProps) {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
 
-  // Synchronisieren der Tasks wenn initialTasks sich ändert
   useEffect(() => {
     setTasks(initialTasks);
   }, [initialTasks]);
 
-  // Speichern welcher Task gerade gezogen wird
   const handleDragStart = (event: DragStartEvent) => {
     if (event.active.data.current?.task) {
       setActiveTask(event.active.data.current.task);
     }
   };
 
-  // Handle Drag End: Status aktualisieren und API-Aufruf
   const handleDragEnd = async (event: DragEndEvent) => {
     setActiveTask(null);
 
-    // Wenn nicht über einem gültigen Drop-Bereich losgelassen, nichts tun
     const { active, over } = event;
     if (!over) return; 
 
     const taskId = Number(active.id.toString().replace("task-", ""));
-    const newStatus = over.id as "todo" | "in_progress" | "done";
+    const newStatus = over.id as "todo" | "in_progress" | "done" | "unsuccessful";
     
     const currentTask = tasks.find(t => t.id === taskId);
     if (!currentTask || currentTask.status === newStatus) return;
@@ -222,7 +211,8 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: Proje
     onTaskUpdate(taskId, newStatus);
 
     try {
-        await updateTaskStatus(taskId, newStatus);
+        // Hinweis: Typecast ggf. nötig falls api/tasks.api.ts noch den alten Typ hat
+        await updateTaskStatus(taskId, newStatus as any);
       } catch (error) {
         console.error("Fehler beim Verschieben:", error);
         alert("Status konnte nicht gespeichert werden.");
@@ -232,17 +222,17 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: Proje
   const todoTasks = tasks.filter((t) => t.status === "todo");
   const inProgressTasks = tasks.filter((t) => t.status === "in_progress");
   const doneTasks = tasks.filter((t) => t.status === "done");
+  const unsuccessfulTasks = tasks.filter((t) => t.status === "unsuccessful");
 
-  // Rendern des Kanban-Boards mit Drag-and-Drop
   return (
     <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-        <div className="flex flex-col md:flex-row gap-4 p-4">
+        <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-auto">
             <TaskColumn status="todo" title="Zu erledigen" tasks={todoTasks} />
             <TaskColumn status="in_progress" title="In Bearbeitung" tasks={inProgressTasks} />
             <TaskColumn status="done" title="Erledigt" tasks={doneTasks} />
+            <TaskColumn status="unsuccessful" title="Nicht erfolgreich" tasks={unsuccessfulTasks} />
         </div>
 
-        {/* DragOverlay rendert den Task global über allem anderen */}
         <DragOverlay>
           {activeTask ? (
              <TaskCard task={activeTask} isOverlay /> 

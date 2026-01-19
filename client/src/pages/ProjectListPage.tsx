@@ -76,9 +76,10 @@ export default function Projects() {
 
   const getStatusBadge = (status: string) => {
     const s = status.toLowerCase();
-    if (s === "in_progress") return "bg-blue-100 text-blue-800";
-    if (s === "done") return "bg-green-100 text-green-800";
-    if (s === "todo") return "bg-gray-100 text-gray-800";
+    if (s === "todo") return "bg-blue-100 text-blue-800 border-blue-200";
+    if (s === "in_progress") return "bg-orange-100 text-orange-800 border-orange-200";
+    if (s === "done") return "bg-green-100 text-green-800 border-green-200";
+    if (s === "unsuccessful") return "bg-gray-200 text-gray-800 border-gray-300";
     return "bg-yellow-100 text-yellow-800";
   };
 
