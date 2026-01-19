@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom"; // useNavigate hinzugefügt
 
-import { useAuth } from "../providers/useAuth.ts";
+import { useAuth } from "../hooks/useAuth.ts";
 
 import { getTaskById, type Task } from "../api/tasks.api";
 import { getProjectById, type Project } from "../api/projects.api";

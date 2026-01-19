@@ -1,7 +1,7 @@
 // src/pages/Tasks.tsx
 import { useEffect, useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../providers/useAuth";
+import { useAuth } from "../hooks/useAuth";
 import { getTasksForUser } from "../api/tasks.api";
 import { getMyProjects, type Project } from "../api/projects.api";
 import type { Task, Filter } from "../api/tasks.api";

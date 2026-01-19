@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Users, CheckSquare, FileText, Download, Trash2, UploadCloud } from "lucide-react";
 
-import { useAuth } from "../providers/useAuth";
+import { useAuth } from "../hooks/useAuth";
 import TaskFormModal, { type TaskFormData } from "../components/TaskFormModal";
 import DeleteProjectButton from "../components/DeleteProjectButton";
 import ProjectKanbanBoard from "../components/ProjectKanbanBoard";
