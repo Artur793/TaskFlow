@@ -24,6 +24,7 @@ import { ENV, EnvType } from "./config/env.config";
 import { PasswordHasher } from "./utils/password-hasher";
 import { Jwt } from "./utils/jwt";
 import { NotificationService } from "./services/notification.service";
+import { setupNotificationListeners } from "./listeners/notificationListeners";
 
 export const DI = {} as {
     db: Database;
@@ -88,6 +89,8 @@ export function initializeDependencyInjection() {
             DI.repositories.userNotificationPreference,
         ),
     };
+
+    setupNotificationListeners(DI.services.notification);
 
     DI.controllers = {
         project: new CreateProjectController(DI.repositories.project),
