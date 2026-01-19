@@ -46,7 +46,7 @@ export default function DeleteTaskButton({
         onClick={handleTrashClick}
         onPointerDown={(e) => e.stopPropagation()}
         disabled={isDeleting}
-        className="text-red-600 hover:text-red-700 p-1 transition-colors cursor-pointer shrink-0 ml-2"
+        className="text-red-600 hover:text-red-700 p-1 transition-colors cursor-pointer ml-2"
         title="Aufgabe löschen"
       >
         <Trash2 size={16} className={isDeleting ? 'opacity-50 animate-pulse' : ''} />

@@ -11,51 +11,101 @@ import {
 import { Link } from "react-router-dom";
 import { updateTaskStatus } from "../api/tasks.api";
 import type { Task } from "../api/tasks.api";
-import DeleteTaskButton from "./DeleteTaskButton";
+import { getUsersForTask, type TaskAssignmentUser } from "../api/taskAssignments.api";
+import { Modal } from "./MemberModal";
 
 // --- 1. Reine UI-Komponente ---
-function TaskCard({ task, onDelete, isOverlay = false }: { task: Task; onDelete?: (id: number) => void; isOverlay?: boolean }) {
+function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean }) {
+  const [assignedUser, setAssignedUser] = useState<TaskAssignmentUser['user'] | null>(null);
+  const [showMemberModal, setShowMemberModal] = useState(false);
+
+  useEffect(() => {
+    // Laden des zugewiesenen Users für diesen Task
+    getUsersForTask(task.id)
+      .then((assignments) => {
+        if (assignments && assignments.length > 0) {
+          // Wir nehmen an, dass im Kanban-Board ein Haupt-Assignee existiert (der erste)
+          setAssignedUser(assignments[0].user);
+        } else {
+          setAssignedUser(null);
+        }
+      })
+      .catch((err) => console.error("Failed to load task user", err));
+  }, [task.id]);
+
   const priorityColor = 
     task.priority === "high" ? "bg-red-100 text-red-800" :
     task.priority === "medium" ? "bg-orange-100 text-orange-800" :
     "bg-gray-100 text-gray-800";
 
   return (
-    <div className={`bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 touch-none select-none group ${isOverlay ? 'shadow-2xl scale-105 cursor-grabbing' : 'hover:shadow-md cursor-grab active:cursor-grabbing'}`}>
-      <div className="flex justify-between items-start mb-2">
-        <span className="font-medium text-sm text-gray-900 line-clamp-2 leading-snug mr-2">
-            {task.title}
-        </span>
-        
-        {/* Delete Button nur anzeigen wenn onDelete existiert (im Overlay brauchen wir ihn z.B. nicht zwingend funktional) */}
-        {onDelete && (
-             <DeleteTaskButton 
-             taskId={task.id} 
-             taskTitle={task.title} 
-             onDeleteSuccess={onDelete} 
-         />
-        )}
-      </div>
-      
-      {/* Priorität und Details Link */}
-      <div className="flex justify-between items-center text-xs mt-2">
-          <span className={`px-2 py-0.5 rounded-full font-medium ${priorityColor}`}>
-            {task.priority === 'high' ? 'Hoch' : task.priority === 'medium' ? 'Mittel' : 'Niedrig'}
+    <>
+      <div className={`bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 touch-none select-none group ${isOverlay ? 'shadow-2xl scale-105 cursor-grabbing' : 'hover:shadow-md cursor-grab active:cursor-grabbing'}`}>
+        <div className="flex justify-between items-start mb-2">
+          <span className="font-medium text-sm text-gray-900 line-clamp-2 leading-snug mr-2">
+              {task.title}
           </span>
-          <Link 
-            to={`/task/${task.id}`} 
-            className="text-indigo-600 hover:text-indigo-800 font-medium"
-            onPointerDown={(e) => e.stopPropagation()}
-          >
-            Details
-          </Link>
+          
+          {/* User Icon statt Delete Button */}
+          {assignedUser && (
+            <div 
+              className="shrink-0 cursor-pointer transition-transform hover:scale-110"
+              onPointerDown={(e) => e.stopPropagation()} 
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowMemberModal(true);
+              }}
+            >
+              {assignedUser.imageUrl ? (
+                <img
+                  src={assignedUser.imageUrl}
+                  alt={`${assignedUser.firstName} ${assignedUser.lastName}`}
+                  className="h-8 w-8 rounded-full object-cover border border-gray-200"
+                />
+              ) : (
+                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700 border border-indigo-200">
+                  {assignedUser.firstName?.[0] ?? ""}{assignedUser.lastName?.[0] ?? ""}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+        
+        {/* Priorität und Details Link */}
+        <div className="flex justify-between items-center text-xs mt-2">
+            <span className={`px-2 py-0.5 rounded-full font-medium ${priorityColor}`}>
+              {task.priority === 'high' ? 'Hoch' : task.priority === 'medium' ? 'Mittel' : 'Niedrig'}
+            </span>
+            <Link 
+              to={`/task/${task.id}`} 
+              className="text-indigo-600 hover:text-indigo-800 font-medium"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              Details
+            </Link>
+        </div>
       </div>
-    </div>
+
+      {/* Member Modal Integration */}
+      {assignedUser && (
+        <div 
+          onPointerDown={(e) => e.stopPropagation()} 
+          onMouseDown={(e) => e.stopPropagation()}
+        >
+          <Modal 
+            open={showMemberModal} 
+            onClose={() => setShowMemberModal(false)}
+            user={assignedUser} 
+          />
+        </div>
+      )}
+    </>
   );
 }
 
 // --- 2. Draggable Wrapper ---
-function DraggableTaskCard({ task, onDelete }: { task: Task; onDelete: (id: number) => void }) {
+// onDelete Prop entfernt, da nicht mehr benötigt in TaskCard
+function DraggableTaskCard({ task }: { task: Task }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: `task-${task.id}`,
     data: { task },
@@ -69,7 +119,7 @@ function DraggableTaskCard({ task, onDelete }: { task: Task; onDelete: (id: numb
   // Rendern der TaskCard mit Drag-and-Drop-Funktionalität
   return (
     <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-      <TaskCard task={task} onDelete={onDelete} />
+      <TaskCard task={task} />
     </div>
   );
 }
@@ -78,13 +128,11 @@ function DraggableTaskCard({ task, onDelete }: { task: Task; onDelete: (id: numb
 function TaskColumn({ 
     status, 
     title, 
-    tasks, 
-    onDeleteTask 
+    tasks 
 }: { 
     status: "todo" | "in_progress" | "done"; 
     title: string; 
     tasks: Task[];
-    onDeleteTask: (id: number) => void;
 }) {
     const { setNodeRef, isOver } = useDroppable({
       id: status,
@@ -117,7 +165,6 @@ function TaskColumn({
           <DraggableTaskCard 
             key={task.id} 
             task={task} 
-            onDelete={onDeleteTask}
           />
         ))}
         {tasks.length === 0 && (
@@ -135,10 +182,10 @@ interface ProjectKanbanBoardProps {
   initialTasks: Task[];
   projectId: number;
   onTaskUpdate: (taskId: number, newStatus: "todo" | "in_progress" | "done") => void;
-  onTaskDelete?: (taskId: number) => void;
+  // onTaskDelete entfernt, da nicht mehr im UI genutzt
 }
 
-export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate, onTaskDelete }: ProjectKanbanBoardProps) {
+export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: ProjectKanbanBoardProps) {
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [activeTask, setActiveTask] = useState<Task | null>(null);
 
@@ -182,13 +229,6 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate, onTaskD
       }
     };
 
-    const handleTaskDelete = (deletedTaskId: number) => {
-      setTasks(prev => prev.filter(t => t.id !== deletedTaskId));
-      if (onTaskDelete) {
-        onTaskDelete(deletedTaskId);
-    }
-  };
-
   const todoTasks = tasks.filter((t) => t.status === "todo");
   const inProgressTasks = tasks.filter((t) => t.status === "in_progress");
   const doneTasks = tasks.filter((t) => t.status === "done");
@@ -197,9 +237,9 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate, onTaskD
   return (
     <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         <div className="flex flex-col md:flex-row gap-4 p-4">
-            <TaskColumn status="todo" title="Zu erledigen" tasks={todoTasks} onDeleteTask={handleTaskDelete}/>
-            <TaskColumn status="in_progress" title="In Bearbeitung" tasks={inProgressTasks} onDeleteTask={handleTaskDelete}/>
-            <TaskColumn status="done" title="Erledigt" tasks={doneTasks} onDeleteTask={handleTaskDelete}/>
+            <TaskColumn status="todo" title="Zu erledigen" tasks={todoTasks} />
+            <TaskColumn status="in_progress" title="In Bearbeitung" tasks={inProgressTasks} />
+            <TaskColumn status="done" title="Erledigt" tasks={doneTasks} />
         </div>
 
         {/* DragOverlay rendert den Task global über allem anderen */}
