@@ -6,6 +6,7 @@ import { TaskController } from "../controller/task.controller";
 import { CommentController } from "../controller/comment.controller";
 import { TaskAssignmentController } from "../controller/taskAssignment.controller";
 import { ProjectMembersController } from "../controller/projectMembers.controller";
+import { NotificationController } from "../controller/notification.controller";
 import { verifyAccess } from "../middleware/auth.middleware";
 
 export function createRoutes(
@@ -16,6 +17,7 @@ export function createRoutes(
     commentController: CommentController,
     taskAssignmentController: TaskAssignmentController,
     projectMembersController: ProjectMembersController,
+    notificationController: NotificationController,
 ): Router {
     const router = Router();
 
@@ -146,6 +148,40 @@ export function createRoutes(
     );
     router.delete("/comments/:id", (req, res) =>
         commentController.deleteComment(req, res),
+    );
+
+    // Notifications (all protected)
+    router.get("/notifications", verifyAccess, (req, res) =>
+        notificationController.getNotifications(req, res),
+    );
+    router.get("/notifications/unread-count", verifyAccess, (req, res) =>
+        notificationController.getUnreadCount(req, res),
+    );
+    router.patch("/notifications/:id/read", verifyAccess, (req, res) =>
+        notificationController.markAsRead(req, res),
+    );
+    router.patch("/notifications/read-all", verifyAccess, (req, res) =>
+        notificationController.markAllAsRead(req, res),
+    );
+
+    // Notification preferences
+    router.get("/user-notification-preferences", verifyAccess, (req, res) =>
+        notificationController.getPreferences(req, res),
+    );
+    router.patch("/user-notification-preferences", verifyAccess, (req, res) =>
+        notificationController.updatePreferences(req, res),
+    );
+    router.patch(
+        "/user-notification-preferences/toggle-all",
+        verifyAccess,
+        (req, res) =>
+            notificationController.toggleAllNotifications(req, res),
+    );
+    router.patch(
+        "/user-notification-preferences/toggle-email",
+        verifyAccess,
+        (req, res) =>
+            notificationController.toggleEmailNotifications(req, res),
     );
 
     // Health/test route

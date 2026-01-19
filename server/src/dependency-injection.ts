@@ -5,6 +5,8 @@ import { CommentRepository } from "./database/repository/comment.repository";
 import { TaskAssignmentRepository } from "./database/repository/taskAssignment.repository";
 import { UserRepository } from "./database/repository/user.repository";
 import { ProjectMemberRepository } from "./database/repository/projectMembers.repository";
+import { NotificationRepository } from "./database/repository/notification.repository";
+import { UserNotificationPreferenceRepository } from "./database/repository/userNotificationPreference.repository";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
@@ -13,6 +15,7 @@ import { TaskController } from "./controller/task.controller";
 import { CommentController } from "./controller/comment.controller";
 import { TaskAssignmentController } from "./controller/taskAssignment.controller";
 import { ProjectMembersController } from "./controller/projectMembers.controller";
+import { NotificationController } from "./controller/notification.controller";
 
 import { App } from "./app";
 import { Server } from "./server";
@@ -20,6 +23,7 @@ import { ENV, EnvType } from "./config/env.config";
 
 import { PasswordHasher } from "./utils/password-hasher";
 import { Jwt } from "./utils/jwt";
+import { NotificationService } from "./services/notification.service";
 
 export const DI = {} as {
     db: Database;
@@ -31,6 +35,8 @@ export const DI = {} as {
         taskAssignment: TaskAssignmentRepository;
         user: UserRepository;
         projectMember: ProjectMemberRepository;
+        notification: NotificationRepository;
+        userNotificationPreference: UserNotificationPreferenceRepository;
     };
     controllers: {
         project: CreateProjectController;
@@ -40,7 +46,11 @@ export const DI = {} as {
         comment: CommentController;
         taskAssignment: TaskAssignmentController;
         projectMember: ProjectMembersController;
+        notification: NotificationController;
     };
+    services: {
+        notification: NotificationService;
+    }
     utils: {
         passwordHasher: PasswordHasher;
         jwt: Jwt;
@@ -68,6 +78,15 @@ export function initializeDependencyInjection() {
         taskAssignment: new TaskAssignmentRepository(DI.db),
         user: new UserRepository(DI.db),
         projectMember: new ProjectMemberRepository(DI.db),
+        notification: new NotificationRepository(DI.db),
+        userNotificationPreference: new UserNotificationPreferenceRepository(DI.db),
+    };
+
+    DI.services = {
+        notification: new NotificationService(
+            DI.repositories.notification,
+            DI.repositories.userNotificationPreference,
+        ),
     };
 
     DI.controllers = {
@@ -101,6 +120,10 @@ export function initializeDependencyInjection() {
             DI.repositories.project,
             DI.repositories.projectMember
         ),
+        notification: new NotificationController(
+            DI.services.notification,
+            DI.repositories.userNotificationPreference,
+        ),
     };
 
     DI.app = new App(
@@ -111,6 +134,7 @@ export function initializeDependencyInjection() {
         DI.controllers.comment,
         DI.controllers.taskAssignment,
         DI.controllers.projectMember,
+        DI.controllers.notification,
         );
     DI.server = new Server(DI.app, DI.env);
 }
