@@ -29,6 +29,13 @@
       "when": 1768321598880,
       "tag": "0005_swift_glorian",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1768841239411,
+      "tag": "0006_careless_leech",
+      "breakpoints": true
     }
   ]
 }
