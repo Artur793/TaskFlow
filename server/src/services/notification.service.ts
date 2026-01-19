@@ -41,6 +41,9 @@ export class NotificationService {
             return null;
         }
 
+        // NOTE: We only create one notification per user + type + related entity.
+        // This means e.g. only one task_comment notification per user per task,
+        // to reduce noise even if many comments are written on the same task.
         if (input.relatedEntityId != null) {
             const exists = await this.notificationRepo.existsForEntityAndType({
                 userId: input.userId,
