@@ -1,7 +1,5 @@
-import { eq, and } from "drizzle-orm"
+import { eq } from "drizzle-orm"
 import {tasks} from "../schema/tasks.schema";
-import {comments} from '../schema/comments.schema';
-import {taskAssignments} from "../schema/taskAssignments.schema";
 import {Database} from "../db";
 import { CreateTask , UpdateTask} from "../../validation/task.validation";
 
@@ -9,7 +7,7 @@ export class TaskRepository {
     constructor(private readonly db: Database) {
     }
 
-    async getAllTasks(includeRelations = true ) {
+    async getAllTasks(includeRelations = true) {
         return this.db.query.tasks.findMany({
             with: includeRelations ? {
                 comments : true, // include related comments

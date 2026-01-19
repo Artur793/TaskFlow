@@ -6,6 +6,13 @@ import {
     createCommentSchema,
     updateCommentSchema,
 } from "../validation/comment.validation";
+import { emitNotificationEvent } from "../utils/eventEmitter";
+
+type TaskWithAssignments = {
+    id: number;
+    title: string;
+    assignments?: { userId: number }[];
+};
 
 export class CommentController {
     constructor(
@@ -28,14 +35,30 @@ export class CommentController {
     // POST /tasks/:taskId/comments
     async createComment(req: Request, res: Response): Promise<void> {
         const taskId = Number(req.params.taskId);
-        // Prüfen, ob Task existiert
-        const task = await this.taskRepository.getTaskById(taskId, false);
+        const task = await this.taskRepository.getTaskById(taskId, true);
         if (!task) {
             res.status(404).json({ errors: ["Task not found"] });
             return;
         }
+
         const data = createCommentSchema.parse({ ...req.body, taskId });
         const comment = await this.commentRepository.create(data);
+
+        const authorId = req.user!.id;
+        const authorName = `${req.user!.firstName} ${req.user!.lastName}`;
+
+        const taskWithAssignments = task as TaskWithAssignments;
+        const assigneeIds = (taskWithAssignments.assignments ?? []).map((a) => a.userId);
+
+        emitNotificationEvent({
+            type: "task-comment-created",
+            taskId,
+            taskTitle: task.title,
+            authorId,
+            authorName,
+            assigneeIds,
+        });
+
         res.status(201).send(comment);
     }
 
@@ -56,8 +79,27 @@ export class CommentController {
         });
 
         const reply = await this.commentRepository.create(data);
+
+        const task = await this.taskRepository.getTaskById(parent.taskId, true);
+        if (task && req.user) {
+            const authorId = req.user.id;
+            const authorName = `${req.user.firstName} ${req.user.lastName}`;
+            const taskWithAssignments = task as TaskWithAssignments;
+            const assigneeIds = (taskWithAssignments.assignments ?? []).map((a) => a.userId);
+
+            emitNotificationEvent({
+                type: "task-comment-created",
+                taskId: task.id,
+                taskTitle: task.title,
+                authorId,
+                authorName,
+                assigneeIds,
+            });
+        }
+
         res.status(201).send(reply);
     }
+
 
     // PATCH /comments/:id
     async updateComment(req: Request, res: Response): Promise<void> {

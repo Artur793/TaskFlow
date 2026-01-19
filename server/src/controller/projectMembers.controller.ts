@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { ProjectRepository } from '../database/repository/project.repository';
 import { ProjectMemberRepository } from '../database/repository/projectMembers.repository';
+import { emitNotificationEvent } from "../utils/eventEmitter";
 
 export class ProjectMembersController {
     constructor(
@@ -78,6 +79,17 @@ export class ProjectMembersController {
 
             // 3. Mitglied hinzufügen
             const newMember = await this.projectMemberRepository.addMember(projectId, userId);
+
+            // 4. Notification-Event auslösen
+            const addedByName = `${req.user!.firstName} ${req.user!.lastName}`;
+            emitNotificationEvent({
+                type: "user-added-to-project",
+                userId,
+                projectId,
+                projectTitle: project.title,
+                addedByName,
+            });
+
             res.status(201).json(newMember);
         } catch (error) {
             console.error(error);
