@@ -56,7 +56,7 @@ export function uploadProjectFile(projectId: number, file: File) {
 export async function downloadFile(fileId: number, fileName: string) {
     const token = localStorage.getItem("accessToken");
 
-    const response = await fetch(`/files/${fileId}/download`, {
+    const response = await fetch(`/api/files/${fileId}/download`, { 
         method: "GET",
         headers: {
             "Authorization": token || ""
@@ -64,27 +64,33 @@ export async function downloadFile(fileId: number, fileName: string) {
     });
 
     if (!response.ok) {
-        throw new Error("Download fehlgeschlagen");
+        let errMsg = "Download fehlgeschlagen";
+        try {
+            // Versuche Fehlertext zu lesen
+            const errJson = await response.json();
+            errMsg = errJson.errors || errMsg;
+        } catch (e) {}
+        throw new Error(errMsg);
     }
 
-    // Wir empfangen die Datei als "Blob" (Binary Large Object)
+    // PRÜFUNG: Ist es wirklich ein Blob oder versehentlich JSON?
+    const contentType = response.headers.get("content-type");
+    if (contentType && contentType.includes("application/json")) {
+        const json = await response.json();
+        throw new Error(json.errors || "Server sandte JSON statt Datei");
+    }
+
     const blob = await response.blob();
-    
-    // Wir erzeugen temporär eine URL für diesen Blob im Browser-Speicher
+
     const url = window.URL.createObjectURL(blob);
-    
-    // Wir erstellen einen unsichtbaren Link und klicken ihn virtuell
     const a = document.createElement("a");
     a.href = url;
-    a.download = fileName; // Wichtig: Damit der Browser den Namen kennt
+    a.download = fileName;
     document.body.appendChild(a);
     a.click();
-    
-    // Aufräumen
     window.URL.revokeObjectURL(url);
     document.body.removeChild(a);
 }
-
 /**
  * DELETE /files/:fileId
  */

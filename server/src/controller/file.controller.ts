@@ -77,11 +77,32 @@ export class FileController {
         if(!isMember) return res.status(403).json({ errors: 'Forbidden' });
 
         // Datei an Client senden
-        const absolutePath = path.resolve(fileRecord.filePath);
-        if (fs.existsSync(absolutePath)) {
-            res.download(absolutePath, fileRecord.fileName);
-        } else {
-            res.status(404).json({ errors: 'File missing on disk' });
+        try {
+            // resolve macht den Pfad absolut (z.B. /app/uploads/datei.png)
+            const absolutePath = path.resolve(fileRecord.filePath);
+            console.log("Versuche Download von:", absolutePath);
+
+            if (fs.existsSync(absolutePath)) {
+                res.download(absolutePath, fileRecord.fileName, (err) => {
+                    if (err) {
+                        console.error("Express Download Error:", err);
+                        // Header dürfen nur gesendet werden, wenn sie nicht schon weg sind
+                        if (!res.headersSent) {
+                           res.status(500).json({ errors: 'Error sending file' });
+                        }
+                    }
+                });
+            } else {
+                console.error("Datei nicht gefunden auf Disk:", absolutePath);
+                // WICHTIG: Hier muss return stehen, um die Funktion abzubrechen
+                return res.status(404).json({ errors: 'File missing on disk' });
+            }
+        } catch (error) {
+            console.error(error);
+            // Sicherheitscheck: Nur senden wenn noch nichts gesendet wurde
+            if (!res.headersSent) {
+                return res.status(500).json({ errors: "Download failed" });
+            }
         }
     }
 

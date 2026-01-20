@@ -34,6 +34,7 @@ services:
     volumes:
       - ./server/src:/app/src
       - /app/node_modules
+      - ./server/uploads:/app/uploads
     command: npm run dev
 
   client:
