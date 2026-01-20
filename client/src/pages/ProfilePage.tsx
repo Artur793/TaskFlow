@@ -299,7 +299,10 @@ export default function ProfilePage() {
                     <button
                         type="button"
                         onClick={handleDiscard}
-                        className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                        className="rounded-md border px-4 py-2 text-sm font-medium"
+                        style={{ borderColor: colors.border, color: colors.contentText, backgroundColor: '#ffffff' }}
+                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                     >
                         Änderungen verwerfen
                     </button>

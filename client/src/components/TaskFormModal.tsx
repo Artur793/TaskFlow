@@ -195,7 +195,10 @@ export default function TaskFormModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="cursor-pointer px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+                            className="cursor-pointer px-4 py-2 text-sm font-medium rounded-lg"
+                            style={{ color: colors.contentText, backgroundColor: '#ffffff', border: `1px solid ${colors.border}` }}
+                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                         >
                             Abbrechen
                         </button>

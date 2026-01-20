@@ -116,6 +116,10 @@ export class ProjectRepository {
       }
 
       if (row.taskId) {
+        const project = projectMap.get(row.projectId);
+        if (project.tasks.find((t: any) => t.id === row.taskId)) {
+          continue; // Task bereits hinzugefügt
+        }
         projectMap.get(row.projectId).tasks.push({
           id: row.taskId,
           projectId: row.projectId,
@@ -130,6 +134,7 @@ export class ProjectRepository {
         });
       }
     }
+
 
     return Array.from(projectMap.values());
   }

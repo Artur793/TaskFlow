@@ -143,7 +143,10 @@ export default function ProjectPage() {
                     <div className="flex flex-wrap gap-3">
                         <button
                             onClick={() => setIsAddMemberModalOpen(true)}
-                            className="cursor-pointer px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition shadow-sm flex items-center gap-2"
+                            className="cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2"
+                            style={{ backgroundColor: '#ffffff', border: `1px solid ${colors.border}`, color: colors.contentText }}
+                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                         >
                             <Users size={18} />
                             <span>Team verwalten</span>

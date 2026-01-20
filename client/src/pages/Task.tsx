@@ -1,7 +1,8 @@
 // src/pages/Task.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { X, Edit2 } from "lucide-react";
+import { ColorContext } from "../providers/colorContext";
 
 import { useAuth } from "../providers/useAuth.ts";
 
@@ -30,6 +31,7 @@ export default function TaskPage() {
     const navigate = useNavigate();
     const taskId = Number(id);
     const { user } = useAuth();
+    const colors = useContext(ColorContext);
 
     // Core data
     const [task, setTask] = useState<Task | null>(null);
@@ -49,6 +51,7 @@ export default function TaskPage() {
     const [editDueDate, setEditDueDate] = useState("");
     const [titleError, setTitleError] = useState("");
     const [dueDateError, setDueDateError] = useState("");
+    const [updateTrigger, setUpdateTrigger] = useState(0);
 
     // Comment form
     const [newComment, setNewComment] = useState("");
@@ -188,7 +191,10 @@ export default function TaskPage() {
                                     <div className="flex gap-2">
                                         <button
                                             type="submit"
-                                            className="text-xs bg-indigo-600 px-3 py-1 rounded"
+                                            className="text-xs px-3 py-1 rounded text-white"
+                                            style={{ backgroundColor: colors.primary }}
+                                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                                         >
                                             speichern
                                         </button>
@@ -196,7 +202,10 @@ export default function TaskPage() {
                                         <button
                                             type="button"
                                             onClick={() => setEditingCommentId(null)}
-                                            className="text-xs text-gray-500"
+                                            className="text-xs px-3 py-1 rounded"
+                                            style={{ backgroundColor: '#ffffff', color: colors.contentText, border: `1px solid ${colors.border}` }}
+                                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                                         >
                                             Abbrechen
                                         </button>
@@ -214,7 +223,8 @@ export default function TaskPage() {
                                 {user && (
                                     <button
                                         onClick={() => setReplyTo(c.id)}
-                                        className="text-xs text-indigo-600 mt-2 hover:underline"
+                                        className="text-xs mt-2 hover:underline"
+                                        style={{ color: colors.primary }}
                                     >
                                         Antworten
                                     </button>
@@ -227,13 +237,15 @@ export default function TaskPage() {
                                                 setEditingCommentId(c.id);
                                                 setEditText(c.content);
                                             }}
-                                            className="text-xs text-indigo-600 mt-2 hover:underline"
+                                            className="text-xs mt-2 hover:underline"
+                                            style={{ color: colors.primary }}
                                         >
                                             Bearbeiten
                                         </button>
                                         <button
                                             onClick={() => setDeleteTargetId(c.id)}
-                                            className="text-red-600 mt-2 hover:underline"
+                                            className="text-xs mt-2 hover:underline"
+                                            style={{ color: colors.error }}
                                         >
                                             Löschen
                                         </button>
@@ -270,7 +282,10 @@ export default function TaskPage() {
                                     <div className="flex gap-2">
                                         <button
                                             type="submit"
-                                            className="text-xs bg-indigo-600 text-white px-3 py-1 rounded"
+                                            className="text-xs text-white px-3 py-1 rounded"
+                                            style={{ backgroundColor: colors.primary }}
+                                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                                         >
                                             Antworten
                                         </button>
@@ -280,7 +295,10 @@ export default function TaskPage() {
                                                 setReplyTo(null);
                                                 setReplyText("");
                                             }}
-                                            className="text-xs text-gray-500"
+                                            className="text-xs px-3 py-1 rounded"
+                                            style={{ backgroundColor: '#ffffff', color: colors.contentText, border: `1px solid ${colors.border}` }}
+                                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                                         >
                                             Abbrechen
                                         </button>
@@ -404,15 +422,17 @@ export default function TaskPage() {
 
         // Validate due date
         if (!editDueDate) {
-            setError("Bitte wählen Sie ein Fälligkeitsdatum.");
+            setDueDateError("Bitte wählen Sie ein Fälligkeitsdatum.");
             return;
         }
 
         const taskDue = new Date(editDueDate);
         const projectDue = new Date(project.dueDate);
+        const projectStart = new Date(project.startDate);
+        const taskStart = new Date(task.startDate);
         
         if (isNaN(taskDue.getTime())) {
-            setError("Ungültiges Fälligkeitsdatum.");
+            setDueDateError("Ungültiges Fälligkeitsdatum.");
             return;
         }
         
@@ -421,23 +441,36 @@ export default function TaskPage() {
             return;
         }
 
+        if (taskDue < projectStart) {
+            setDueDateError(`Das Fälligkeitsdatum der Aufgabe darf nicht vor dem Projektstartdatum (${new Date(project.startDate).toLocaleDateString("de-DE")}) liegen.`);
+            return;
+        }
+
+        if (taskDue < taskStart) {
+            setDueDateError(`Das Fälligkeitsdatum der Aufgabe darf nicht vor dem Aufgabenstartdatum (${new Date(task.startDate).toLocaleDateString("de-DE")}) liegen.`);
+            return;
+        }
+
         try {
-            const updateData: any = {
+            const updateData: Partial<Task> = {
                 title: editTitle.trim(),
                 priority: editPriority,
                 dueDate: editDueDate,
-                description: editDescription.trim(),
+                description: editDescription.trim() || "",
             };
             
-            const updated = await updateTask(task.id, updateData);
-            setTask(updated);
-            
-            // Reload the full task data to ensure all fields are current
+            // Update and then fetch fresh data from server
+            await updateTask(task.id, updateData);
             const refreshedTask = await getTaskById(task.id);
             setTask(refreshedTask);
             
+            // Force re-render
+            setUpdateTrigger(prev => prev + 1);
+            
             setIsEditing(false);
             setError(null);
+            setTitleError("");
+            setDueDateError("");
         } catch (e) {
             console.error("Failed to update task:", e);
             setError("Aufgabe konnte nicht aktualisiert werden.");
@@ -488,10 +521,13 @@ export default function TaskPage() {
             <div className="bg-white rounded-lg shadow p-6 relative">
                 <button
                     onClick={() => navigate(-1)}
-                    className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors z-10"
+                    className="absolute top-4 right-4 p-2 rounded-full transition-colors z-10"
+                    style={{ backgroundColor: '#ffffff' }}
+                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
                     title="Schließen"
                 >
-                    <X size={20} className="text-gray-600" />
+                    <X size={20} style={{ color: colors.contentText }} />
                 </button>
 
                 {isEditing ? (
@@ -573,13 +609,19 @@ export default function TaskPage() {
                         <div className="flex gap-2">
                             <button
                                 onClick={handleSaveEdit}
-                                className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                                className="px-4 py-2 text-white rounded-md"
+                                style={{ backgroundColor: colors.primary }}
+                                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                             >
                                 Speichern
                             </button>
                             <button
                                 onClick={() => setIsEditing(false)}
-                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
+                                className="px-4 py-2 rounded-md"
+                                style={{ backgroundColor: colors.disabled, color: colors.contentText }}
+                                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
+                                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                             >
                                 Abbrechen
                             </button>
@@ -618,7 +660,10 @@ export default function TaskPage() {
                             <div className="flex justify-end mt-4">
                                 <button
                                     onClick={handleEdit}
-                                    className="flex items-center gap-1 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+                                    className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md transition-colors"
+                                    style={{ backgroundColor: colors.disabled, color: colors.contentText }}
+                                    onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
+                                    onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                                     title="Bearbeiten"
                                 >
                                     <Edit2 size={16} />
@@ -637,7 +682,10 @@ export default function TaskPage() {
                     {user && project?.createdByUserId === user.id && (
                         <button
                             onClick={() => setIsAssignModalOpen(true)}
-                            className="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                            className="px-3 py-1 text-sm text-white rounded"
+                            style={{ backgroundColor: colors.primary }}
+                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                         >
                             {assignees.length > 0 ? "Benutzer ändern" : "+ Benutzer zuweisen"}
                         </button>
@@ -657,7 +705,8 @@ export default function TaskPage() {
                                 {user && project?.createdByUserId === user.id && (
                                     <button
                                         onClick={() => handleUnassignUser(a.userId)}
-                                        className="text-xs text-red-600 hover:underline"
+                                        className="text-xs hover:underline"
+                                        style={{ color: colors.error }}
                                     >
                                         Entfernen
                                     </button>
@@ -690,7 +739,10 @@ export default function TaskPage() {
                         <button
                             type="submit"
                             disabled={!newComment.trim() || isSubmittingComment}
-                            className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-700 disabled:opacity-50"
+                            className="px-4 py-2 text-white rounded disabled:opacity-50"
+                            style={{ backgroundColor: colors.primary }}
+                            onMouseEnter={(e) => !(!newComment.trim() || isSubmittingComment) && (e.currentTarget.style.opacity = '0.9')}
+                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                         >
                             Kommentar hinzufügen
                         </button>
@@ -706,10 +758,21 @@ export default function TaskPage() {
                             Dieser Kommentar und alle Antworten werden gelöscht.
                         </p>
                         <div className="flex justify-end gap-2">
-                            <button onClick={() => setDeleteTargetId(null)}>Abbrechen</button>
+                            <button 
+                                onClick={() => setDeleteTargetId(null)}
+                                className="px-3 py-1 rounded"
+                                style={{ backgroundColor: '#ffffff', color: colors.contentText, border: `1px solid ${colors.border}` }}
+                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
+                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                            >
+                                Abbrechen
+                            </button>
                             <button
                                 onClick={handleConfirmDelete}
-                                className="bg-red-600 text-white px-3 py-1 rounded"
+                                className="text-white px-3 py-1 rounded"
+                                style={{ backgroundColor: colors.error }}
+                                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                             >
                                 Löschen
                             </button>
