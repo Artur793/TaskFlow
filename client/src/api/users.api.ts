@@ -2,10 +2,10 @@
 import { apiFetch } from "./http";
 
 export type User = {
-  id: number;
-  email: string;
-  firstName: string;
-  lastName: string;
+    id: number;
+    email: string;
+    firstName: string;
+    lastName: string;
 };
 
 /**
@@ -13,10 +13,10 @@ export type User = {
  * GET /users?search=...
  */
 export function searchUsers(searchTerm: string) {
-  const url = new URLSearchParams();
-  if (searchTerm) {
-    url.set("search", searchTerm);
-  }
-  const query = url.toString();
-  return apiFetch<User[]>(`/users${query ? `?${query}` : ""}`);
+    const url = new URLSearchParams();
+    if (searchTerm) {
+        url.set("search", searchTerm);
+    }
+    const query = url.toString();
+    return apiFetch<User[]>(`/users${query ? `?${query}` : ""}`);
 }

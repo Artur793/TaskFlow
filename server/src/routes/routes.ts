@@ -20,24 +20,14 @@ export function createRoutes(
     const router = Router();
 
     // Auth (public)
-    router.post("/auth/register", (req, res) =>
-        authController.register(req, res),
-    );
+    router.post("/auth/register", (req, res) => authController.register(req, res));
 
-    router.post("/auth/login", (req, res) =>
-        authController.login(req, res),
-    );
+    router.post("/auth/login", (req, res) => authController.login(req, res));
 
     // User (protected)
-    router.get("/users", verifyAccess, (req, res) =>
-        userController.getAllUsers(req, res),
-    );
-    router.get("/users/:id", verifyAccess, (req, res) =>
-        userController.getUser(req, res),
-    );
-    router.patch("/users/:id", verifyAccess, (req, res) =>
-        userController.updateUser(req, res),
-    );
+    router.get("/users", verifyAccess, (req, res) => userController.getAllUsers(req, res));
+    router.get("/users/:id", verifyAccess, (req, res) => userController.getUser(req, res));
+    router.patch("/users/:id", verifyAccess, (req, res) => userController.updateUser(req, res));
     router.patch("/users/:id/password", verifyAccess, (req, res) =>
         userController.changePassword(req, res),
     );
@@ -75,9 +65,7 @@ export function createRoutes(
     );
 
     // 3. Standard CRUD Operationen
-    router.get("/projects", verifyAccess, (req, res) =>
-        projectController.getProjects(req, res),
-    );
+    router.get("/projects", verifyAccess, (req, res) => projectController.getProjects(req, res));
 
     router.post("/projects", verifyAccess, (req, res) =>
         projectController.createProjects(req, res),
@@ -101,21 +89,11 @@ export function createRoutes(
     );
 
     // Tasks
-    router.get("/tasks", (req, res) =>
-        taskController.getTasks(req, res),
-    );
-    router.get("/tasks/:id", (req, res) =>
-        taskController.getTaskById(req, res),
-    );
-    router.post("/tasks", (req, res) =>
-        taskController.createTask(req, res),
-    );
-    router.patch("/tasks/:id", (req, res) =>
-        taskController.updateTask(req, res),
-    );
-    router.delete("/tasks/:id", (req, res) =>
-        taskController.deleteTask(req, res),
-    );
+    router.get("/tasks", (req, res) => taskController.getTasks(req, res));
+    router.get("/tasks/:id", (req, res) => taskController.getTaskById(req, res));
+    router.post("/tasks", (req, res) => taskController.createTask(req, res));
+    router.patch("/tasks/:id", (req, res) => taskController.updateTask(req, res));
+    router.delete("/tasks/:id", (req, res) => taskController.deleteTask(req, res));
 
     // Task Assignments
     router.post("/tasks/:taskId/assign", (req, res) =>
@@ -135,18 +113,10 @@ export function createRoutes(
     router.get("/tasks/:taskId/comments", (req, res) =>
         commentController.getCommentsByTask(req, res),
     );
-    router.post("/tasks/:taskId/comments", (req, res) =>
-        commentController.createComment(req, res),
-    );
-    router.post("/comments/:id/replies" , (req, res) =>
-        commentController.createReply(req, res),
-    )
-    router.patch("/comments/:id", (req, res) =>
-        commentController.updateComment(req, res),
-    );
-    router.delete("/comments/:id", (req, res) =>
-        commentController.deleteComment(req, res),
-    );
+    router.post("/tasks/:taskId/comments", (req, res) => commentController.createComment(req, res));
+    router.post("/comments/:id/replies", (req, res) => commentController.createReply(req, res));
+    router.patch("/comments/:id", (req, res) => commentController.updateComment(req, res));
+    router.delete("/comments/:id", (req, res) => commentController.deleteComment(req, res));
 
     // Health/test route
     router.get("/", (_req, res) => {

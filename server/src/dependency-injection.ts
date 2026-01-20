@@ -56,7 +56,7 @@ export function initializeDependencyInjection() {
     DI.utils = {
         passwordHasher: new PasswordHasher(10),
         jwt: new Jwt(ENV.JWT_SECRET, {
-        expiresIn: 7 * 24 * 60 * 60, // 7 days in seconds
+            expiresIn: 7 * 24 * 60 * 60, // 7 days in seconds
             issuer: "taskflow-api",
         }),
     };
@@ -72,34 +72,24 @@ export function initializeDependencyInjection() {
 
     DI.controllers = {
         project: new CreateProjectController(DI.repositories.project),
-        auth: new AuthController(
-            DI.repositories.user,
-            DI.utils.passwordHasher,
-            DI.utils.jwt,
-        ),
-        user: new UserController(
-            DI.repositories.user,
-            DI.utils.passwordHasher
-        ),
+        auth: new AuthController(DI.repositories.user, DI.utils.passwordHasher, DI.utils.jwt),
+        user: new UserController(DI.repositories.user, DI.utils.passwordHasher),
         task: new TaskController(
             DI.repositories.task,
             DI.repositories.taskAssignment,
             DI.repositories.projectMember,
-            DI.repositories.project
+            DI.repositories.project,
         ),
-        comment: new CommentController(
-            DI.repositories.comment,
-            DI.repositories.task
-        ),
+        comment: new CommentController(DI.repositories.comment, DI.repositories.task),
         taskAssignment: new TaskAssignmentController(
             DI.repositories.taskAssignment,
             DI.repositories.task,
             DI.repositories.user,
-            DI.repositories.projectMember
+            DI.repositories.projectMember,
         ),
         projectMember: new ProjectMembersController(
             DI.repositories.project,
-            DI.repositories.projectMember
+            DI.repositories.projectMember,
         ),
     };
 
@@ -111,6 +101,6 @@ export function initializeDependencyInjection() {
         DI.controllers.comment,
         DI.controllers.taskAssignment,
         DI.controllers.projectMember,
-        );
+    );
     DI.server = new Server(DI.app, DI.env);
 }

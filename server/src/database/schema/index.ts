@@ -12,5 +12,5 @@ export const databaseSchema = {
     ...tasks,
     ...taskAssignments,
     ...comments,
-    ...projectMembers
-}
+    ...projectMembers,
+};

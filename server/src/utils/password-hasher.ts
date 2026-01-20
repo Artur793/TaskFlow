@@ -1,4 +1,4 @@
-import bcrypt from 'bcrypt';
+import bcrypt from "bcrypt";
 
 export class PasswordHasher {
     constructor(private readonly salt: number) {}

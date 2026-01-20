@@ -1,4 +1,4 @@
-import jwt, { JwtPayload, SignOptions } from 'jsonwebtoken';
+import jwt, { JwtPayload, SignOptions } from "jsonwebtoken";
 
 export class Jwt {
     constructor(

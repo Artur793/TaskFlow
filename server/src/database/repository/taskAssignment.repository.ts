@@ -1,23 +1,22 @@
 // assign a task to a user
-import { eq, and, like, sql, or } from "drizzle-orm"
-import {taskAssignments} from "../schema/taskAssignments.schema";
-import {Database} from "../db";
+import { eq, and, like, sql, or } from "drizzle-orm";
+import { taskAssignments } from "../schema/taskAssignments.schema";
+import { Database } from "../db";
 import { users } from "../schema/users.schema";
 import { tasks } from "../schema/tasks.schema";
 
 export type taskAssignmemtFilter = {
-    priority?: String,
-    status?: String,
-    searchTerm?: String,
-}
+    priority?: String;
+    status?: String;
+    searchTerm?: String;
+};
 
 export class TaskAssignmentRepository {
-    constructor(private readonly db : Database) {
-    }
+    constructor(private readonly db: Database) {}
 
     // assign a User to a task
     // and return the created assigment record
-    async assignUser (taskId: number , userId: number) {
+    async assignUser(taskId: number, userId: number) {
         const [assignment] = await this.db
             .insert(taskAssignments) // insert into tasAssignment table
             .values({ taskId, userId }) // set taskid and userid
@@ -32,8 +31,8 @@ export class TaskAssignmentRepository {
             .where(
                 and(
                     eq(taskAssignments.taskId, taskId), // match taskId
-                    eq(taskAssignments.userId, userId)  // match userId
-                )
+                    eq(taskAssignments.userId, userId), // match userId
+                ),
             );
     }
 
@@ -52,7 +51,6 @@ export class TaskAssignmentRepository {
      * @returns list of assignments including task details
      */
     async getTasksForUser(userId: number, filter: taskAssignmemtFilter) {
-
         let conditions = [];
 
         if (filter.searchTerm) {
@@ -66,24 +64,21 @@ export class TaskAssignmentRepository {
             conditions.push(like(sql`${tasks.priority}`, `%${filter.priority}%`));
         }
 
-        const rows = await this.db.select({
-            id: tasks.id,
-            title: tasks.title,
-            projectId: tasks.projectId,
-            description: tasks.description,
-            priority: tasks.priority,
-            status: tasks.status,
-            startDate: tasks.startDate,
-            dueDate: tasks.dueDate,  
-        }).from(taskAssignments)
-        .innerJoin(users, eq(users.id, taskAssignments.userId))
-        .innerJoin(tasks, eq(tasks.id, taskAssignments.taskId))
-        .where(
-            and(
-                or(...conditions),
-                eq(taskAssignments.userId, userId)
-            )
-        )
+        const rows = await this.db
+            .select({
+                id: tasks.id,
+                title: tasks.title,
+                projectId: tasks.projectId,
+                description: tasks.description,
+                priority: tasks.priority,
+                status: tasks.status,
+                startDate: tasks.startDate,
+                dueDate: tasks.dueDate,
+            })
+            .from(taskAssignments)
+            .innerJoin(users, eq(users.id, taskAssignments.userId))
+            .innerJoin(tasks, eq(tasks.id, taskAssignments.taskId))
+            .where(and(or(...conditions), eq(taskAssignments.userId, userId)));
 
         return rows;
     }

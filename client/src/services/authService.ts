@@ -1,11 +1,11 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = 'http://localhost:5000';
+const API_BASE_URL = "http://localhost:5000";
 
 const apiClient = axios.create({
     baseURL: API_BASE_URL,
     headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
     },
 });
 
@@ -64,10 +64,7 @@ export const authService = {
      * Returns: { accessToken }
      */
     login: async (loginData: LoginRequest): Promise<LoginResponse> => {
-        const response = await apiClient.post<LoginResponse>(
-            '/auth/login',
-            loginData
-        );
+        const response = await apiClient.post<LoginResponse>("/auth/login", loginData);
         return response.data;
     },
 
@@ -76,10 +73,7 @@ export const authService = {
      * Returns: { user: {...} }
      */
     register: async (registerData: RegisterRequest): Promise<RegisterResponse> => {
-        const response = await apiClient.post<RegisterResponse>(
-            '/auth/register',
-            registerData
-        );
+        const response = await apiClient.post<RegisterResponse>("/auth/register", registerData);
         return response.data;
     },
 
@@ -96,7 +90,11 @@ export const authService = {
         return response.data;
     },
 
-    updateUser: async (userId: number, token: string, data: UpdateUserRequest): Promise<UserProfile> => {
+    updateUser: async (
+        userId: number,
+        token: string,
+        data: UpdateUserRequest,
+    ): Promise<UserProfile> => {
         const response = await apiClient.patch<UserProfile>(`/users/${userId}`, data, {
             headers: {
                 Authorization: token,
@@ -105,11 +103,7 @@ export const authService = {
         return response.data;
     },
 
-    changePassword: async (
-        userId: number,
-        token: string,
-        newPassword: string
-    ): Promise<void> => {
+    changePassword: async (userId: number, token: string, newPassword: string): Promise<void> => {
         await apiClient.patch(
             `/users/${userId}/password`,
             { newPassword },
@@ -117,7 +111,7 @@ export const authService = {
                 headers: {
                     Authorization: token,
                 },
-            }
+            },
         );
     },
 };

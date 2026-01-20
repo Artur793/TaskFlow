@@ -6,8 +6,8 @@ import { PasswordHasher } from "../utils/password-hasher";
 export class UserController {
     constructor(
         private readonly userRepository: UserRepository,
-        private readonly passwordHasher: PasswordHasher
-        ) {}
+        private readonly passwordHasher: PasswordHasher,
+    ) {}
 
     // GET /users?withRelations=true
     async getAllUsers(req: Request, res: Response): Promise<void> {
@@ -96,9 +96,7 @@ export class UserController {
         const { newPassword } = req.body as { newPassword?: string };
 
         if (!newPassword || newPassword.length < 8) {
-            res
-                .status(400)
-                .json({ error: "Password must be at least 8 characters long" });
+            res.status(400).json({ error: "Password must be at least 8 characters long" });
             return;
         }
 
@@ -120,5 +118,4 @@ export class UserController {
             res.status(500).json({ error: "Internal server error" });
         }
     }
-
 }

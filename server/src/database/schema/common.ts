@@ -2,8 +2,7 @@
 import { serial, timestamp } from "drizzle-orm/pg-core";
 
 // Standard Primary Key . serial type for value_id increasing
-export const primaryId = (columnName: string = "id") =>
-    serial(columnName).primaryKey();
+export const primaryId = (columnName: string = "id") => serial(columnName).primaryKey();
 
 // Standard timestamps
 export const timestamps = {

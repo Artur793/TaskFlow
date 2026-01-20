@@ -2,8 +2,9 @@
 
 ## Quick Start
 
-### Windows PowerShell
 please start Docker before
+
+### Windows PowerShell
 
 ```powershell
 ./scripts/run-tests
@@ -11,6 +12,7 @@ please start Docker before
 ```
 
 ### Linux/Mac/WSL
+
 ```bash
 chmod +x scripts/run-tests
 ```
@@ -20,7 +22,7 @@ chmod +x scripts/run-tests
 ```bash
 npm run test:integration          # Run integration tests
 npm run test:integration:watch    # Run with file watch
-npm run test:unit               # Run unit tests
+npm run test:unit                # Run unit tests
 npm run test:unit:watch         # Run with file watch
 npm test                        # Run all tests
 npm run test:watch              # All tests with watch
@@ -28,35 +30,34 @@ npm run test:watch              # All tests with watch
 
 ## Database
 
-| Property | Value |
-|----------|-------|
-| **Host** | localhost |
-| **Port** | 5434 |
-| **Database** | taskflow_test |
-| **User** | taskflow_test_user |
-| **Password** | taskflow_test_pass |
+| Property              | Value                                                                           |
+| --------------------- | ------------------------------------------------------------------------------- |
+| **Host**              | localhost                                                                       |
+| **Port**              | 5434                                                                            |
+| **Database**          | taskflow_test                                                                   |
+| **User**              | taskflow_test_user                                                              |
+| **Password**          | taskflow_test_pass                                                              |
 | **Connection String** | postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test |
 
 ## Files Created
 
 ### Configuration
+
 - `docker-compose.test.yml` - Test database container
 - `server/.env.test` - Environment variables
 - `server/package.json` - Updated with npm test scripts
 
 ### Scripts
+
 - `scripts/setup-test-db.ps1` - Windows setup (starts DB & runs migrations)
 - `scripts/setup-test-db.sh` - Linux/Mac setup
 - `scripts/teardown-test-db.ps1` - Windows cleanup
 - `scripts/teardown-test-db.sh` - Linux/Mac cleanup
 
-### Tests
-- `server/test/integration/project.repository.spec.ts` (850+ lines, 57+ test cases)
-  - Tests 9 methods: getAllProjects, getProjectById, getProjectsByUserId, getProjectAuthor, getUsersForProject, isUserMemberOrOwner, create_Project, update_Project, delete_Project
-
 ## Using Scripts
 
 ### Windows
+
 ```powershell
 # Setup
 .\scripts\setup-test-db.ps1
@@ -71,6 +72,7 @@ cd ..
 ```
 
 ### Linux/Mac
+
 ```bash
 # Setup
 chmod +x scripts/setup-test-db.sh
@@ -100,24 +102,24 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 
 ## Troubleshooting
 
-| Issue | Solution |
-|-------|----------|
-| Connection refused | Ensure Docker is running, wait 10-15s for DB to start |
-| Port 5434 in use | Change port in `docker-compose.test.yml` |
-| Migrations failed | Verify DATABASE_URL env var is set correctly |
-| Permission denied (scripts) | Run `chmod +x scripts/setup-test-db.sh` first |
-| Cannot find module | Run `npm install` in server directory |
+| Issue                       | Solution                                              |
+| --------------------------- | ----------------------------------------------------- |
+| Connection refused          | Ensure Docker is running, wait 10-15s for DB to start |
+| Port 5434 in use            | Change port in `docker-compose.test.yml`              |
+| Migrations failed           | Verify DATABASE_URL env var is set correctly          |
+| Permission denied (scripts) | Run `chmod +x scripts/setup-test-db.sh` first         |
+| Cannot find module          | Run `npm install` in server directory                 |
 
 ## Development vs Testing
 
-| Aspect | Development | Testing |
-|--------|-------------|---------|
-| Port | 5433 | 5434 |
-| Database | taskflow_dev | taskflow_test |
-| User | taskflow_user | taskflow_test_user |
+| Aspect       | Development        | Testing                 |
+| ------------ | ------------------ | ----------------------- |
+| Port         | 5433               | 5434                    |
+| Database     | taskflow_dev       | taskflow_test           |
+| User         | taskflow_user      | taskflow_test_user      |
 | Compose file | docker-compose.yml | docker-compose.test.yml |
-| Container | taskflow-db | taskflow-test-db |
-| Volume | pgdata | pgdata_test |
+| Container    | taskflow-db        | taskflow-test-db        |
+| Volume       | pgdata             | pgdata_test             |
 
 ## Test Coverage
 
@@ -140,7 +142,7 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - ProjectMembers: 3+ (unit)
   - TaskAssignments: 12+ (unit)
 
-- **Methods Covered**: 
+- **Methods Covered**:
   - Projects: 9/9 (100%)
   - Tasks: 5/5 (integration) + 6/6 (unit)
   - Users: 5/5 (integration) + 6/6 (unit)
@@ -251,16 +253,18 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 ## Common Workflows
 
 ### Run tests once
+
 ```bash
 docker-compose -f docker-compose.test.yml up -d
 sleep 15
 cd server
 npm run test:integration
 cd ..
-docker-compose -f docker-compose.test.yml down
+docker-compose -f docker-compose.test.yml down -v --remove-orphans
 ```
 
 ### Run tests with auto-reload (TDD)
+
 ```bash
 docker-compose -f docker-compose.test.yml up -d
 sleep 15
@@ -269,10 +273,11 @@ export DATABASE_URL="postgresql://taskflow_test_user:taskflow_test_pass@localhos
 npm run test:integration:watch
 # Edit files and tests auto-run...
 cd ..
-docker-compose -f docker-compose.test.yml down
+docker-compose -f docker-compose.test.yml down -v --remove-orphans
 ```
 
 ### Run unit tests
+
 ```bash
 cd server
 npm run test:unit
@@ -280,6 +285,7 @@ cd ..
 ```
 
 ### Debug a specific test
+
 ```bash
 cd server
 npm run test:integration -- --testNamePattern="test name here"
@@ -311,6 +317,7 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 ## Environment Variables
 
 Test database connection is configured in `server/.env.test`:
+
 ```
 TEST_DATABASE_URL=postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test
 DATABASE_URL=postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test
@@ -318,31 +325,10 @@ NODE_ENV=test
 PORT=5000
 ```
 
-## CI/CD Integration
-
-For GitHub Actions, GitLab CI, or Jenkins:
-
-1. Docker must be available in CI environment
-2. Use provided scripts: `./scripts/setup-test-db.sh && npm run test:integration && ./scripts/teardown-test-db.sh`
-3. Or use Docker commands directly in CI pipeline
-4. Ensure port 5434 is available
-
-Example GitHub Actions step:
-```yaml
-- name: Run tests
-  run: |
-    docker-compose -f docker-compose.test.yml up -d
-    sleep 15
-    cd server
-    npm run db:migrate
-    npm run test:integration
-    cd ..
-    docker-compose -f docker-compose.test.yml down
-```
-
 ## Cleanup
 
 If containers don't stop properly:
+
 ```bash
 # Force stop all test containers
 docker ps | grep taskflow-test | awk '{print $1}' | xargs docker stop

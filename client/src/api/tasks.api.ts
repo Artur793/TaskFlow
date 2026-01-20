@@ -11,7 +11,7 @@ export type Task = {
     status: "todo" | "in_progress" | "done";
     priority: "low" | "medium" | "high";
     startDate: string; // YYYY-MM-DD
-    dueDate: string;   // YYYY-MM-DD
+    dueDate: string; // YYYY-MM-DD
     projectId: number;
 };
 
@@ -19,7 +19,7 @@ export type Filter = {
     status?: string;
     searchTerm?: string;
     priority?: string;
-}
+};
 
 /**
  * GET /tasks?projectId=...
@@ -35,10 +35,10 @@ export function getTasksByProject(projectId: number) {
 export function getTasksForUser(userId: number, filter: Filter) {
     const url = new URLSearchParams();
     if (filter.searchTerm) url.set("search", filter.searchTerm);
-    if (filter.status && (["todo", "in_progress", "done", "all"].includes(filter.status))) 
-        url.set("status", filter.status)
-    if (filter.priority && (["low", "medium", "high", "all"].includes(filter.priority))) 
-        url.set("priority", filter.priority)
+    if (filter.status && ["todo", "in_progress", "done", "all"].includes(filter.status))
+        url.set("status", filter.status);
+    if (filter.priority && ["low", "medium", "high", "all"].includes(filter.priority))
+        url.set("priority", filter.priority);
     const query = url.toString();
     return apiFetch<Task[]>(`/users/${userId}/tasks${query ? `?${query}` : ""}`);
 }
@@ -68,7 +68,6 @@ export function createTask(data: {
     });
 }
 
-
 /**
  * PATCH /tasks/:id
  * updateTaskSchema
@@ -83,7 +82,7 @@ export function updateTask(
         dueDate: string;
         description?: string;
         projectId: number;
-    }>
+    }>,
 ) {
     return apiFetch<Task>(`/tasks/${id}`, {
         method: "PATCH",
