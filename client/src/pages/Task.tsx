@@ -46,6 +46,8 @@ export default function TaskPage() {
     const [editTitle, setEditTitle] = useState("");
     const [editDescription, setEditDescription] = useState("");
     const [editPriority, setEditPriority] = useState<"low" | "medium" | "high">("medium");
+    const [editDueDate, setEditDueDate] = useState("");
+    const [titleError, setTitleError] = useState("");
 
     // Comment form
     const [newComment, setNewComment] = useState("");
@@ -64,13 +66,17 @@ export default function TaskPage() {
     /* -------------------- Helpers -------------------- */
 
     function formatDate(date: string) {
+        if (!date) return "N/A";
+        const d = new Date(date);
+        if (isNaN(d.getTime())) return "Ungültiges Datum";
         return new Intl.DateTimeFormat("de-DE", {
             dateStyle: "medium",
             timeStyle: "short",
-        }).format(new Date(date));
+        }).format(d);
     }
 
     function statusLabel(status: Task["status"]) {
+        if (!status) return "UNKNOWN";
         return status.replace("_", " ").toUpperCase();
     }
 
@@ -381,21 +387,57 @@ export default function TaskPage() {
             setEditTitle(task.title);
             setEditDescription(task.description || "");
             setEditPriority(task.priority);
+            setEditDueDate(task.dueDate ? task.dueDate.split('T')[0] : "");
             setIsEditing(true);
         }
     };
 
     const handleSaveEdit = async () => {
-        if (!task) return;
+        if (!task || !project) return;
+
+        // Validate title
+        if (!editTitle.trim()) {
+            setTitleError("Titel darf nicht leer sein.");
+            return;
+        }
+        setTitleError("");
+
+        // Validate due date
+        if (!editDueDate) {
+            setError("Bitte wählen Sie ein Fälligkeitsdatum.");
+            return;
+        }
+
+        const taskDue = new Date(editDueDate);
+        const projectDue = new Date(project.dueDate);
+        
+        if (isNaN(taskDue.getTime())) {
+            setError("Ungültiges Fälligkeitsdatum.");
+            return;
+        }
+        
+        if (taskDue > projectDue) {
+            setError(`Das Fälligkeitsdatum der Aufgabe darf nicht nach dem Projektfälligkeitsdatum (${new Date(project.dueDate).toLocaleDateString("de-DE")}) liegen.`);
+            return;
+        }
 
         try {
-            const updated = await updateTask(task.id, {
-                title: editTitle,
-                description: editDescription,
+            const updateData: any = {
+                title: editTitle.trim(),
                 priority: editPriority,
-            });
+                dueDate: editDueDate,
+                description: editDescription.trim(),
+            };
+            
+            const updated = await updateTask(task.id, updateData);
             setTask(updated);
+            
+            // Reload the full task data to ensure all fields are current
+            const refreshedTask = await getTaskById(task.id);
+            setTask(refreshedTask);
+            
             setIsEditing(false);
+            setError(null);
         } catch (e) {
             console.error("Failed to update task:", e);
             setError("Aufgabe konnte nicht aktualisiert werden.");
@@ -461,9 +503,17 @@ export default function TaskPage() {
                             <input
                                 type="text"
                                 value={editTitle}
-                                onChange={(e) => setEditTitle(e.target.value)}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                onChange={(e) => {
+                                    setEditTitle(e.target.value);
+                                    if (titleError) setTitleError("");
+                                }}
+                                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                                    titleError ? "border-red-500" : "border-gray-300"
+                                }`}
                             />
+                            {titleError && (
+                                <p className="text-red-500 text-sm mt-1">{titleError}</p>
+                            )}
                         </div>
 
                         <div>
@@ -479,6 +529,24 @@ export default function TaskPage() {
                                 <option value="medium">Mittel</option>
                                 <option value="high">Hoch</option>
                             </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Fälligkeitsdatum
+                            </label>
+                            <input
+                                type="date"
+                                value={editDueDate}
+                                onChange={(e) => setEditDueDate(e.target.value)}
+                                max={project?.dueDate.split('T')[0]}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                            {project && (
+                                <p className="text-xs text-gray-500 mt-1">
+                                    Projektfälligkeitsdatum: {new Date(project.dueDate).toLocaleDateString("de-DE")}
+                                </p>
+                            )}
                         </div>
 
                         <div>
