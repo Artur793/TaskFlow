@@ -123,81 +123,70 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 
 ## Test Coverage
 
-- **Files**:
+- **Test Files**:
+  - `server/test/integration/api/auth.api.spec.ts` - 6 tests 
+  - `server/test/integration/api/projects.api.spec.ts` - 10 tests 
+  - `server/test/integration/api/tasks.api.spec.ts` - 10 tests 
   - `server/test/integration/project.repository.spec.ts`
   - `server/test/integration/task.repository.spec.ts`
   - `server/test/integration/user.repository.spec.ts`
-  - `server/test/integration/api/auth.api.spec.ts` ✨
-  - `server/test/integration/api/projects.api.spec.ts` ✨
-  - `server/test/integration/api/tasks.api.spec.ts` ✨
   - `server/test/unit/project.repository.spec.ts`
   - `server/test/unit/task.repository.spec.ts`
   - `server/test/unit/user.repository.spec.ts`
-  - `server/test/unit/projectMembers.repository.spec.ts`
+  - `server/test/unit/projectMember.reposity.spec.ts`
   - `server/test/unit/comment.repository.spec.ts`
   - `server/test/unit/taskAssignment.repository.spec.ts`
 
-- **Total Tests**:
-  - Projects: 57+ (integration) + 20+ (unit) + 13+ (API)
-  - Tasks: 30+ (integration) + 20+ (unit) + 15+ (API)
-  - Users: 25+ (integration) + 20+ (unit)
-  - Auth: 8+ (API)
-  - Comments: 5+ (unit)
-  - ProjectMembers: 3+ (unit)
-  - TaskAssignments: 12+ (unit)
-
-- **Methods Covered**:
-  - Projects: 9/9 (100%)
-  - Tasks: 5/5 (integration) + 6/6 (unit) + REST API endpoints
-  - Users: 5/5 (integration) + 6/6 (unit)
-  - Auth: Register, Login (API endpoints)
-  - Comments: 5/5 (unit)
-  - ProjectMembers: 2/2 (unit)
-  - TaskAssignments: 4/4 (unit)
+- **Total API Tests**: 26 (Auth: 6, Projects: 10, Tasks: 10)
 
 - **Test Suites**:
 
-  **API Integration Tests** ✨
+  **API Integration Tests** 
 
-  **Auth API** (8 tests)
+  **Auth API** (6 tests)
   - POST /auth/register
-    - Register new user successfully
-    - Reject missing required fields
-    - Reject duplicate email
-    - Reject weak password
-    - Reject invalid email format
+    - - Register new user successfully
+    - - Reject registration with missing fields
+    - - Reject registration with duplicate email
   - POST /auth/login
-    - Login with correct credentials
-    - Reject incorrect password
-    - Reject non-existent email
+    - - Login successfully with correct credentials
+    - - Reject login with incorrect password
+    - - Reject login with non-existent email
 
-  **Projects API** (13 tests)
+  **Projects API** (10 tests)
   - POST /projects
-    - Create new project successfully
-    - Reject without auth token
-    - Reject invalid date range
+    - - Create new project successfully
+    - - Reject project creation without auth token
+    - - Reject project with invalid date range
   - GET /projects
-    - Get all projects
-    - Require authentication
+    - - Get all projects
+    - - Require authentication
   - GET /projects/:id
-    - Get project by ID
-    - Return 404 for non-existent
+    - - Get specific project by ID
+    - - Return 404 for non-existent project
   - PATCH /projects/:id
-    - Update project successfully
+    - - Update project successfully
   - DELETE /projects/:id
-    - Delete project successfully
+    - - Delete project successfully
   - GET /projects/my-projects
-    - Get user's projects
+    - - Get only user's projects
 
-  **Tasks API** (15 tests)
+  **Tasks API** (10 tests)
   - POST /tasks
-    - Create new task successfully
-    - Reject invalid priority
-    - Reject due date after project due date
+    - - Create new task successfully
+    - - Reject task creation without auth token
+    - - Reject task with invalid date range
+    - - Reject task with dates outside project date range
+  - GET /tasks
+    - - Get all tasks
+    - - Filter tasks by projectId
   - GET /tasks/:id
-    - Get task by ID
-    - Return 404 for non-existent
+    - - Get specific task by ID
+    - - Return 404 for non-existent task
   - PATCH /tasks/:id
+    - - Update task successfully
+  - DELETE /tasks/:id
+    - - Delete task successfully
     - Update task successfully
     - Reject invalid status
   - DELETE /tasks/:id
@@ -280,6 +269,27 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - getUsersForTask (3 tests)
   - getTasksForUser (3 tests)
 
+## Test Structure
+
+### API Integration Tests (`server/test/integration/api/`)
+Tests the complete HTTP request/response cycle for API endpoints:
+- Custom test Express app with authentication middleware
+- Database cleanup before each test using proper foreign key order
+- Full end-to-end testing of controllers, routes, and database
+- Tests authentication, validation, authorization, and error handling
+
+### Repository Integration Tests (`server/test/integration/`)
+Tests repository methods against a real test database:
+- Direct database operations
+- Complex queries and relationships
+- Transaction handling
+
+### Repository Unit Tests (`server/test/unit/`)
+Tests repository methods with mocked database:
+- Isolated method testing
+- Fast execution
+- No database required
+
 ## Test Workflow
 
 ```
@@ -287,39 +297,48 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
    ↓
 2. Wait for database health check (10-15 seconds)
    ↓
-3. Set DATABASE_URL environment variable
+3. Run migrations (npm run db:migrate)
    ↓
-4. Run migrations (npm run db:migrate)
+4. Execute tests (npm test or npm run test:integration)
    ↓
-5. Execute tests (npm run test:integration)
+5. Review results
    ↓
-6. Review results
-   ↓
-7. Cleanup (docker-compose.test.yml down)
+6. Cleanup (docker-compose.test.yml down)
 ```
 
-### Run tests once
+### Run all tests
+
+```bash
+# Start test database
+docker-compose -f docker-compose.test.yml up -d
+sleep 15
+
+# Run migrations
+cd server
+npm run db:migrate
+
+# Run all tests
+npm test
+
+# Or run specific test suites
+npm run test:unit           # Unit tests only
+npm run test:integration    # Integration tests only
+npm test -- test/integration/api  # API tests only
+
+cd ..
+docker-compose -f docker-compose.test.yml down
+```
+
+### Run API integration tests only
 
 ```bash
 docker-compose -f docker-compose.test.yml up -d
 sleep 15
 cd server
-npm run test:integration
+npm run db:migrate
+npm test -- test/integration/api
 cd ..
-docker-compose -f docker-compose.test.yml down -v --remove-orphans
-```
-
-### Run tests with auto-reload (TDD)
-
-```bash
-docker-compose -f docker-compose.test.yml up -d
-sleep 15
-cd server
-export DATABASE_URL="postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test"
-npm run test:integration:watch
-# Edit files and tests auto-run...
-cd ..
-docker-compose -f docker-compose.test.yml down -v --remove-orphans
+docker-compose -f docker-compose.test.yml down
 ```
 
 ### Run unit tests
@@ -396,9 +415,34 @@ docker volume rm fwe-ws-25-26-50-50_pgdata_test
 
 ---
 
-**Setup Status**: ✅ Complete and Ready
+**Setup Status**: - Complete and Ready
 **Test Database Port**: 5434 (isolated from development)
-**Integration Tests**: 57+ repository tests + 36+ API endpoint tests
-**Unit Tests**: 20+ cases covering ProjectRepository, 20+ cases covering TaskRepository, 20+ cases covering UserRepository, 5+ cases covering CommentRepository, 3+ cases covering ProjectMemberRepository, 12+ cases covering TaskAssignmentRepository
-**API Tests**: 8+ auth endpoints, 13+ project endpoints, 15+ task endpoints ✨
+**API Integration Tests**: 26 tests (Auth: 6, Projects: 10, Tasks: 10) 
+**Repository Tests**: Unit and integration tests for all repository methods
 **Cross-Platform**: Windows PowerShell, Linux, Mac, WSL supported
+
+## Key Test Features
+
+### API Integration Tests
+- **Authentication**: Custom middleware for test environment (bypasses dependency injection)
+- **Database Cleanup**: Proper foreign key order (taskAssignments → comments → tasks → projectMembers → projects → users)
+- **Error Handling**: Tests for validation errors, authentication failures, and edge cases
+- **TypeScript**: Type-safe request/response handling with Express type extensions
+
+### Test Database
+- Isolated PostgreSQL instance on port 5434
+- Separate from development database (port 5433)
+- Clean state before each test
+- Docker-managed for consistency
+
+### Running Individual Tests
+```bash
+# Run specific test file
+npm test -- auth.api.spec.ts
+
+# Run specific test suite
+npm test -- --testNamePattern="Auth API"
+
+# Run specific test case
+npm test -- --testNamePattern="should register a new user successfully"
+```
