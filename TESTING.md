@@ -127,6 +127,9 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/integration/project.repository.spec.ts`
   - `server/test/integration/task.repository.spec.ts`
   - `server/test/integration/user.repository.spec.ts`
+  - `server/test/integration/api/auth.api.spec.ts` ✨
+  - `server/test/integration/api/projects.api.spec.ts` ✨
+  - `server/test/integration/api/tasks.api.spec.ts` ✨
   - `server/test/unit/project.repository.spec.ts`
   - `server/test/unit/task.repository.spec.ts`
   - `server/test/unit/user.repository.spec.ts`
@@ -135,22 +138,77 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/unit/taskAssignment.repository.spec.ts`
 
 - **Total Tests**:
-  - Projects: 57+ (integration) + 20+ (unit)
-  - Tasks: 30+ (integration) + 20+ (unit)
+  - Projects: 57+ (integration) + 20+ (unit) + 13+ (API)
+  - Tasks: 30+ (integration) + 20+ (unit) + 15+ (API)
   - Users: 25+ (integration) + 20+ (unit)
+  - Auth: 8+ (API)
   - Comments: 5+ (unit)
   - ProjectMembers: 3+ (unit)
   - TaskAssignments: 12+ (unit)
 
 - **Methods Covered**:
   - Projects: 9/9 (100%)
-  - Tasks: 5/5 (integration) + 6/6 (unit)
+  - Tasks: 5/5 (integration) + 6/6 (unit) + REST API endpoints
   - Users: 5/5 (integration) + 6/6 (unit)
+  - Auth: Register, Login (API endpoints)
   - Comments: 5/5 (unit)
   - ProjectMembers: 2/2 (unit)
   - TaskAssignments: 4/4 (unit)
 
 - **Test Suites**:
+
+  **API Integration Tests** ✨
+
+  **Auth API** (8 tests)
+  - POST /auth/register
+    - Register new user successfully
+    - Reject missing required fields
+    - Reject duplicate email
+    - Reject weak password
+    - Reject invalid email format
+  - POST /auth/login
+    - Login with correct credentials
+    - Reject incorrect password
+    - Reject non-existent email
+
+  **Projects API** (13 tests)
+  - POST /projects
+    - Create new project successfully
+    - Reject without auth token
+    - Reject invalid date range
+  - GET /projects
+    - Get all projects
+    - Require authentication
+  - GET /projects/:id
+    - Get project by ID
+    - Return 404 for non-existent
+  - PATCH /projects/:id
+    - Update project successfully
+  - DELETE /projects/:id
+    - Delete project successfully
+  - GET /projects/my-projects
+    - Get user's projects
+
+  **Tasks API** (15 tests)
+  - POST /tasks
+    - Create new task successfully
+    - Reject invalid priority
+    - Reject due date after project due date
+  - GET /tasks/:id
+    - Get task by ID
+    - Return 404 for non-existent
+  - PATCH /tasks/:id
+    - Update task successfully
+    - Reject invalid status
+  - DELETE /tasks/:id
+    - Delete task successfully
+  - POST /tasks/:taskId/assign
+    - Assign user to task
+    - Get assigned users
+  - DELETE /tasks/:taskId/assign/:userId
+    - Unassign user from task
+
+  > **Note:** See `server/test/integration/api/TEST_FIXES.md` for detailed information about test setup and fixes applied.
 
   **Projects (Integration)**
   - getAllProjects (6 tests)
@@ -240,18 +298,6 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 7. Cleanup (docker-compose.test.yml down)
 ```
 
-## Key Features
-
-✅ Separate isolated test database (no dev interference)
-✅ Automatic migrations on database startup
-✅ Cross-platform support (Windows PowerShell + Bash)
-✅ Database health checks with automatic retries
-✅ Environment variable management
-✅ Simple setup/teardown automation
-✅ Integration tests against real PostgreSQL
-
-## Common Workflows
-
 ### Run tests once
 
 ```bash
@@ -281,6 +327,14 @@ docker-compose -f docker-compose.test.yml down -v --remove-orphans
 ```bash
 cd server
 npm run test:unit
+cd ..
+```
+
+### Run API integration tests
+
+```bash
+cd server
+npm run test:integration -- test/integration/api
 cd ..
 ```
 
@@ -344,6 +398,7 @@ docker volume rm fwe-ws-25-26-50-50_pgdata_test
 
 **Setup Status**: ✅ Complete and Ready
 **Test Database Port**: 5434 (isolated from development)
-**Integration Tests**: 57+ cases covering ProjectRepository, 50+ cases covering TaskRepository, 25+ cases covering UserRepository  
+**Integration Tests**: 57+ repository tests + 36+ API endpoint tests
 **Unit Tests**: 20+ cases covering ProjectRepository, 20+ cases covering TaskRepository, 20+ cases covering UserRepository, 5+ cases covering CommentRepository, 3+ cases covering ProjectMemberRepository, 12+ cases covering TaskAssignmentRepository
+**API Tests**: 8+ auth endpoints, 13+ project endpoints, 15+ task endpoints ✨
 **Cross-Platform**: Windows PowerShell, Linux, Mac, WSL supported
