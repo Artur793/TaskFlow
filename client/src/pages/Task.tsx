@@ -355,7 +355,7 @@ export default function TaskPage() {
             await assignUserToTask(task.id, userId);
             const updated = await getUsersForTask(task.id);
             setAssignees(updated);
-            setIsAssignModalOpen(false);
+            // Don't close modal - keep it open for reassignment
         } catch (e) {
             console.error(e);
             setError("Benutzer konnte nicht zugewiesen werden.");
