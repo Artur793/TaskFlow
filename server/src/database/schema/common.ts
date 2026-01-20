@@ -6,6 +6,6 @@ export const primaryId = (columnName: string = "id") => serial(columnName).prima
 
 // Standard timestamps
 export const timestamps = {
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+    updatedAt: timestamp("updated_at").defaultNow().notNull(),
 };

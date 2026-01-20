@@ -300,9 +300,13 @@ export default function ProfilePage() {
                         type="button"
                         onClick={handleDiscard}
                         className="rounded-md border px-4 py-2 text-sm font-medium"
-                        style={{ borderColor: colors.border, color: colors.contentText, backgroundColor: '#ffffff' }}
-                        onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                        onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                        style={{
+                            borderColor: colors.border,
+                            color: colors.contentText,
+                            backgroundColor: "#ffffff",
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.hover)}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#ffffff")}
                     >
                         Änderungen verwerfen
                     </button>
@@ -311,8 +315,8 @@ export default function ProfilePage() {
                         disabled={isSaving}
                         className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-70"
                         style={{ backgroundColor: colors.primary }}
-                        onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                        onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                     >
                         {isSaving ? "Speichern..." : "Änderungen übernehmen"}
                     </button>

@@ -30,25 +30,24 @@ export default function ProjectPage() {
     // -----------------------------
     // Load Data
     // -----------------------------
-    
 
     useEffect(() => {
-      const loadData = async () => {
-        if (!id) return;
-        try {
-            const [projectData, membersData] = await Promise.all([
-                getProjectById(Number(id)),
-                getProjectMembers(Number(id)),
-            ]);
+        const loadData = async () => {
+            if (!id) return;
+            try {
+                const [projectData, membersData] = await Promise.all([
+                    getProjectById(Number(id)),
+                    getProjectMembers(Number(id)),
+                ]);
 
-            setProject(projectData);
-            setMembers(membersData);
-        } catch (err) {
-            setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
-        } finally {
-            setIsLoading(false);
-        }
-    };
+                setProject(projectData);
+                setMembers(membersData);
+            } catch (err) {
+                setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
+            } finally {
+                setIsLoading(false);
+            }
+        };
         loadData();
     }, [id]);
 
@@ -125,13 +124,11 @@ export default function ProjectPage() {
                         <div className="flex items-center gap-1">
                             <Calendar size={16} />
                             <Link
-                    to={`/project/${project.id}/calendar`}
-                    className="hover:text-indigo-800 font-medium"
-                >
-                
+                                to={`/project/${project.id}/calendar`}
+                                className="hover:text-indigo-800 font-medium"
+                            >
                                 Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}
-                            
-                </Link>
+                            </Link>
                         </div>
                         <div className="flex items-center gap-1">
                             <CheckSquare size={16} />
@@ -149,9 +146,17 @@ export default function ProjectPage() {
                         <button
                             onClick={() => setIsAddMemberModalOpen(true)}
                             className="cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2"
-                            style={{ backgroundColor: '#ffffff', border: `1px solid ${colors.border}`, color: colors.contentText }}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                            style={{
+                                backgroundColor: "#ffffff",
+                                border: `1px solid ${colors.border}`,
+                                color: colors.contentText,
+                            }}
+                            onMouseEnter={(e) =>
+                                (e.currentTarget.style.backgroundColor = colors.hover)
+                            }
+                            onMouseLeave={(e) =>
+                                (e.currentTarget.style.backgroundColor = "#ffffff")
+                            }
                         >
                             <Users size={18} />
                             <span>Team verwalten</span>
@@ -161,8 +166,8 @@ export default function ProjectPage() {
                             onClick={() => setIsTaskModalOpen(true)}
                             className="cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2"
                             style={{ backgroundColor: colors.primary }}
-                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                         >
                             <CheckSquare size={18} />
                             <span>Aufgabe erstellen</span>

@@ -6,11 +6,11 @@ import * as taskAssignments from "./taskAssignments.schema";
 import * as comments from "./comments.schema";
 import * as projectMembers from "./projectMembers.schema";
 export const databaseSchema = {
-  ...users,
-  ...projects,
-  ...projectMembers,
-  ...tasks,
-  ...taskAssignments,
-  ...comments,
-  ...projectMembers,
+    ...users,
+    ...projects,
+    ...projectMembers,
+    ...tasks,
+    ...taskAssignments,
+    ...comments,
+    ...projectMembers,
 };

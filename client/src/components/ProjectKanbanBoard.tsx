@@ -73,7 +73,15 @@ function TaskCard({
 }
 
 // --- 2. Draggable Wrapper ---
-function DraggableTaskCard({ task, onDelete, showDelete = true }: { task: Task; onDelete: (id: number) => void; showDelete?: boolean }) {
+function DraggableTaskCard({
+    task,
+    onDelete,
+    showDelete = true,
+}: {
+    task: Task;
+    onDelete: (id: number) => void;
+    showDelete?: boolean;
+}) {
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: `task-${task.id}`,
         data: { task },
@@ -134,7 +142,12 @@ function TaskColumn({
             </div>
             <div className="space-y-1 p-3">
                 {tasks.map((task) => (
-                    <DraggableTaskCard key={task.id} task={task} onDelete={onDeleteTask} showDelete={showDelete} />
+                    <DraggableTaskCard
+                        key={task.id}
+                        task={task}
+                        onDelete={onDeleteTask}
+                        showDelete={showDelete}
+                    />
                 ))}
                 {tasks.length === 0 && (
                     <div className="h-64 rounded-lg flex items-center justify-center text-gray-400 text-sm italic">

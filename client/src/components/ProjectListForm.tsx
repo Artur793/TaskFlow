@@ -140,9 +140,17 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
                             type="button"
                             onClick={onClose}
                             className="cursor-pointer px-4 py-2 text-sm font-medium rounded-lg"
-                            style={{ color: colors.contentText, backgroundColor: '#ffffff', border: `1px solid ${colors.border}` }}
-                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                            style={{
+                                color: colors.contentText,
+                                backgroundColor: "#ffffff",
+                                border: `1px solid ${colors.border}`,
+                            }}
+                            onMouseEnter={(e) =>
+                                (e.currentTarget.style.backgroundColor = colors.hover)
+                            }
+                            onMouseLeave={(e) =>
+                                (e.currentTarget.style.backgroundColor = "#ffffff")
+                            }
                         >
                             Abbrechen
                         </button>
@@ -151,8 +159,10 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
                             disabled={isSubmitting}
                             className="cursor-pointer px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50"
                             style={{ backgroundColor: colors.primary }}
-                            onMouseEnter={(e) => !e.currentTarget.disabled && (e.currentTarget.style.opacity = '0.9')}
-                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                            onMouseEnter={(e) =>
+                                !e.currentTarget.disabled && (e.currentTarget.style.opacity = "0.9")
+                            }
+                            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                         >
                             {isSubmitting ? "Erstelle..." : "Projekt erstellen"}
                         </button>

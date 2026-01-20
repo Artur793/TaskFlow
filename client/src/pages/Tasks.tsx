@@ -103,8 +103,6 @@ export default function Tasks() {
                 className="flex flex-col sm:flex-row gap-4 flex-wrap p-4 rounded-lg shadow-sm"
                 style={{ backgroundColor: "#ffffff", border: `1px solid ${colors.border}` }}
             >
-                
-
                 {/* AUFGABEN SUCHEN */}
                 <input
                     type="search"
@@ -124,7 +122,7 @@ export default function Tasks() {
                     className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-[200px]"
                     style={{ border: `1px solid ${colors.border}` }}
                 />
-                
+
                 {/* STATUS FILTER */}
                 <select
                     value={filterStatus}
@@ -241,4 +239,3 @@ export default function Tasks() {
         </div>
     );
 }
-

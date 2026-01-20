@@ -38,19 +38,18 @@ export default function App() {
             {/* Öffentliche Route für die Login-Seite */}
             <Route path="/auth/login" element={<LoginPage />} />
 
-
-      {/* Geschützte Routen werden hier gruppiert */}
-      <Route element={<ProtectedRoute />}>
-        <Route path="/" element={<Homepage />} />
-        <Route path="/projects" element={<Projects />} />
-        <Route path="/project/:id" element={<Project />} />
-        <Route path="/project/:id/calendar" element={<ProjectCalendarPage />} />
-        <Route path="/tasks" element={<Tasks />} />
-        <Route path="/task/:id" element={<Task />} />
-        <Route path= "/team" element={<Team />} />
-        <Route path="/profile" element={<ProfilePage />} />
-          {/* <Route path="/team" element={<Team />} /> */}
-      </Route>
+            {/* Geschützte Routen werden hier gruppiert */}
+            <Route element={<ProtectedRoute />}>
+                <Route path="/" element={<Homepage />} />
+                <Route path="/projects" element={<Projects />} />
+                <Route path="/project/:id" element={<Project />} />
+                <Route path="/project/:id/calendar" element={<ProjectCalendarPage />} />
+                <Route path="/tasks" element={<Tasks />} />
+                <Route path="/task/:id" element={<Task />} />
+                <Route path="/team" element={<Team />} />
+                <Route path="/profile" element={<ProfilePage />} />
+                {/* <Route path="/team" element={<Team />} /> */}
+            </Route>
 
             {/* Fallback-Route: Leitet alles andere zur Startseite (wenn eingeloggt) oder Login weiter */}
             <Route path="*" element={<Navigate to="/" replace />} />

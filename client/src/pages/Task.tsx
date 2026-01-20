@@ -51,7 +51,6 @@ export default function TaskPage() {
     const [editDueDate, setEditDueDate] = useState("");
     const [titleError, setTitleError] = useState("");
     const [dueDateError, setDueDateError] = useState("");
-    const [updateTrigger, setUpdateTrigger] = useState(0);
 
     // Comment form
     const [newComment, setNewComment] = useState("");
@@ -193,8 +192,12 @@ export default function TaskPage() {
                                             type="submit"
                                             className="text-xs px-3 py-1 rounded text-white"
                                             style={{ backgroundColor: colors.primary }}
-                                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                                            onMouseEnter={(e) =>
+                                                (e.currentTarget.style.opacity = "0.9")
+                                            }
+                                            onMouseLeave={(e) =>
+                                                (e.currentTarget.style.opacity = "1")
+                                            }
                                         >
                                             speichern
                                         </button>
@@ -203,9 +206,18 @@ export default function TaskPage() {
                                             type="button"
                                             onClick={() => setEditingCommentId(null)}
                                             className="text-xs px-3 py-1 rounded"
-                                            style={{ backgroundColor: '#ffffff', color: colors.contentText, border: `1px solid ${colors.border}` }}
-                                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                                            style={{
+                                                backgroundColor: "#ffffff",
+                                                color: colors.contentText,
+                                                border: `1px solid ${colors.border}`,
+                                            }}
+                                            onMouseEnter={(e) =>
+                                                (e.currentTarget.style.backgroundColor =
+                                                    colors.hover)
+                                            }
+                                            onMouseLeave={(e) =>
+                                                (e.currentTarget.style.backgroundColor = "#ffffff")
+                                            }
                                         >
                                             Abbrechen
                                         </button>
@@ -284,8 +296,12 @@ export default function TaskPage() {
                                             type="submit"
                                             className="text-xs text-white px-3 py-1 rounded"
                                             style={{ backgroundColor: colors.primary }}
-                                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                                            onMouseEnter={(e) =>
+                                                (e.currentTarget.style.opacity = "0.9")
+                                            }
+                                            onMouseLeave={(e) =>
+                                                (e.currentTarget.style.opacity = "1")
+                                            }
                                         >
                                             Antworten
                                         </button>
@@ -296,9 +312,18 @@ export default function TaskPage() {
                                                 setReplyText("");
                                             }}
                                             className="text-xs px-3 py-1 rounded"
-                                            style={{ backgroundColor: '#ffffff', color: colors.contentText, border: `1px solid ${colors.border}` }}
-                                            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                                            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
+                                            style={{
+                                                backgroundColor: "#ffffff",
+                                                color: colors.contentText,
+                                                border: `1px solid ${colors.border}`,
+                                            }}
+                                            onMouseEnter={(e) =>
+                                                (e.currentTarget.style.backgroundColor =
+                                                    colors.hover)
+                                            }
+                                            onMouseLeave={(e) =>
+                                                (e.currentTarget.style.backgroundColor = "#ffffff")
+                                            }
                                         >
                                             Abbrechen
                                         </button>
@@ -359,7 +384,7 @@ export default function TaskPage() {
 
     async function handleAssignUser(userId: number) {
         if (!task) return;
-        
+
         // Check if there's already an assignee
         if (assignees.length > 0) {
             // Unassign the current user first
@@ -372,7 +397,7 @@ export default function TaskPage() {
                 return;
             }
         }
-        
+
         setIsAssigning(true);
 
         try {
@@ -405,7 +430,7 @@ export default function TaskPage() {
             setEditTitle(task.title);
             setEditDescription(task.description || "");
             setEditPriority(task.priority);
-            setEditDueDate(task.dueDate ? task.dueDate.split('T')[0] : "");
+            setEditDueDate(task.dueDate ? task.dueDate.split("T")[0] : "");
             setIsEditing(true);
         }
     };
@@ -430,24 +455,30 @@ export default function TaskPage() {
         const projectDue = new Date(project.dueDate);
         const projectStart = new Date(project.startDate);
         const taskStart = new Date(task.startDate);
-        
+
         if (isNaN(taskDue.getTime())) {
             setDueDateError("Ungültiges Fälligkeitsdatum.");
             return;
         }
-        
+
         if (taskDue > projectDue) {
-            setError(`Das Fälligkeitsdatum der Aufgabe darf nicht nach dem Projektfälligkeitsdatum (${new Date(project.dueDate).toLocaleDateString("de-DE")}) liegen.`);
+            setError(
+                `Das Fälligkeitsdatum der Aufgabe darf nicht nach dem Projektfälligkeitsdatum (${new Date(project.dueDate).toLocaleDateString("de-DE")}) liegen.`,
+            );
             return;
         }
 
         if (taskDue < projectStart) {
-            setDueDateError(`Das Fälligkeitsdatum der Aufgabe darf nicht vor dem Projektstartdatum (${new Date(project.startDate).toLocaleDateString("de-DE")}) liegen.`);
+            setDueDateError(
+                `Das Fälligkeitsdatum der Aufgabe darf nicht vor dem Projektstartdatum (${new Date(project.startDate).toLocaleDateString("de-DE")}) liegen.`,
+            );
             return;
         }
 
         if (taskDue < taskStart) {
-            setDueDateError(`Das Fälligkeitsdatum der Aufgabe darf nicht vor dem Aufgabenstartdatum (${new Date(task.startDate).toLocaleDateString("de-DE")}) liegen.`);
+            setDueDateError(
+                `Das Fälligkeitsdatum der Aufgabe darf nicht vor dem Aufgabenstartdatum (${new Date(task.startDate).toLocaleDateString("de-DE")}) liegen.`,
+            );
             return;
         }
 
@@ -458,16 +489,16 @@ export default function TaskPage() {
                 dueDate: editDueDate,
                 description: editDescription.trim() || "",
             };
-            
+
             // Update task and wait for server confirmation
             await updateTask(task.id, updateData);
-            
+
             // Small delay to ensure database write completes
-            await new Promise(resolve => setTimeout(resolve, 100));
-            
+            await new Promise((resolve) => setTimeout(resolve, 100));
+
             // Fetch fresh data from server
             const refreshedTask = await getTaskById(task.id);
-            
+
             // Update state with new object reference
             setTask({ ...refreshedTask });
             setIsEditing(false);
@@ -524,276 +555,302 @@ export default function TaskPage() {
                 onClick={() => navigate(-1)}
                 className="flex items-center gap-2 text-sm transition-colors mb-3"
                 style={{ color: colors.primary }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.7'}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
                 <ArrowLeft size={16} />
                 Zurück
             </button>
 
             <div className="space-y-8">
-            {/* ===== Task Details ===== */}
-            <div className="bg-white rounded-lg shadow p-6 relative">
-                {isEditing ? (
-                    <div className="space-y-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Titel
-                            </label>
-                            <input
-                                type="text"
-                                value={editTitle}
-                                onChange={(e) => {
-                                    setEditTitle(e.target.value);
-                                    if (titleError) setTitleError("");
-                                }}
-                                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                                    titleError ? "border-red-500" : "border-gray-300"
-                                }`}
-                            />
-                            {titleError && (
-                                <p className="text-red-500 text-sm mt-1">{titleError}</p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Priorität
-                            </label>
-                            <select
-                                value={editPriority}
-                                onChange={(e) => setEditPriority(e.target.value as "low" | "medium" | "high")}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            >
-                                <option value="low">Niedrig</option>
-                                <option value="medium">Mittel</option>
-                                <option value="high">Hoch</option>
-                            </select>
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Fälligkeitsdatum
-                            </label>
-                            <input
-                                type="date"
-                                value={editDueDate}
-                                onChange={(e) => {
-                                    setEditDueDate(e.target.value);
-                                    if (dueDateError) setDueDateError("");
-                                }}
-                                min={task?.startDate > (project?.startDate || "") ? task.startDate.split('T')[0] : project?.startDate.split('T')[0]}
-                                max={project?.dueDate.split('T')[0]}
-                                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
-                                    dueDateError ? "border-red-500" : "border-gray-300"
-                                }`}
-                            />
-                            {dueDateError && (
-                                <p className="text-red-500 text-sm mt-1">{dueDateError}</p>
-                            )}
-                            {project && (
-                                <p className="text-xs text-gray-500 mt-1">
-                                    Projektfälligkeitsdatum: {new Date(project.dueDate).toLocaleDateString("de-DE")}
-                                </p>
-                            )}
-                        </div>
-
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Beschreibung
-                            </label>
-                            <textarea
-                                value={editDescription}
-                                onChange={(e) => setEditDescription(e.target.value)}
-                                rows={4}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                            />
-                        </div>
-
-                        <div className="flex gap-2">
-                            <button
-                                onClick={handleSaveEdit}
-                                className="px-4 py-2 text-white rounded-md"
-                                style={{ backgroundColor: colors.primary }}
-                                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-                            >
-                                Speichern
-                            </button>
-                            <button
-                                onClick={() => setIsEditing(false)}
-                                className="px-4 py-2 rounded-md"
-                                style={{ backgroundColor: colors.disabled, color: colors.contentText }}
-                                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
-                                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-                            >
-                                Abbrechen
-                            </button>
-                        </div>
-                    </div>
-                ) : (
-                    <>
-                        <h2 className="text-3xl font-bold mb-4">{task.title}</h2>
-
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                {/* ===== Task Details ===== */}
+                <div className="bg-white rounded-lg shadow p-6 relative">
+                    {isEditing ? (
+                        <div className="space-y-4">
                             <div>
-                                <span className="text-gray-500">Projekt</span>
-                                <div className="font-semibold">{project?.title}</div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Titel
+                                </label>
+                                <input
+                                    type="text"
+                                    value={editTitle}
+                                    onChange={(e) => {
+                                        setEditTitle(e.target.value);
+                                        if (titleError) setTitleError("");
+                                    }}
+                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                                        titleError ? "border-red-500" : "border-gray-300"
+                                    }`}
+                                />
+                                {titleError && (
+                                    <p className="text-red-500 text-sm mt-1">{titleError}</p>
+                                )}
                             </div>
-                            <div>
-                                <span className="text-gray-500">Status</span>
-                                <div className="font-semibold">{statusLabel(task.status)}</div>
-                            </div>
-                            <div>
-                                <span className="text-gray-500">Priorität</span>
-                                <div className="font-semibold">{task.priority}</div>
-                            </div>
-                            <div>
-                                <span className="text-gray-500">Fällig am</span>
-                                <div className="font-semibold">{formatDate(task.dueDate)}</div>
-                            </div>
-                            {task.description && (
-                                <div>
-                                    <span className="text-gray-500">Beschreibung </span>
-                                    <div className="font-semibold">{task.description}</div>
-                                </div>
-                            )}
-                        </div>
 
-                        {user && project?.createdByUserId === user.id && (
-                            <div className="flex justify-end mt-4">
-                                <button
-                                    onClick={handleEdit}
-                                    className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md transition-colors"
-                                    style={{ backgroundColor: colors.disabled, color: colors.contentText }}
-                                    onMouseEnter={(e) => e.currentTarget.style.opacity = '0.8'}
-                                    onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-                                    title="Bearbeiten"
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Priorität
+                                </label>
+                                <select
+                                    value={editPriority}
+                                    onChange={(e) =>
+                                        setEditPriority(e.target.value as "low" | "medium" | "high")
+                                    }
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                 >
-                                    <Edit2 size={16} />
-                                    Bearbeiten
+                                    <option value="low">Niedrig</option>
+                                    <option value="medium">Mittel</option>
+                                    <option value="high">Hoch</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Fälligkeitsdatum
+                                </label>
+                                <input
+                                    type="date"
+                                    value={editDueDate}
+                                    onChange={(e) => {
+                                        setEditDueDate(e.target.value);
+                                        if (dueDateError) setDueDateError("");
+                                    }}
+                                    min={
+                                        task?.startDate > (project?.startDate || "")
+                                            ? task.startDate.split("T")[0]
+                                            : project?.startDate.split("T")[0]
+                                    }
+                                    max={project?.dueDate.split("T")[0]}
+                                    className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                                        dueDateError ? "border-red-500" : "border-gray-300"
+                                    }`}
+                                />
+                                {dueDateError && (
+                                    <p className="text-red-500 text-sm mt-1">{dueDateError}</p>
+                                )}
+                                {project && (
+                                    <p className="text-xs text-gray-500 mt-1">
+                                        Projektfälligkeitsdatum:{" "}
+                                        {new Date(project.dueDate).toLocaleDateString("de-DE")}
+                                    </p>
+                                )}
+                            </div>
+
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Beschreibung
+                                </label>
+                                <textarea
+                                    value={editDescription}
+                                    onChange={(e) => setEditDescription(e.target.value)}
+                                    rows={4}
+                                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                />
+                            </div>
+
+                            <div className="flex gap-2">
+                                <button
+                                    onClick={handleSaveEdit}
+                                    className="px-4 py-2 text-white rounded-md"
+                                    style={{ backgroundColor: colors.primary }}
+                                    onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                                    onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                                >
+                                    Speichern
+                                </button>
+                                <button
+                                    onClick={() => setIsEditing(false)}
+                                    className="px-4 py-2 rounded-md"
+                                    style={{
+                                        backgroundColor: colors.disabled,
+                                        color: colors.contentText,
+                                    }}
+                                    onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.8")}
+                                    onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                                >
+                                    Abbrechen
                                 </button>
                             </div>
-                        )}
-                    </>
-                )}
-            </div>
+                        </div>
+                    ) : (
+                        <>
+                            <h2 className="text-3xl font-bold mb-4">{task.title}</h2>
 
-            {/* ===== Assignees ===== */}
-            <div className="bg-white rounded-lg shadow p-6">
-                <div className="flex justify-between items-center mb-3">
-                    <h3 className="text-lg font-semibold">Zugewiesener Benutzer</h3>
-                    {user && project?.createdByUserId === user.id && (
-                        <button
-                            onClick={() => setIsAssignModalOpen(true)}
-                            className="px-3 py-1 text-sm text-white rounded"
-                            style={{ backgroundColor: colors.primary }}
-                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-                        >
-                            {assignees.length > 0 ? "Benutzer ändern" : "+ Benutzer zuweisen"}
-                        </button>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                                <div>
+                                    <span className="text-gray-500">Projekt</span>
+                                    <div className="font-semibold">{project?.title}</div>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">Status</span>
+                                    <div className="font-semibold">{statusLabel(task.status)}</div>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">Priorität</span>
+                                    <div className="font-semibold">{task.priority}</div>
+                                </div>
+                                <div>
+                                    <span className="text-gray-500">Fällig am</span>
+                                    <div className="font-semibold">{formatDate(task.dueDate)}</div>
+                                </div>
+                                {task.description && (
+                                    <div>
+                                        <span className="text-gray-500">Beschreibung </span>
+                                        <div className="font-semibold">{task.description}</div>
+                                    </div>
+                                )}
+                            </div>
+
+                            {user && project?.createdByUserId === user.id && (
+                                <div className="flex justify-end mt-4">
+                                    <button
+                                        onClick={handleEdit}
+                                        className="flex items-center gap-1 px-3 py-1.5 text-sm rounded-md transition-colors"
+                                        style={{
+                                            backgroundColor: colors.disabled,
+                                            color: colors.contentText,
+                                        }}
+                                        onMouseEnter={(e) =>
+                                            (e.currentTarget.style.opacity = "0.8")
+                                        }
+                                        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                                        title="Bearbeiten"
+                                    >
+                                        <Edit2 size={16} />
+                                        Bearbeiten
+                                    </button>
+                                </div>
+                            )}
+                        </>
                     )}
                 </div>
 
-                {assignees.length > 0 ? (
-                    <ul className="flex flex-wrap gap-2">
-                        {assignees.map((a) => (
-                            <li
-                                key={a.userId}
-                                className="flex items-center gap-2 bg-gray-200 rounded-full px-3 py-1 text-sm"
+                {/* ===== Assignees ===== */}
+                <div className="bg-white rounded-lg shadow p-6">
+                    <div className="flex justify-between items-center mb-3">
+                        <h3 className="text-lg font-semibold">Zugewiesener Benutzer</h3>
+                        {user && project?.createdByUserId === user.id && (
+                            <button
+                                onClick={() => setIsAssignModalOpen(true)}
+                                className="px-3 py-1 text-sm text-white rounded"
+                                style={{ backgroundColor: colors.primary }}
+                                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                             >
-                                <span>
-                                    {a.user.firstName} {a.user.lastName}
-                                </span>
-                                {user && project?.createdByUserId === user.id && (
-                                    <button
-                                        onClick={() => handleUnassignUser(a.userId)}
-                                        className="text-xs hover:underline"
-                                        style={{ color: colors.error }}
-                                    >
-                                        Entfernen
-                                    </button>
-                                )}
-                            </li>
-                        ))}
+                                {assignees.length > 0 ? "Benutzer ändern" : "+ Benutzer zuweisen"}
+                            </button>
+                        )}
+                    </div>
+
+                    {assignees.length > 0 ? (
+                        <ul className="flex flex-wrap gap-2">
+                            {assignees.map((a) => (
+                                <li
+                                    key={a.userId}
+                                    className="flex items-center gap-2 bg-gray-200 rounded-full px-3 py-1 text-sm"
+                                >
+                                    <span>
+                                        {a.user.firstName} {a.user.lastName}
+                                    </span>
+                                    {user && project?.createdByUserId === user.id && (
+                                        <button
+                                            onClick={() => handleUnassignUser(a.userId)}
+                                            className="text-xs hover:underline"
+                                            style={{ color: colors.error }}
+                                        >
+                                            Entfernen
+                                        </button>
+                                    )}
+                                </li>
+                            ))}
                         </ul>
-                ) : (
-                    <p className="text-gray-500 italic">Kein Benutzer zugewiesen</p>
-                )}
-            </div>
-
-            {/* ===== Comments ===== */}
-            <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-xl font-semibold mb-4">Kommentare ({comments.length})</h3>
-
-                <div className="space-y-3 mb-4">
-                    {renderComments(buildCommentTree(comments), projectUsers)}
+                    ) : (
+                        <p className="text-gray-500 italic">Kein Benutzer zugewiesen</p>
+                    )}
                 </div>
 
-                {user && (
-                    <form onSubmit={handleAddComment} className="space-y-2">
-                        <textarea
-                            className="w-full border rounded p-2"
-                            rows={3}
-                            value={newComment}
-                            onChange={(e) => setNewComment(e.target.value)}
-                            placeholder="Kommentar schreiben…"
-                        />
-                        <button
-                            type="submit"
-                            disabled={!newComment.trim() || isSubmittingComment}
-                            className="px-4 py-2 text-white rounded disabled:opacity-50"
-                            style={{ backgroundColor: colors.primary }}
-                            onMouseEnter={(e) => !(!newComment.trim() || isSubmittingComment) && (e.currentTarget.style.opacity = '0.9')}
-                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
-                        >
-                            Kommentar hinzufügen
-                        </button>
-                    </form>
-                )}
-            </div>
-            {/* Delete Modal */}
-            {deleteTargetId !== null && (
-                <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
-                    <div className="bg-white p-6 rounded shadow max-w-sm w-full">
-                        <h3 className="font-semibold mb-2">Kommentar löschen?</h3>
-                        <p className="text-sm mb-4">
-                            Dieser Kommentar und alle Antworten werden gelöscht.
-                        </p>
-                        <div className="flex justify-end gap-2">
-                            <button 
-                                onClick={() => setDeleteTargetId(null)}
-                                className="px-3 py-1 rounded"
-                                style={{ backgroundColor: '#ffffff', color: colors.contentText, border: `1px solid ${colors.border}` }}
-                                onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                                onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
-                            >
-                                Abbrechen
-                            </button>
+                {/* ===== Comments ===== */}
+                <div className="bg-white rounded-lg shadow p-6">
+                    <h3 className="text-xl font-semibold mb-4">Kommentare ({comments.length})</h3>
+
+                    <div className="space-y-3 mb-4">
+                        {renderComments(buildCommentTree(comments), projectUsers)}
+                    </div>
+
+                    {user && (
+                        <form onSubmit={handleAddComment} className="space-y-2">
+                            <textarea
+                                className="w-full border rounded p-2"
+                                rows={3}
+                                value={newComment}
+                                onChange={(e) => setNewComment(e.target.value)}
+                                placeholder="Kommentar schreiben…"
+                            />
                             <button
-                                onClick={handleConfirmDelete}
-                                className="text-white px-3 py-1 rounded"
-                                style={{ backgroundColor: colors.error }}
-                                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                                type="submit"
+                                disabled={!newComment.trim() || isSubmittingComment}
+                                className="px-4 py-2 text-white rounded disabled:opacity-50"
+                                style={{ backgroundColor: colors.primary }}
+                                onMouseEnter={(e) =>
+                                    !(!newComment.trim() || isSubmittingComment) &&
+                                    (e.currentTarget.style.opacity = "0.9")
+                                }
+                                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                             >
-                                Löschen
+                                Kommentar hinzufügen
                             </button>
+                        </form>
+                    )}
+                </div>
+                {/* Delete Modal */}
+                {deleteTargetId !== null && (
+                    <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
+                        <div className="bg-white p-6 rounded shadow max-w-sm w-full">
+                            <h3 className="font-semibold mb-2">Kommentar löschen?</h3>
+                            <p className="text-sm mb-4">
+                                Dieser Kommentar und alle Antworten werden gelöscht.
+                            </p>
+                            <div className="flex justify-end gap-2">
+                                <button
+                                    onClick={() => setDeleteTargetId(null)}
+                                    className="px-3 py-1 rounded"
+                                    style={{
+                                        backgroundColor: "#ffffff",
+                                        color: colors.contentText,
+                                        border: `1px solid ${colors.border}`,
+                                    }}
+                                    onMouseEnter={(e) =>
+                                        (e.currentTarget.style.backgroundColor = colors.hover)
+                                    }
+                                    onMouseLeave={(e) =>
+                                        (e.currentTarget.style.backgroundColor = "#ffffff")
+                                    }
+                                >
+                                    Abbrechen
+                                </button>
+                                <button
+                                    onClick={handleConfirmDelete}
+                                    className="text-white px-3 py-1 rounded"
+                                    style={{ backgroundColor: colors.error }}
+                                    onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                                    onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                                >
+                                    Löschen
+                                </button>
+                            </div>
                         </div>
                     </div>
-                </div>
-            )}
+                )}
 
-            {/* ===== Assign Modal ===== */}
-            <AssignUserModal
-                isOpen={isAssignModalOpen}
-                onClose={() => setIsAssignModalOpen(false)}
-                users={projectUsers}
-                assignees={assignees}
-                onAssign={handleAssignUser}
-                isLoading={isAssigning}
-            />
+                {/* ===== Assign Modal ===== */}
+                <AssignUserModal
+                    isOpen={isAssignModalOpen}
+                    onClose={() => setIsAssignModalOpen(false)}
+                    users={projectUsers}
+                    assignees={assignees}
+                    onAssign={handleAssignUser}
+                    isLoading={isAssigning}
+                />
             </div>
         </div>
     );

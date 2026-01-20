@@ -16,8 +16,8 @@ import DeleteProjectButton from "../components/DeleteProjectButton";
 import { useColor } from "../providers/useColor";
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-const SORT_TITLES  = ["title", "startDate", "dueDate"] as const; 
-type sortType = typeof SORT_TITLES[number];
+const SORT_TITLES = ["title", "startDate", "dueDate"] as const;
+type sortType = (typeof SORT_TITLES)[number];
 
 export default function Projects() {
     const { user } = useAuth();
@@ -27,8 +27,8 @@ export default function Projects() {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
-    const [isModalOpen, setIsModalOpen] = useState(false);    
-    
+    const [isModalOpen, setIsModalOpen] = useState(false);
+
     const [searchTerm, setSearchTerm] = useState<string>("");
     const [sortBy, setSortBy] = useState<sortType>("title");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");

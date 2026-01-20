@@ -1,472 +1,472 @@
 {
-  "info": {
-    "name": "TaskFlow API",
-    "_postman_id": "c3b5c1b0-0000-0000-0000-000000000002",
-    "description": "Collection to test TaskFlow auth, user, project, task, comment and task assignment endpoints.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:5000"
+    "info": {
+        "name": "TaskFlow API",
+        "_postman_id": "c3b5c1b0-0000-0000-0000-000000000002",
+        "description": "Collection to test TaskFlow auth, user, project, task, comment and task assignment endpoints.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
     },
-    {
-      "key": "accessToken",
-      "value": ""
-    },
-    {
-      "key": "userId",
-      "value": ""
-    },
-    {
-      "key": "projectId",
-      "value": ""
-    },
-    {
-      "key": "taskId",
-      "value": ""
-    },
-    {
-      "key": "commentId",
-      "value": ""
-    }
-  ],
-  "item": [
-    {
-      "name": "Auth",
-      "item": [
+    "variable": [
         {
-          "name": "Register",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"Artur\",\n  \"lastName\": \"Test\",\n  \"email\": \"artur@example.com\",\n  \"password\": \"secret123\",\n  \"imageUrl\": \"https://example.com/avatar.png\",\n  \"phoneNumber\": \"123456789\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/register",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "register"]
-            }
-          },
-          "response": []
+            "key": "baseUrl",
+            "value": "http://localhost:5000"
         },
         {
-          "name": "Login (set token & userId)",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res.accessToken) {",
-                  "  pm.collectionVariables.set('accessToken', res.accessToken);",
-                  "}",
-                  "",
-                  "// Try to fetch userId from decoded token later via backend; for now you can set manually",
-                  "// or adjust backend to return user as well.",
-                  ""
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"email\": \"artur@example.com\",\n  \"password\": \"secret123\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/auth/login",
-              "host": ["{{baseUrl}}"],
-              "path": ["auth", "login"]
-            }
-          },
-          "response": []
+            "key": "accessToken",
+            "value": ""
+        },
+        {
+            "key": "userId",
+            "value": ""
+        },
+        {
+            "key": "projectId",
+            "value": ""
+        },
+        {
+            "key": "taskId",
+            "value": ""
+        },
+        {
+            "key": "commentId",
+            "value": ""
         }
-      ]
-    },
-    {
-      "name": "Users",
-      "item": [
+    ],
+    "item": [
         {
-          "name": "Get own profile",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/users/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{userId}}"]
-            }
-          },
-          "response": []
+            "name": "Auth",
+            "item": [
+                {
+                    "name": "Register",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"firstName\": \"Artur\",\n  \"lastName\": \"Test\",\n  \"email\": \"artur@example.com\",\n  \"password\": \"secret123\",\n  \"imageUrl\": \"https://example.com/avatar.png\",\n  \"phoneNumber\": \"123456789\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/register",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["auth", "register"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Login (set token & userId)",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.accessToken) {",
+                                    "  pm.collectionVariables.set('accessToken', res.accessToken);",
+                                    "}",
+                                    "",
+                                    "// Try to fetch userId from decoded token later via backend; for now you can set manually",
+                                    "// or adjust backend to return user as well.",
+                                    ""
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"email\": \"artur@example.com\",\n  \"password\": \"secret123\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/auth/login",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["auth", "login"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
         },
         {
-          "name": "Update own profile",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"firstName\": \"ArturUpdated\",\n  \"lastName\": \"TestUpdated\",\n  \"imageUrl\": \"https://example.com/new-avatar.png\",\n  \"phoneNumber\": \"987654321\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/users/{{userId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{userId}}"]
-            }
-          },
-          "response": []
+            "name": "Users",
+            "item": [
+                {
+                    "name": "Get own profile",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}",
+                                "type": "text"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["users", "{{userId}}"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update own profile",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}",
+                                "type": "text"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"firstName\": \"ArturUpdated\",\n  \"lastName\": \"TestUpdated\",\n  \"imageUrl\": \"https://example.com/new-avatar.png\",\n  \"phoneNumber\": \"987654321\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["users", "{{userId}}"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Projects",
+            "item": [
+                {
+                    "name": "Create project",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.id) {",
+                                    "  pm.collectionVariables.set('projectId', res.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Test Project\",\n  \"startDate\": \"2025-01-01\",\n  \"dueDate\": \"2025-01-31\",\n  \"description\": \"Project for testing\",\n  \"createdByUserId\": {{userId}}\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/projects",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["projects"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get all projects",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/projects",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["projects"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Tasks",
+            "item": [
+                {
+                    "name": "Create task",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.id) {",
+                                    "  pm.collectionVariables.set('taskId', res.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"title\": \"Test Task\",\n  \"description\": \"My first task\",\n  \"status\": \"todo\",\n  \"priority\": \"medium\",\n  \"projectId\": {{projectId}}\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get tasks (all)",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get task by id",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks/{{taskId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks", "{{taskId}}"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Task Assignments",
+            "item": [
+                {
+                    "name": "Assign user to task",
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"userId\": {{userId}}\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks/{{taskId}}/assign",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks", "{{taskId}}", "assign"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get users for task",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks/{{taskId}}/users",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks", "{{taskId}}", "users"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get tasks for user",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/users/{{userId}}/tasks",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["users", "{{userId}}", "tasks"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
+        },
+        {
+            "name": "Comments",
+            "item": [
+                {
+                    "name": "Create comment on task",
+                    "event": [
+                        {
+                            "listen": "test",
+                            "script": {
+                                "type": "text/javascript",
+                                "exec": [
+                                    "const res = pm.response.json();",
+                                    "if (res.id) {",
+                                    "  pm.collectionVariables.set('commentId', res.id);",
+                                    "}"
+                                ]
+                            }
+                        }
+                    ],
+                    "request": {
+                        "method": "POST",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"content\": \"This is a test comment\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks/{{taskId}}/comments",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks", "{{taskId}}", "comments"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Get comments for task",
+                    "request": {
+                        "method": "GET",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/tasks/{{taskId}}/comments",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["tasks", "{{taskId}}", "comments"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Update comment",
+                    "request": {
+                        "method": "PATCH",
+                        "header": [
+                            {
+                                "key": "Content-Type",
+                                "value": "application/json"
+                            },
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "body": {
+                            "mode": "raw",
+                            "raw": "{\n  \"content\": \"Updated test comment\"\n}"
+                        },
+                        "url": {
+                            "raw": "{{baseUrl}}/comments/{{commentId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["comments", "{{commentId}}"]
+                        }
+                    },
+                    "response": []
+                },
+                {
+                    "name": "Delete comment",
+                    "request": {
+                        "method": "DELETE",
+                        "header": [
+                            {
+                                "key": "Authorization",
+                                "value": "{{accessToken}}"
+                            }
+                        ],
+                        "url": {
+                            "raw": "{{baseUrl}}/comments/{{commentId}}",
+                            "host": ["{{baseUrl}}"],
+                            "path": ["comments", "{{commentId}}"]
+                        }
+                    },
+                    "response": []
+                }
+            ]
         }
-      ]
-    },
-    {
-      "name": "Projects",
-      "item": [
-        {
-          "name": "Create project",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res.id) {",
-                  "  pm.collectionVariables.set('projectId', res.id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Test Project\",\n  \"startDate\": \"2025-01-01\",\n  \"dueDate\": \"2025-01-31\",\n  \"description\": \"Project for testing\",\n  \"createdByUserId\": {{userId}}\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/projects",
-              "host": ["{{baseUrl}}"],
-              "path": ["projects"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get all projects",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/projects",
-              "host": ["{{baseUrl}}"],
-              "path": ["projects"]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Tasks",
-      "item": [
-        {
-          "name": "Create task",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res.id) {",
-                  "  pm.collectionVariables.set('taskId', res.id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"title\": \"Test Task\",\n  \"description\": \"My first task\",\n  \"status\": \"todo\",\n  \"priority\": \"medium\",\n  \"projectId\": {{projectId}}\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/tasks",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get tasks (all)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/tasks",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get task by id",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/tasks/{{taskId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks", "{{taskId}}"]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Task Assignments",
-      "item": [
-        {
-          "name": "Assign user to task",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"userId\": {{userId}}\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/tasks/{{taskId}}/assign",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks", "{{taskId}}", "assign"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get users for task",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/tasks/{{taskId}}/users",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks", "{{taskId}}", "users"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get tasks for user",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/users/{{userId}}/tasks",
-              "host": ["{{baseUrl}}"],
-              "path": ["users", "{{userId}}", "tasks"]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Comments",
-      "item": [
-        {
-          "name": "Create comment on task",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "const res = pm.response.json();",
-                  "if (res.id) {",
-                  "  pm.collectionVariables.set('commentId', res.id);",
-                  "}"
-                ]
-              }
-            }
-          ],
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"content\": \"This is a test comment\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/tasks/{{taskId}}/comments",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks", "{{taskId}}", "comments"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Get comments for task",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/tasks/{{taskId}}/comments",
-              "host": ["{{baseUrl}}"],
-              "path": ["tasks", "{{taskId}}", "comments"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Update comment",
-          "request": {
-            "method": "PATCH",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json"
-              },
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"content\": \"Updated test comment\"\n}"
-            },
-            "url": {
-              "raw": "{{baseUrl}}/comments/{{commentId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["comments", "{{commentId}}"]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Delete comment",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "{{accessToken}}"
-              }
-            ],
-            "url": {
-              "raw": "{{baseUrl}}/comments/{{commentId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["comments", "{{commentId}}"]
-            }
-          },
-          "response": []
-        }
-      ]
-    }
-  ]
+    ]
 }

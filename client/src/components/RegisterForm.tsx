@@ -162,8 +162,8 @@ export default function RegisterForm() {
                 type="submit"
                 className="w-full rounded-md px-4 py-2 text-white"
                 style={{ backgroundColor: colors.primary }}
-                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
-                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
                 Registrieren
             </button>

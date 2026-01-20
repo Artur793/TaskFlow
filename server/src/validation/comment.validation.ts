@@ -5,14 +5,14 @@ import { comments } from "../database/schema/comments.schema";
 export const selectCommentSchema = createSelectSchema(comments);
 
 export const createCommentSchema = createInsertSchema(comments, {
-  taskId: z.number().int().positive(), // must be a valid task ID
-  authorUserId: z.number().int().positive(), // must be a valid user ID
-  content: z.string().min(1, "Comment cannot be empty"), // text must not be empty
-  parentCommentId: z.number().int().positive().nullable().optional(),
+    taskId: z.number().int().positive(), // must be a valid task ID
+    authorUserId: z.number().int().positive(), // must be a valid user ID
+    content: z.string().min(1, "Comment cannot be empty"), // text must not be empty
+    parentCommentId: z.number().int().positive().nullable().optional(),
 });
 
 export const updateCommentSchema = z.object({
-  content: z.string().min(1, "Comment cannot be empty"),
+    content: z.string().min(1, "Comment cannot be empty"),
 });
 
 // ------------------------------

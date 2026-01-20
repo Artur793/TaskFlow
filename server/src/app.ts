@@ -13,42 +13,42 @@ import { prepareAuthentication } from "./middleware/auth.middleware";
 import { createRoutes } from "./routes/routes";
 
 export class App {
-  private readonly app: Application;
+    private readonly app: Application;
 
-  constructor(
-    private readonly projectController: CreateProjectController,
-    private readonly authController: AuthController,
-    private readonly userController: UserController,
-    private readonly taskController: TaskController,
-    private readonly commentController: CommentController,
-    private readonly taskAssignmentController: TaskAssignmentController,
-    private readonly projectMembersController: ProjectMembersController,
-  ) {
-    this.app = express();
-    this.registerMiddlewares();
-    this.registerRoutes();
-  }
+    constructor(
+        private readonly projectController: CreateProjectController,
+        private readonly authController: AuthController,
+        private readonly userController: UserController,
+        private readonly taskController: TaskController,
+        private readonly commentController: CommentController,
+        private readonly taskAssignmentController: TaskAssignmentController,
+        private readonly projectMembersController: ProjectMembersController,
+    ) {
+        this.app = express();
+        this.registerMiddlewares();
+        this.registerRoutes();
+    }
 
-  get expressApp(): Application {
-    return this.app;
-  }
+    get expressApp(): Application {
+        return this.app;
+    }
 
-  private registerMiddlewares() {
-    this.app.use(cors());
-    this.app.use(express.json());
-    this.app.use(prepareAuthentication);
-  }
+    private registerMiddlewares() {
+        this.app.use(cors());
+        this.app.use(express.json());
+        this.app.use(prepareAuthentication);
+    }
 
-  private registerRoutes() {
-    const router = createRoutes(
-      this.projectController,
-      this.authController,
-      this.userController,
-      this.taskController,
-      this.commentController,
-      this.taskAssignmentController,
-      this.projectMembersController,
-    );
-    this.app.use(router);
-  }
+    private registerRoutes() {
+        const router = createRoutes(
+            this.projectController,
+            this.authController,
+            this.userController,
+            this.taskController,
+            this.commentController,
+            this.taskAssignmentController,
+            this.projectMembersController,
+        );
+        this.app.use(router);
+    }
 }
