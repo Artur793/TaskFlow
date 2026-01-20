@@ -10,6 +10,7 @@ import Task from './pages/Task';
 import LoginPage from './pages/LoginPage';
 import Team from './pages/Team';
 import ProfilePage from "./pages/ProfilePage";
+import ProjectCalendarPage from "./pages/ProjectCalendar.tsx";
 
 // 1. Eine Komponente zum Schutz von Routen
 const ProtectedRoute = () => {
@@ -42,6 +43,7 @@ export default function App() {
         <Route path="/" element={<Homepage />} />
         <Route path="/projects" element={<Projects />} />
         <Route path="/project/:id" element={<Project />} />
+        <Route path="/project/:id/calendar" element={<ProjectCalendarPage />} />
         <Route path="/tasks" element={<Tasks />} />
         <Route path="/task/:id" element={<Task />} />
         <Route path= "/team" element={<Team />} />
