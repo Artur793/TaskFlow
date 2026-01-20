@@ -1,11 +1,11 @@
 // src/pages/Task.tsx
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { X } from "lucide-react";
+import { X, Edit2 } from "lucide-react";
 
 import { useAuth } from "../providers/useAuth.ts";
 
-import { getTaskById, type Task } from "../api/tasks.api";
+import { getTaskById, updateTask, type Task } from "../api/tasks.api";
 import { getProjectById, type Project } from "../api/projects.api";
 import {
     getCommentsByTask,
@@ -42,6 +42,10 @@ export default function TaskPage() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
+    const [isEditing, setIsEditing] = useState(false);
+    const [editTitle, setEditTitle] = useState("");
+    const [editDescription, setEditDescription] = useState("");
+    const [editPriority, setEditPriority] = useState<"low" | "medium" | "high">("medium");
 
     // Comment form
     const [newComment, setNewComment] = useState("");
@@ -372,6 +376,32 @@ export default function TaskPage() {
         }
     }
 
+    const handleEdit = () => {
+        if (task) {
+            setEditTitle(task.title);
+            setEditDescription(task.description || "");
+            setEditPriority(task.priority);
+            setIsEditing(true);
+        }
+    };
+
+    const handleSaveEdit = async () => {
+        if (!task) return;
+
+        try {
+            const updated = await updateTask(task.id, {
+                title: editTitle,
+                description: editDescription,
+                priority: editPriority,
+            });
+            setTask(updated);
+            setIsEditing(false);
+        } catch (e) {
+            console.error("Failed to update task:", e);
+            setError("Aufgabe konnte nicht aktualisiert werden.");
+        }
+    };
+
     /* -------------------- Comments -------------------- */
 
     async function handleAddComment(e: React.FormEvent) {
@@ -416,37 +446,111 @@ export default function TaskPage() {
             <div className="bg-white rounded-lg shadow p-6 relative">
                 <button
                     onClick={() => navigate(-1)}
-                    className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+                    className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors z-10"
                     title="Schließen"
                 >
                     <X size={20} className="text-gray-600" />
                 </button>
-                <h2 className="text-3xl font-bold mb-2 pr-12">{task.title}</h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                    <div>
-                        <span className="text-gray-500">Projekt</span>
-                        <div className="font-semibold">{project?.title}</div>
-                    </div>
-                    <div>
-                        <span className="text-gray-500">Status</span>
-                        <div className="font-semibold">{statusLabel(task.status)}</div>
-                    </div>
-                    <div>
-                        <span className="text-gray-500">Priorität</span>
-                        <div className="font-semibold">{task.priority}</div>
-                    </div>
-                    <div>
-                        <span className="text-gray-500">Fällig am</span>
-                        <div className="font-semibold">{formatDate(task.dueDate)}</div>
-                    </div>
-                    {task.description && (
+                {isEditing ? (
+                    <div className="space-y-4 pr-12">
                         <div>
-                            <span className="text-gray-500">Beschreibung </span>
-                            <div className="font-semibold">{task.description}</div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Titel
+                            </label>
+                            <input
+                                type="text"
+                                value={editTitle}
+                                onChange={(e) => setEditTitle(e.target.value)}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
                         </div>
-                    )}
-                </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Priorität
+                            </label>
+                            <select
+                                value={editPriority}
+                                onChange={(e) => setEditPriority(e.target.value as "low" | "medium" | "high")}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            >
+                                <option value="low">Niedrig</option>
+                                <option value="medium">Mittel</option>
+                                <option value="high">Hoch</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Beschreibung
+                            </label>
+                            <textarea
+                                value={editDescription}
+                                onChange={(e) => setEditDescription(e.target.value)}
+                                rows={4}
+                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            />
+                        </div>
+
+                        <div className="flex gap-2">
+                            <button
+                                onClick={handleSaveEdit}
+                                className="px-4 py-2 bg-indigo-600 text-white rounded-md hover:bg-indigo-700"
+                            >
+                                Speichern
+                            </button>
+                            <button
+                                onClick={() => setIsEditing(false)}
+                                className="px-4 py-2 bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300"
+                            >
+                                Abbrechen
+                            </button>
+                        </div>
+                    </div>
+                ) : (
+                    <>
+                        <h2 className="text-3xl font-bold mb-4 pr-12">{task.title}</h2>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                            <div>
+                                <span className="text-gray-500">Projekt</span>
+                                <div className="font-semibold">{project?.title}</div>
+                            </div>
+                            <div>
+                                <span className="text-gray-500">Status</span>
+                                <div className="font-semibold">{statusLabel(task.status)}</div>
+                            </div>
+                            <div>
+                                <span className="text-gray-500">Priorität</span>
+                                <div className="font-semibold">{task.priority}</div>
+                            </div>
+                            <div>
+                                <span className="text-gray-500">Fällig am</span>
+                                <div className="font-semibold">{formatDate(task.dueDate)}</div>
+                            </div>
+                            {task.description && (
+                                <div>
+                                    <span className="text-gray-500">Beschreibung </span>
+                                    <div className="font-semibold">{task.description}</div>
+                                </div>
+                            )}
+                        </div>
+
+                        {user && project?.createdByUserId === user.id && (
+                            <div className="flex justify-end mt-4">
+                                <button
+                                    onClick={handleEdit}
+                                    className="flex items-center gap-1 px-3 py-1.5 text-sm bg-gray-100 hover:bg-gray-200 rounded-md transition-colors"
+                                    title="Bearbeiten"
+                                >
+                                    <Edit2 size={16} />
+                                    Bearbeiten
+                                </button>
+                            </div>
+                        )}
+                    </>
+                )}
             </div>
 
             {/* ===== Assignees ===== */}
@@ -483,7 +587,7 @@ export default function TaskPage() {
                                 )}
                             </li>
                         ))}
-                    </ul>
+                        </ul>
                 ) : (
                     <p className="text-gray-500 italic">Kein Benutzer zugewiesen</p>
                 )}
