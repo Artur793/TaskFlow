@@ -1,7 +1,7 @@
 // src/pages/Project.tsx
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { Users, Calendar, CheckSquare } from "lucide-react";
+import { useParams, Link, useNavigate } from "react-router-dom";
+import { Users, Calendar, CheckSquare, X } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
 import TaskFormModal, { type TaskFormData } from "../components/TaskFormModal";
@@ -15,6 +15,7 @@ import { getProjectMembers, type ProjectMember } from "../api/projectMembers.api
 
 export default function ProjectPage() {
     const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
     const { user } = useAuth();
 
     const [project, setProject] = useState<Project | null>(null);
@@ -172,6 +173,7 @@ export default function ProjectPage() {
                         key={project.tasks.length}
                         onTaskUpdate={handleTaskStatusChange}
                         onTaskDelete={handleTaskDeleted}
+                        isAdmin={user?.id === project.createdByUserId}
                     />
                 )}
             </div>

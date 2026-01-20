@@ -18,10 +18,12 @@ function TaskCard({
     task,
     onDelete,
     isOverlay = false,
+    showDelete = true,
 }: {
     task: Task;
     onDelete?: (id: number) => void;
     isOverlay?: boolean;
+    showDelete?: boolean;
 }) {
     const priorityColor =
         task.priority === "high"
@@ -39,8 +41,8 @@ function TaskCard({
                     {task.title}
                 </span>
 
-                {/* Delete Button nur anzeigen wenn onDelete existiert (im Overlay brauchen wir ihn z.B. nicht zwingend funktional) */}
-                {onDelete && (
+                {/* Delete Button nur anzeigen wenn onDelete existiert und showDelete true ist */}
+                {onDelete && showDelete && (
                     <DeleteTaskButton
                         taskId={task.id}
                         taskTitle={task.title}
@@ -71,7 +73,7 @@ function TaskCard({
 }
 
 // --- 2. Draggable Wrapper ---
-function DraggableTaskCard({ task, onDelete }: { task: Task; onDelete: (id: number) => void }) {
+function DraggableTaskCard({ task, onDelete, showDelete = true }: { task: Task; onDelete: (id: number) => void; showDelete?: boolean }) {
     const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
         id: `task-${task.id}`,
         data: { task },
@@ -85,7 +87,7 @@ function DraggableTaskCard({ task, onDelete }: { task: Task; onDelete: (id: numb
     // Rendern der TaskCard mit Drag-and-Drop-Funktionalität
     return (
         <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
-            <TaskCard task={task} onDelete={onDelete} />
+            <TaskCard task={task} onDelete={onDelete} showDelete={showDelete} />
         </div>
     );
 }
@@ -96,11 +98,13 @@ function TaskColumn({
     title,
     tasks,
     onDeleteTask,
+    showDelete = true,
 }: {
     status: "todo" | "in_progress" | "done";
     title: string;
     tasks: Task[];
     onDeleteTask: (id: number) => void;
+    showDelete?: boolean;
 }) {
     const { setNodeRef, isOver } = useDroppable({
         id: status,
@@ -130,7 +134,7 @@ function TaskColumn({
             </div>
             <div className="space-y-1 p-3">
                 {tasks.map((task) => (
-                    <DraggableTaskCard key={task.id} task={task} onDelete={onDeleteTask} />
+                    <DraggableTaskCard key={task.id} task={task} onDelete={onDeleteTask} showDelete={showDelete} />
                 ))}
                 {tasks.length === 0 && (
                     <div className="h-64 rounded-lg flex items-center justify-center text-gray-400 text-sm italic">
@@ -148,12 +152,14 @@ interface ProjectKanbanBoardProps {
     projectId: number;
     onTaskUpdate: (taskId: number, newStatus: "todo" | "in_progress" | "done") => void;
     onTaskDelete?: (taskId: number) => void;
+    isAdmin?: boolean;
 }
 
 export default function ProjectKanbanBoard({
     initialTasks,
     onTaskUpdate,
     onTaskDelete,
+    isAdmin = false,
 }: ProjectKanbanBoardProps) {
     const [tasks, setTasks] = useState<Task[]>(initialTasks);
     const [activeTask, setActiveTask] = useState<Task | null>(null);
@@ -216,18 +222,21 @@ export default function ProjectKanbanBoard({
                     title="Zu erledigen"
                     tasks={todoTasks}
                     onDeleteTask={handleTaskDelete}
+                    showDelete={isAdmin}
                 />
                 <TaskColumn
                     status="in_progress"
                     title="In Bearbeitung"
                     tasks={inProgressTasks}
                     onDeleteTask={handleTaskDelete}
+                    showDelete={isAdmin}
                 />
                 <TaskColumn
                     status="done"
                     title="Erledigt"
                     tasks={doneTasks}
                     onDeleteTask={handleTaskDelete}
+                    showDelete={isAdmin}
                 />
             </div>
 

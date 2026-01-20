@@ -1,6 +1,7 @@
 // src/pages/Task.tsx
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
+import { X } from "lucide-react";
 
 import { useAuth } from "../providers/useAuth.ts";
 
@@ -26,6 +27,7 @@ import AssignUserModal from "../components/AssignUserModal";
 
 export default function TaskPage() {
     const { id } = useParams<{ id: string }>();
+    const navigate = useNavigate();
     const taskId = Number(id);
     const { user } = useAuth();
 
@@ -411,8 +413,15 @@ export default function TaskPage() {
     return (
         <div className="space-y-8 p-6 max-w-4xl mx-auto">
             {/* ===== Task Details ===== */}
-            <div className="bg-white rounded-lg shadow p-6">
-                <h2 className="text-3xl font-bold mb-2">{task.title}</h2>
+            <div className="bg-white rounded-lg shadow p-6 relative">
+                <button
+                    onClick={() => navigate(-1)}
+                    className="absolute top-4 right-4 p-2 hover:bg-gray-100 rounded-full transition-colors"
+                    title="Schließen"
+                >
+                    <X size={20} className="text-gray-600" />
+                </button>
+                <h2 className="text-3xl font-bold mb-2 pr-12">{task.title}</h2>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                     <div>
@@ -444,12 +453,14 @@ export default function TaskPage() {
             <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex justify-between items-center mb-3">
                     <h3 className="text-lg font-semibold">Zugewiesener Benutzer</h3>
-                    <button
-                        onClick={() => setIsAssignModalOpen(true)}
-                        className="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700"
-                    >
-                        {assignees.length > 0 ? "Benutzer ändern" : "+ Benutzer zuweisen"}
-                    </button>
+                    {user && project?.createdByUserId === user.id && (
+                        <button
+                            onClick={() => setIsAssignModalOpen(true)}
+                            className="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700"
+                        >
+                            {assignees.length > 0 ? "Benutzer ändern" : "+ Benutzer zuweisen"}
+                        </button>
+                    )}
                 </div>
 
                 {assignees.length > 0 ? (
@@ -462,12 +473,14 @@ export default function TaskPage() {
                                 <span>
                                     {a.user.firstName} {a.user.lastName}
                                 </span>
-                                <button
-                                    onClick={() => handleUnassignUser(a.userId)}
-                                    className="text-xs text-red-600 hover:underline"
-                                >
-                                    Entfernen
-                                </button>
+                                {user && project?.createdByUserId === user.id && (
+                                    <button
+                                        onClick={() => handleUnassignUser(a.userId)}
+                                        className="text-xs text-red-600 hover:underline"
+                                    >
+                                        Entfernen
+                                    </button>
+                                )}
                             </li>
                         ))}
                     </ul>
