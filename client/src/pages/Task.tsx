@@ -10,7 +10,9 @@ import {
     getCommentsByTask,
     createComment,
     //replyToComment,
-    type Comment, deleteComment,updateComment
+    type Comment,
+    deleteComment,
+    updateComment,
 } from "../api/comments.api";
 import {
     getUsersForTask,
@@ -19,7 +21,7 @@ import {
     type TaskAssignmentUser,
 } from "../api/taskAssignments.api";
 import { getUsersForProject } from "../api/projects.api.ts";
-import { type User } from "../providers/AuthProvider.tsx"
+import { type User } from "../providers/AuthProvider.tsx";
 import AssignUserModal from "../components/AssignUserModal";
 
 export default function TaskPage() {
@@ -48,12 +50,10 @@ export default function TaskPage() {
     const [replyTo, setReplyTo] = useState<number | null>(null);
     const [replyText, setReplyText] = useState("");
 
-    const [editingCommentId , setEditingCommentId] = useState<number | null>(null);
+    const [editingCommentId, setEditingCommentId] = useState<number | null>(null);
     const [editText, setEditText] = useState("");
 
     const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
-
-
 
     /* -------------------- Helpers -------------------- */
 
@@ -73,12 +73,12 @@ export default function TaskPage() {
         const map = new Map<number, Comment>();
         const roots: Comment[] = [];
 
-        comments.forEach(c => {
+        comments.forEach((c) => {
             c.replies = [];
             map.set(c.id, c);
         });
 
-        comments.forEach(c => {
+        comments.forEach((c) => {
             if (c.parentCommentId) {
                 map.get(c.parentCommentId)?.replies?.push(c);
             } else {
@@ -94,43 +94,26 @@ export default function TaskPage() {
         return `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
     }
     // Hilfe Funktion zum delete Comment und replies
-    function removeCommentWithReplies(
-        comments: Comment[],
-        deletedId: number
-    ): Comment[] {
+    function removeCommentWithReplies(comments: Comment[], deletedId: number): Comment[] {
         const idsToDelete = new Set<number>();
 
         function collect(id: number) {
             idsToDelete.add(id);
-            comments
-                .filter(c => c.parentCommentId === id)
-                .forEach(c => collect(c.id));
+            comments.filter((c) => c.parentCommentId === id).forEach((c) => collect(c.id));
         }
 
         collect(deletedId);
 
-        return comments.filter(c => !idsToDelete.has(c.id));
+        return comments.filter((c) => !idsToDelete.has(c.id));
     }
 
-
-    function renderComments(
-        comments: Comment[],
-        projectUsers: User[],
-        depth = 0
-    ) {
+    function renderComments(comments: Comment[], projectUsers: User[], depth = 0) {
         return comments.map((c) => {
-            const author = projectUsers.find(
-                (u) => u.id === c.authorUserId
-            );
+            const author = projectUsers.find((u) => u.id === c.authorUserId);
 
             return (
-                <div
-                    key={c.id}
-                    style={{ marginLeft: depth * 24 }}
-                    className="mt-3"
-                >
+                <div key={c.id} style={{ marginLeft: depth * 24 }} className="mt-3">
                     <div className="flex gap-3 bg-gray-100 rounded-lg p-4 border border-gray-200">
-
                         {/* Avatar */}
                         <div className="flex-shrink-0">
                             {author?.imageUrl ? (
@@ -141,10 +124,7 @@ export default function TaskPage() {
                                 />
                             ) : (
                                 <div className="w-10 h-10 rounded-full bg-gray-300 flex items-center justify-center text-sm font-semibold text-gray-700">
-                                    {getInitials(
-                                        author?.firstName,
-                                        author?.lastName
-                                    )}
+                                    {getInitials(author?.firstName, author?.lastName)}
                                 </div>
                             )}
                         </div>
@@ -153,34 +133,37 @@ export default function TaskPage() {
                         <div className="flex-1">
                             {/* Header */}
                             <div className="flex items-center justify-between mb-1">
-                            <span className="text-sm font-semibold text-gray-900">
-                                {author
-                                    ? `${author.firstName} ${author.lastName}`
-                                    : "Unbekannter Benutzer"}
-                            </span>
+                                <span className="text-sm font-semibold text-gray-900">
+                                    {author
+                                        ? `${author.firstName} ${author.lastName}`
+                                        : "Unbekannter Benutzer"}
+                                </span>
                                 <span className="text-xs text-gray-500">
-                                {formatDate(c.createdAt)}
-                            </span>
+                                    {formatDate(c.createdAt)}
+                                </span>
                             </div>
 
                             {/* Content */}
-                            { editingCommentId === c.id ?(
+                            {editingCommentId === c.id ? (
                                 <form
                                     className="mt-2 space-y-2"
-                                    onSubmit={async (e) =>{
+                                    onSubmit={async (e) => {
                                         e.preventDefault();
                                         if (!editText.trim()) return;
                                         try {
-                                            const updated = await updateComment(c.id, editText.trim());
+                                            const updated = await updateComment(
+                                                c.id,
+                                                editText.trim(),
+                                            );
                                             setComments((prev) =>
-                                                prev.map((x) => (x.id === c.id ? updated : x))
-                                            )
+                                                prev.map((x) => (x.id === c.id ? updated : x)),
+                                            );
 
                                             setEditingCommentId(null);
                                             setEditText("");
                                         } catch (error) {
                                             console.error("update failed:", error);
-                                            alert("Kommentar konnte nicht gespeichert werden")
+                                            alert("Kommentar konnte nicht gespeichert werden");
                                         }
                                     }}
                                 >
@@ -195,7 +178,7 @@ export default function TaskPage() {
                                             type="submit"
                                             className="text-xs bg-indigo-600 px-3 py-1 rounded"
                                         >
-                                           speichern
+                                            speichern
                                         </button>
 
                                         <button
@@ -205,53 +188,46 @@ export default function TaskPage() {
                                         >
                                             Abbrechen
                                         </button>
-
                                     </div>
                                 </form>
                             ) : (
                                 <p className="text-sm text-gray-700 whitespace-pre-line">
-                                {c.content}
+                                    {c.content}
                                 </p>
                             )}
 
-
                             {/* 🔹 Antworten Button */}
 
-                                <div className="flex gap-3 mt-2 text-xs">
-                                    {user && (
+                            <div className="flex gap-3 mt-2 text-xs">
+                                {user && (
+                                    <button
+                                        onClick={() => setReplyTo(c.id)}
+                                        className="text-xs text-indigo-600 mt-2 hover:underline"
+                                    >
+                                        Antworten
+                                    </button>
+                                )}
+
+                                {user?.id === c.authorUserId && (
+                                    <>
                                         <button
-                                            onClick={() => setReplyTo(c.id)}
+                                            onClick={() => {
+                                                setEditingCommentId(c.id);
+                                                setEditText(c.content);
+                                            }}
                                             className="text-xs text-indigo-600 mt-2 hover:underline"
                                         >
-                                            Antworten
+                                            Bearbeiten
                                         </button>
-                                    )}
-
-                                    {user?.id === c.authorUserId && (
-                                        <>
-                                            <button
-                                                onClick={() => {
-                                                    setEditingCommentId(c.id)
-                                                    setEditText(c.content)
-                                                }}
-                                                className="text-xs text-indigo-600 mt-2 hover:underline"
-                                            >
-                                                Bearbeiten
-                                            </button>
-                                            <button
-                                                onClick={ () =>
-                                                    setDeleteTargetId(c.id)
-                                                }
-                                                className="text-red-600 mt-2 hover:underline"
-                                            >
-                                                Löschen
-                                            </button>
-                                        </>
-
-                                    )}
-
-                                </div>
-
+                                        <button
+                                            onClick={() => setDeleteTargetId(c.id)}
+                                            className="text-red-600 mt-2 hover:underline"
+                                        >
+                                            Löschen
+                                        </button>
+                                    </>
+                                )}
+                            </div>
 
                             {/* 🔹 Inline Reply Form */}
                             {replyTo === c.id && (
@@ -272,15 +248,13 @@ export default function TaskPage() {
                                         setReplyTo(null);
                                     }}
                                 >
-                                <textarea
-                                    className="w-full border rounded p-2 text-sm"
-                                    rows={2}
-                                    value={replyText}
-                                    onChange={(e) =>
-                                        setReplyText(e.target.value)
-                                    }
-                                    placeholder="Antwort schreiben…"
-                                />
+                                    <textarea
+                                        className="w-full border rounded p-2 text-sm"
+                                        rows={2}
+                                        value={replyText}
+                                        onChange={(e) => setReplyText(e.target.value)}
+                                        placeholder="Antwort schreiben…"
+                                    />
                                     <div className="flex gap-2">
                                         <button
                                             type="submit"
@@ -307,20 +281,13 @@ export default function TaskPage() {
                     {/* 🔹 Replies rekursiv */}
                     {c.replies && c.replies.length > 0 && (
                         <div className="mt-2">
-                            {renderComments(
-                                c.replies,
-                                projectUsers,
-                                depth + 1
-                            )}
+                            {renderComments(c.replies, projectUsers, depth + 1)}
                         </div>
                     )}
                 </div>
             );
         });
     }
-
-
-
 
     /* -------------------- Load data -------------------- */
 
@@ -335,17 +302,13 @@ export default function TaskPage() {
                 const taskData = await getTaskById(taskId);
                 setTask(taskData);
 
-                const [
-                    projectData,
-                    commentsData,
-                    assigneesData,
-                    projectUsersData,
-                ] = await Promise.all([
-                    getProjectById(taskData.projectId),
-                    getCommentsByTask(taskId),
-                    getUsersForTask(taskId),
-                    getUsersForProject(taskData.projectId),
-                ]);
+                const [projectData, commentsData, assigneesData, projectUsersData] =
+                    await Promise.all([
+                        getProjectById(taskData.projectId),
+                        getCommentsByTask(taskId),
+                        getUsersForTask(taskId),
+                        getUsersForProject(taskData.projectId),
+                    ]);
 
                 setProject(projectData);
                 setComments(commentsData);
@@ -366,6 +329,20 @@ export default function TaskPage() {
 
     async function handleAssignUser(userId: number) {
         if (!task) return;
+        
+        // Check if there's already an assignee
+        if (assignees.length > 0) {
+            // Unassign the current user first
+            const currentAssignee = assignees[0];
+            try {
+                await unassignUserFromTask(task.id, currentAssignee.userId);
+            } catch (e) {
+                console.error("Failed to unassign current user:", e);
+                setError("Fehler beim Entfernen der aktuellen Zuweisung.");
+                return;
+            }
+        }
+        
         setIsAssigning(true);
 
         try {
@@ -386,9 +363,7 @@ export default function TaskPage() {
 
         try {
             await unassignUserFromTask(task.id, userId);
-            setAssignees((prev) =>
-                prev.filter((a) => a.userId !== userId)
-            );
+            setAssignees((prev) => prev.filter((a) => a.userId !== userId));
         } catch (e) {
             console.error(e);
             setError("Zuweisung konnte nicht entfernt werden.");
@@ -422,19 +397,14 @@ export default function TaskPage() {
         if (deleteTargetId === null) return;
 
         await deleteComment(deleteTargetId);
-        setComments((prev) =>
-            removeCommentWithReplies(prev, deleteTargetId)
-        );
+        setComments((prev) => removeCommentWithReplies(prev, deleteTargetId));
         setDeleteTargetId(null);
-
     }
-
 
     /* -------------------- Render states -------------------- */
 
     if (loading) return <div className="p-8">Lade Aufgabe…</div>;
-    if (error || !task)
-        return <div className="p-8 text-red-600">{error}</div>;
+    if (error || !task) return <div className="p-8 text-red-600">{error}</div>;
 
     /* -------------------- Render -------------------- */
 
@@ -468,18 +438,17 @@ export default function TaskPage() {
                         </div>
                     )}
                 </div>
-
             </div>
 
             {/* ===== Assignees ===== */}
             <div className="bg-white rounded-lg shadow p-6">
                 <div className="flex justify-between items-center mb-3">
-                    <h3 className="text-lg font-semibold">Zugewiesene Benutzer</h3>
+                    <h3 className="text-lg font-semibold">Zugewiesener Benutzer</h3>
                     <button
                         onClick={() => setIsAssignModalOpen(true)}
                         className="px-3 py-1 text-sm bg-indigo-600 text-white rounded hover:bg-indigo-700"
                     >
-                        + Benutzer zuweisen
+                        {assignees.length > 0 ? "Benutzer ändern" : "+ Benutzer zuweisen"}
                     </button>
                 </div>
 
@@ -490,9 +459,9 @@ export default function TaskPage() {
                                 key={a.userId}
                                 className="flex items-center gap-2 bg-gray-200 rounded-full px-3 py-1 text-sm"
                             >
-                <span>
-                  {a.user.firstName} {a.user.lastName}
-                </span>
+                                <span>
+                                    {a.user.firstName} {a.user.lastName}
+                                </span>
                                 <button
                                     onClick={() => handleUnassignUser(a.userId)}
                                     className="text-xs text-red-600 hover:underline"
@@ -503,23 +472,16 @@ export default function TaskPage() {
                         ))}
                     </ul>
                 ) : (
-                    <p className="text-gray-500 italic">
-                        Keine Benutzer zugewiesen
-                    </p>
+                    <p className="text-gray-500 italic">Kein Benutzer zugewiesen</p>
                 )}
             </div>
 
             {/* ===== Comments ===== */}
             <div className="bg-white rounded-lg shadow p-6">
-                <h3 className="text-xl font-semibold mb-4">
-                    Kommentare ({comments.length})
-                </h3>
+                <h3 className="text-xl font-semibold mb-4">Kommentare ({comments.length})</h3>
 
                 <div className="space-y-3 mb-4">
-                    {renderComments(
-                        buildCommentTree(comments),
-                        projectUsers
-                    )}
+                    {renderComments(buildCommentTree(comments), projectUsers)}
                 </div>
 
                 {user && (
@@ -545,18 +507,12 @@ export default function TaskPage() {
             {deleteTargetId !== null && (
                 <div className="fixed inset-0 bg-black/40 flex items-center justify-center">
                     <div className="bg-white p-6 rounded shadow max-w-sm w-full">
-                        <h3 className="font-semibold mb-2">
-                            Kommentar löschen?
-                        </h3>
+                        <h3 className="font-semibold mb-2">Kommentar löschen?</h3>
                         <p className="text-sm mb-4">
                             Dieser Kommentar und alle Antworten werden gelöscht.
                         </p>
                         <div className="flex justify-end gap-2">
-                            <button
-                                onClick={() => setDeleteTargetId(null)}
-                            >
-                                Abbrechen
-                            </button>
+                            <button onClick={() => setDeleteTargetId(null)}>Abbrechen</button>
                             <button
                                 onClick={handleConfirmDelete}
                                 className="bg-red-600 text-white px-3 py-1 rounded"

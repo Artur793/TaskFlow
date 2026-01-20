@@ -14,179 +14,184 @@ import { createTask } from "../api/tasks.api";
 import { getProjectMembers, type ProjectMember } from "../api/projectMembers.api";
 
 export default function ProjectPage() {
-  const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
+    const { id } = useParams<{ id: string }>();
+    const { user } = useAuth();
 
-  const [project, setProject] = useState<Project | null>(null);
-  const [members, setMembers] = useState<ProjectMember[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  
-  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
-  const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
+    const [project, setProject] = useState<Project | null>(null);
+    const [members, setMembers] = useState<ProjectMember[]>([]);
+    const [isLoading, setIsLoading] = useState(true);
+    const [error, setError] = useState<string | null>(null);
 
-  // -----------------------------
-  // Load Data
-  // -----------------------------
-  const loadData = async () => {
-    if (!id) return;
-    try {
-      const [projectData, membersData] = await Promise.all([
-        getProjectById(Number(id)),
-        getProjectMembers(Number(id))
-      ]);
-      
-      setProject(projectData);
-      setMembers(membersData);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+    const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
 
-  useEffect(() => {
-    loadData();
-  }, [id]);
+    // -----------------------------
+    // Load Data
+    // -----------------------------
+    const loadData = async () => {
+        if (!id) return;
+        try {
+            const [projectData, membersData] = await Promise.all([
+                getProjectById(Number(id)),
+                getProjectMembers(Number(id)),
+            ]);
 
-  const handleMemberChanged = async () => {
-    if(!id) return;
-    const updatedMembers = await getProjectMembers(Number(id));
-    setMembers(updatedMembers);
-  };
+            setProject(projectData);
+            setMembers(membersData);
+        } catch (err) {
+            setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
-  const handleCreateTask = async (formData: TaskFormData) => {
-    if (!project) return;
+    useEffect(() => {
+        loadData();
+    }, [id]);
 
-    try {
-      const newTask = await createTask({
-        ...formData,
-        projectId: project.id,
-      });
+    const handleMemberChanged = async () => {
+        if (!id) return;
+        const updatedMembers = await getProjectMembers(Number(id));
+        setMembers(updatedMembers);
+    };
 
-      setProject((prev) =>
-        prev ? { ...prev, tasks: [...(prev.tasks ?? []), newTask] } : prev
-      );
+    const handleCreateTask = async (formData: TaskFormData) => {
+        if (!project) return;
 
-      setIsTaskModalOpen(false);
-    } catch (err) {
-      console.error(err);
-      alert("Aufgabe konnte nicht erstellt werden.");
-    }
-  };
+        try {
+            const newTask = await createTask({
+                ...formData,
+                projectId: project.id,
+            });
 
-  const handleTaskStatusChange = (taskId: number, newStatus: "todo" | "in_progress" | "done") => {
-    setProject((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        tasks: prev.tasks?.map((t) => 
-          t.id === taskId ? { ...t, status: newStatus } : t
-        ),
-      };
-    });
-  };
+            setProject((prev) =>
+                prev ? { ...prev, tasks: [...(prev.tasks ?? []), newTask] } : prev,
+            );
 
-  const handleTaskDeleted = (deletedTaskId: number) => {
-    setProject((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        tasks: prev.tasks?.filter((t) => t.id !== deletedTaskId) ?? [],
-      };
-    });
-  };
+            setIsTaskModalOpen(false);
+        } catch (err) {
+            console.error(err);
+            alert("Aufgabe konnte nicht erstellt werden.");
+        }
+    };
 
-  if (isLoading) return <div className="p-8 text-center text-gray-500">Lade Projekt...</div>;
-  if (error || !project) return <div className="p-8 text-center text-red-600">Fehler: {error ?? "Projekt nicht gefunden"}</div>;
+    const handleTaskStatusChange = (taskId: number, newStatus: "todo" | "in_progress" | "done") => {
+        setProject((prev) => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                tasks: prev.tasks?.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)),
+            };
+        });
+    };
 
-  return (
-    <div className="space-y-8 p-6 max-w-7xl mx-auto">
-      {/* Header Bereich */}
-      <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
-          <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
-          
-          { /* Projekt Mitglieder & Fälligkeitsdatum */ }
-          <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
-             <div className="flex items-center gap-1">
-                <Users size={16} />
-                <Link to="/team"
-                  className="hover:text-indigo-800 font-medium">
-                  <span>{members.length} Mitglieder</span>
-                </Link>
-             </div>
-             <div className="flex items-center gap-1">
-                <Calendar size={16} />
-                <span>Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}</span>
-             </div>
-             <div className="flex items-center gap-1">
-                <CheckSquare size={16} />
-                <span>
-                  {project.tasks?.length ?? 0} {project.tasks?.length === 1 ? "Aufgabe" : "Aufgaben"}
-                </span>
-              </div>
-          </div>
+    const handleTaskDeleted = (deletedTaskId: number) => {
+        setProject((prev) => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                tasks: prev.tasks?.filter((t) => t.id !== deletedTaskId) ?? [],
+            };
+        });
+    };
+
+    if (isLoading) return <div className="p-8 text-center text-gray-500">Lade Projekt...</div>;
+    if (error || !project)
+        return (
+            <div className="p-8 text-center text-red-600">
+                Fehler: {error ?? "Projekt nicht gefunden"}
+            </div>
+        );
+
+    return (
+        <div className="space-y-8 p-6 max-w-7xl mx-auto">
+            {/* Header Bereich */}
+            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                <div>
+                    <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
+                    <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
+
+                    {/* Projekt Mitglieder & Fälligkeitsdatum */}
+                    <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
+                        <div className="flex items-center gap-1">
+                            <Users size={16} />
+                            <Link to="/team" className="hover:text-indigo-800 font-medium">
+                                <span>{members.length} Mitglieder</span>
+                            </Link>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <Calendar size={16} />
+                            <span>
+                                Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}
+                            </span>
+                        </div>
+                        <div className="flex items-center gap-1">
+                            <CheckSquare size={16} />
+                            <span>
+                                {project.tasks?.length ?? 0}{" "}
+                                {project.tasks?.length === 1 ? "Aufgabe" : "Aufgaben"}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Action Buttons */}
+                {user?.id === project.createdByUserId && (
+                    <div className="flex flex-wrap gap-3">
+                        <button
+                            onClick={() => setIsAddMemberModalOpen(true)}
+                            className="cursor-pointer px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition shadow-sm flex items-center gap-2"
+                        >
+                            <Users size={18} />
+                            <span>Team verwalten</span>
+                        </button>
+
+                        <button
+                            onClick={() => setIsTaskModalOpen(true)}
+                            className="cursor-pointer px-4 py-2 bg-[#00565a] text-white rounded-lg hover:bg-[#004144] transition shadow-sm flex items-center gap-2"
+                        >
+                            <CheckSquare size={18} />
+                            <span>Aufgabe erstellen</span>
+                        </button>
+
+                        <DeleteProjectButton
+                            projectId={project.id}
+                            projectName={project.title}
+                            redirectAfterDelete={true}
+                        />
+                    </div>
+                )}
+            </div>
+
+            {/* Kanban Board Bereich */}
+            <div className="mt-8">
+                {project.tasks && (
+                    <ProjectKanbanBoard
+                        initialTasks={project.tasks}
+                        projectId={project.id}
+                        key={project.tasks.length}
+                        onTaskUpdate={handleTaskStatusChange}
+                        onTaskDelete={handleTaskDeleted}
+                    />
+                )}
+            </div>
+
+            {/* Modals */}
+            <TaskFormModal
+                isOpen={isTaskModalOpen}
+                onClose={() => setIsTaskModalOpen(false)}
+                onSubmit={handleCreateTask}
+                projectStartDate={project.startDate}
+                projectDueDate={project.dueDate}
+            />
+
+            <AddMemberModal
+                isOpen={isAddMemberModalOpen}
+                onClose={() => setIsAddMemberModalOpen(false)}
+                projectId={project!.id}
+                currentMembers={members}
+                onMemberChanged={handleMemberChanged}
+            />
         </div>
-
-        {/* Action Buttons */}
-        {user?.id === project.createdByUserId && (
-          <div className="flex flex-wrap gap-3">
-             <button
-               onClick={() => setIsAddMemberModalOpen(true)}
-               className="cursor-pointer px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition shadow-sm flex items-center gap-2"
-            >
-               <Users size={18} />
-               <span>Team verwalten</span>
-            </button>
-
-            <button
-              onClick={() => setIsTaskModalOpen(true)}
-              className="cursor-pointer px-4 py-2 bg-[#00565a] text-white rounded-lg hover:bg-[#004144] transition shadow-sm flex items-center gap-2"
-            >
-              <CheckSquare size={18} />
-              <span>Aufgabe erstellen</span>
-            </button>
-
-            <DeleteProjectButton
-              projectId={project.id}
-              projectName={project.title}
-              redirectAfterDelete={true}
-            />
-          </div>
-        )}
-      </div>
-
-      {/* Kanban Board Bereich */}
-      <div className="mt-8">
-        {project.tasks && (
-            <ProjectKanbanBoard 
-                initialTasks={project.tasks} 
-                projectId={project.id}
-                key={project.tasks.length}
-                onTaskUpdate={handleTaskStatusChange}
-                onTaskDelete={handleTaskDeleted} 
-            />
-        )}
-      </div>
-
-      {/* Modals */}
-      <TaskFormModal
-        isOpen={isTaskModalOpen}
-        onClose={() => setIsTaskModalOpen(false)}
-        onSubmit={handleCreateTask}
-        projectStartDate={project.startDate}
-        projectDueDate={project.dueDate}
-      />
-
-      <AddMemberModal
-        isOpen={isAddMemberModalOpen}
-        onClose={() => setIsAddMemberModalOpen(false)}
-        projectId={project!.id}
-        currentMembers={members}
-        onMemberChanged={handleMemberChanged}
-      />
-    </div>
-  );
+    );
 }
