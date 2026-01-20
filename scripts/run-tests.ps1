@@ -10,7 +10,7 @@ if ($IsWindows) {
     npm run test:integration
     npm run test:unit
     Set-Location ..
-    docker-compose -f docker-compose.test.yml down
+    docker-compose -f docker-compose.test.yml down -v --remove-orphans
 } else {
     Write-Host "Running on Linux/Mac"
 
@@ -22,5 +22,5 @@ if ($IsWindows) {
     npm run test:integration
     npm run test:unit
     Set-Location ..
-    docker-compose -f docker-compose.test.yml down
+    docker-compose -f docker-compose.test.yml down -v --remove-orphans
 }

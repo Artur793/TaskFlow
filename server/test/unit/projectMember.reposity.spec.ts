@@ -64,10 +64,7 @@ describe("ProjectMemberRepository (unit)", () => {
 
       expect(db.delete).toHaveBeenCalledWith(projectMembers);
       expect(whereMock).toHaveBeenCalledWith(
-        and(
-          eq(projectMembers.projectId, 1),
-          eq(projectMembers.userId, 2)
-        )
+        and(eq(projectMembers.projectId, 1), eq(projectMembers.userId, 2)),
       );
     });
   });
@@ -84,11 +81,8 @@ describe("ProjectMemberRepository (unit)", () => {
 
       expect(db.query.projectMembers.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
-          where: and(
-            eq(projectMembers.projectId, 1),
-            eq(projectMembers.userId, 2)
-          ),
-        })
+          where: and(eq(projectMembers.projectId, 1), eq(projectMembers.userId, 2)),
+        }),
       );
       expect(result).toBe(member);
     });

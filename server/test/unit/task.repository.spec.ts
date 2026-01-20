@@ -39,7 +39,7 @@ describe("TaskRepository (unit)", () => {
             assignments: expect.objectContaining({ with: { user: true } }),
             project: true,
           }),
-        })
+        }),
       );
       expect(result).toEqual(tasksData);
     });
@@ -51,7 +51,7 @@ describe("TaskRepository (unit)", () => {
       const result = await repository.getAllTasks(false);
 
       expect(db.query.tasks.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ with: undefined })
+        expect.objectContaining({ with: undefined }),
       );
       expect(result).toEqual(tasksData);
     });
@@ -75,7 +75,7 @@ describe("TaskRepository (unit)", () => {
             assignments: expect.objectContaining({ with: { user: true } }),
             project: true,
           }),
-        })
+        }),
       );
       expect(result).toBe(task);
     });
@@ -90,7 +90,7 @@ describe("TaskRepository (unit)", () => {
         expect.objectContaining({
           where: eq(tasks.id, 1),
           with: undefined,
-        })
+        }),
       );
       expect(result).toBe(task);
     });
@@ -113,7 +113,7 @@ describe("TaskRepository (unit)", () => {
             comments: true,
             assignments: expect.objectContaining({ with: { user: true } }),
           }),
-        })
+        }),
       );
       expect(result).toEqual(tasksData);
     });
@@ -128,7 +128,7 @@ describe("TaskRepository (unit)", () => {
         expect.objectContaining({
           where: eq(tasks.projectId, 5),
           with: undefined,
-        })
+        }),
       );
       expect(result).toEqual(tasksData);
     });

@@ -9,149 +9,115 @@ import { ProjectMembersController } from "../controller/projectMembers.controlle
 import { verifyAccess } from "../middleware/auth.middleware";
 
 export function createRoutes(
-    projectController: CreateProjectController,
-    authController: AuthController,
-    userController: UserController,
-    taskController: TaskController,
-    commentController: CommentController,
-    taskAssignmentController: TaskAssignmentController,
-    projectMembersController: ProjectMembersController,
+  projectController: CreateProjectController,
+  authController: AuthController,
+  userController: UserController,
+  taskController: TaskController,
+  commentController: CommentController,
+  taskAssignmentController: TaskAssignmentController,
+  projectMembersController: ProjectMembersController,
 ): Router {
-    const router = Router();
+  const router = Router();
 
-    // Auth (public)
-    router.post("/auth/register", (req, res) =>
-        authController.register(req, res),
-    );
+  // Auth (public)
+  router.post("/auth/register", (req, res) => authController.register(req, res));
 
-    router.post("/auth/login", (req, res) =>
-        authController.login(req, res),
-    );
+  router.post("/auth/login", (req, res) => authController.login(req, res));
 
-    // User (protected)
-    router.get("/users", verifyAccess, (req, res) =>
-        userController.getAllUsers(req, res),
-    );
-    router.get("/users/:id", verifyAccess, (req, res) =>
-        userController.getUser(req, res),
-    );
-    router.patch("/users/:id", verifyAccess, (req, res) =>
-        userController.updateUser(req, res),
-    );
-    router.patch("/users/:id/password", verifyAccess, (req, res) =>
-        userController.changePassword(req, res),
-    );
+  // User (protected)
+  router.get("/users", verifyAccess, (req, res) => userController.getAllUsers(req, res));
+  router.get("/users/:id", verifyAccess, (req, res) => userController.getUser(req, res));
+  router.patch("/users/:id", verifyAccess, (req, res) => userController.updateUser(req, res));
+  router.patch("/users/:id/password", verifyAccess, (req, res) =>
+    userController.changePassword(req, res),
+  );
 
-    // Projects
+  // Projects
 
-    // 1. "Meine Projekte" (Muss VOR /:id stehen!)
-    router.get("/projects/my-projects", verifyAccess, (req, res) =>
-        projectController.getUserProjects(req, res),
-    );
+  // 1. "Meine Projekte" (Muss VOR /:id stehen!)
+  router.get("/projects/my-projects", verifyAccess, (req, res) =>
+    projectController.getUserProjects(req, res),
+  );
 
-    // Mitglieder abrufen
-    router.get("/projects/:projectId/members", verifyAccess, (req, res) =>
-        projectMembersController.getMembers(req, res),
-    );
+  // Mitglieder abrufen
+  router.get("/projects/:projectId/members", verifyAccess, (req, res) =>
+    projectMembersController.getMembers(req, res),
+  );
 
-    // Prüfen ob User Mitglied ist
-    router.get("/projects/:projectId/members/:userId", verifyAccess, (req, res) =>
-        projectMembersController.checkMembership(req, res),
-    );
+  // Prüfen ob User Mitglied ist
+  router.get("/projects/:projectId/members/:userId", verifyAccess, (req, res) =>
+    projectMembersController.checkMembership(req, res),
+  );
 
-    // Author des Projekts abrufen
-    router.get("/projects/:id/author", verifyAccess, (req, res) =>
-        projectController.getAuthor(req, res),
-    );
+  // Author des Projekts abrufen
+  router.get("/projects/:id/author", verifyAccess, (req, res) =>
+    projectController.getAuthor(req, res),
+  );
 
-    // Mitglied hinzufügen
-    router.post("/projects/:projectId/members", verifyAccess, (req, res) =>
-        projectMembersController.addMember(req, res),
-    );
+  // Mitglied hinzufügen
+  router.post("/projects/:projectId/members", verifyAccess, (req, res) =>
+    projectMembersController.addMember(req, res),
+  );
 
-    // Mitglied entfernen
-    router.delete("/projects/:projectId/members/:userId", verifyAccess, (req, res) =>
-        projectMembersController.removeMember(req, res),
-    );
+  // Mitglied entfernen
+  router.delete("/projects/:projectId/members/:userId", verifyAccess, (req, res) =>
+    projectMembersController.removeMember(req, res),
+  );
 
-    // 3. Standard CRUD Operationen
-    router.get("/projects", verifyAccess, (req, res) =>
-        projectController.getProjects(req, res),
-    );
+  // 3. Standard CRUD Operationen
+  router.get("/projects", verifyAccess, (req, res) => projectController.getProjects(req, res));
 
-    router.post("/projects", verifyAccess, (req, res) =>
-        projectController.createProjects(req, res),
-    );
+  router.post("/projects", verifyAccess, (req, res) => projectController.createProjects(req, res));
 
-    router.get("/projects/:id", verifyAccess, (req, res) =>
-        projectController.getProjectById(req, res),
-    );
+  router.get("/projects/:id", verifyAccess, (req, res) =>
+    projectController.getProjectById(req, res),
+  );
 
-    // Projekt-Mitglieder abrufen
-    router.get("/projects/:id/users", verifyAccess, (req, res) =>
-        projectController.getUsersForProject(req, res),
-    );
+  // Projekt-Mitglieder abrufen
+  router.get("/projects/:id/users", verifyAccess, (req, res) =>
+    projectController.getUsersForProject(req, res),
+  );
 
-    router.patch("/projects/:id", verifyAccess, (req, res) =>
-        projectController.updateProject(req, res),
-    );
+  router.patch("/projects/:id", verifyAccess, (req, res) =>
+    projectController.updateProject(req, res),
+  );
 
-    router.delete("/projects/:id", verifyAccess, (req, res) =>
-        projectController.delete_Project(req, res),
-    );
+  router.delete("/projects/:id", verifyAccess, (req, res) =>
+    projectController.delete_Project(req, res),
+  );
 
-    // Tasks
-    router.get("/tasks", (req, res) =>
-        taskController.getTasks(req, res),
-    );
-    router.get("/tasks/:id", (req, res) =>
-        taskController.getTaskById(req, res),
-    );
-    router.post("/tasks", (req, res) =>
-        taskController.createTask(req, res),
-    );
-    router.patch("/tasks/:id", (req, res) =>
-        taskController.updateTask(req, res),
-    );
-    router.delete("/tasks/:id", (req, res) =>
-        taskController.deleteTask(req, res),
-    );
+  // Tasks
+  router.get("/tasks", (req, res) => taskController.getTasks(req, res));
+  router.get("/tasks/:id", (req, res) => taskController.getTaskById(req, res));
+  router.post("/tasks", (req, res) => taskController.createTask(req, res));
+  router.patch("/tasks/:id", (req, res) => taskController.updateTask(req, res));
+  router.delete("/tasks/:id", (req, res) => taskController.deleteTask(req, res));
 
-    // Task Assignments
-    router.post("/tasks/:taskId/assign", (req, res) =>
-        taskAssignmentController.assignUser(req, res),
-    );
-    router.delete("/tasks/:taskId/unassign/:userId", (req, res) =>
-        taskAssignmentController.unassignUser(req, res),
-    );
-    router.get("/tasks/:taskId/users", (req, res) =>
-        taskAssignmentController.getUsersForTask(req, res),
-    );
-    router.get("/users/:userId/tasks", (req, res) =>
-        taskAssignmentController.getTasksForUser(req, res),
-    );
+  // Task Assignments
+  router.post("/tasks/:taskId/assign", (req, res) => taskAssignmentController.assignUser(req, res));
+  router.delete("/tasks/:taskId/unassign/:userId", (req, res) =>
+    taskAssignmentController.unassignUser(req, res),
+  );
+  router.get("/tasks/:taskId/users", (req, res) =>
+    taskAssignmentController.getUsersForTask(req, res),
+  );
+  router.get("/users/:userId/tasks", (req, res) =>
+    taskAssignmentController.getTasksForUser(req, res),
+  );
 
-    // Comments
-    router.get("/tasks/:taskId/comments", (req, res) =>
-        commentController.getCommentsByTask(req, res),
-    );
-    router.post("/tasks/:taskId/comments", (req, res) =>
-        commentController.createComment(req, res),
-    );
-    router.post("/comments/:id/replies" , (req, res) =>
-        commentController.createReply(req, res),
-    )
-    router.patch("/comments/:id", (req, res) =>
-        commentController.updateComment(req, res),
-    );
-    router.delete("/comments/:id", (req, res) =>
-        commentController.deleteComment(req, res),
-    );
+  // Comments
+  router.get("/tasks/:taskId/comments", (req, res) =>
+    commentController.getCommentsByTask(req, res),
+  );
+  router.post("/tasks/:taskId/comments", (req, res) => commentController.createComment(req, res));
+  router.post("/comments/:id/replies", (req, res) => commentController.createReply(req, res));
+  router.patch("/comments/:id", (req, res) => commentController.updateComment(req, res));
+  router.delete("/comments/:id", (req, res) => commentController.deleteComment(req, res));
 
-    // Health/test route
-    router.get("/", (_req, res) => {
-        res.send("Task_flow API is running!");
-    });
+  // Health/test route
+  router.get("/", (_req, res) => {
+    res.send("Task_flow API is running!");
+  });
 
-    return router;
+  return router;
 }

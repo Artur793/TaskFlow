@@ -22,95 +22,85 @@ import { PasswordHasher } from "./utils/password-hasher";
 import { Jwt } from "./utils/jwt";
 
 export const DI = {} as {
-    db: Database;
-    env: EnvType;
-    repositories: {
-        project: ProjectRepository;
-        task: TaskRepository;
-        comment: CommentRepository;
-        taskAssignment: TaskAssignmentRepository;
-        user: UserRepository;
-        projectMember: ProjectMemberRepository;
-    };
-    controllers: {
-        project: CreateProjectController;
-        auth: AuthController;
-        user: UserController;
-        task: TaskController;
-        comment: CommentController;
-        taskAssignment: TaskAssignmentController;
-        projectMember: ProjectMembersController;
-    };
-    utils: {
-        passwordHasher: PasswordHasher;
-        jwt: Jwt;
-    };
-    app: App;
-    server: Server;
+  db: Database;
+  env: EnvType;
+  repositories: {
+    project: ProjectRepository;
+    task: TaskRepository;
+    comment: CommentRepository;
+    taskAssignment: TaskAssignmentRepository;
+    user: UserRepository;
+    projectMember: ProjectMemberRepository;
+  };
+  controllers: {
+    project: CreateProjectController;
+    auth: AuthController;
+    user: UserController;
+    task: TaskController;
+    comment: CommentController;
+    taskAssignment: TaskAssignmentController;
+    projectMember: ProjectMembersController;
+  };
+  utils: {
+    passwordHasher: PasswordHasher;
+    jwt: Jwt;
+  };
+  app: App;
+  server: Server;
 };
 
 export function initializeDependencyInjection() {
-    DI.db = db;
-    DI.env = ENV;
+  DI.db = db;
+  DI.env = ENV;
 
-    DI.utils = {
-        passwordHasher: new PasswordHasher(10),
-        jwt: new Jwt(ENV.JWT_SECRET, {
-        expiresIn: 7 * 24 * 60 * 60, // 7 days in seconds
-            issuer: "taskflow-api",
-        }),
-    };
+  DI.utils = {
+    passwordHasher: new PasswordHasher(10),
+    jwt: new Jwt(ENV.JWT_SECRET, {
+      expiresIn: 7 * 24 * 60 * 60, // 7 days in seconds
+      issuer: "taskflow-api",
+    }),
+  };
 
-    DI.repositories = {
-        project: new ProjectRepository(DI.db),
-        task: new TaskRepository(DI.db),
-        comment: new CommentRepository(DI.db),
-        taskAssignment: new TaskAssignmentRepository(DI.db),
-        user: new UserRepository(DI.db),
-        projectMember: new ProjectMemberRepository(DI.db),
-    };
+  DI.repositories = {
+    project: new ProjectRepository(DI.db),
+    task: new TaskRepository(DI.db),
+    comment: new CommentRepository(DI.db),
+    taskAssignment: new TaskAssignmentRepository(DI.db),
+    user: new UserRepository(DI.db),
+    projectMember: new ProjectMemberRepository(DI.db),
+  };
 
-    DI.controllers = {
-        project: new CreateProjectController(DI.repositories.project),
-        auth: new AuthController(
-            DI.repositories.user,
-            DI.utils.passwordHasher,
-            DI.utils.jwt,
-        ),
-        user: new UserController(
-            DI.repositories.user,
-            DI.utils.passwordHasher
-        ),
-        task: new TaskController(
-            DI.repositories.task,
-            DI.repositories.taskAssignment,
-            DI.repositories.projectMember,
-            DI.repositories.project
-        ),
-        comment: new CommentController(
-            DI.repositories.comment,
-            DI.repositories.task
-        ),
-        taskAssignment: new TaskAssignmentController(
-            DI.repositories.taskAssignment,
-            DI.repositories.task,
-            DI.repositories.user,
-            DI.repositories.projectMember
-        ),
-        projectMember: new ProjectMembersController(
-            DI.repositories.project,
-            DI.repositories.projectMember
-        ),
-    };
+  DI.controllers = {
+    project: new CreateProjectController(DI.repositories.project),
+    auth: new AuthController(DI.repositories.user, DI.utils.passwordHasher, DI.utils.jwt),
+    user: new UserController(DI.repositories.user, DI.utils.passwordHasher),
+    task: new TaskController(
+      DI.repositories.task,
+      DI.repositories.taskAssignment,
+      DI.repositories.projectMember,
+      DI.repositories.project,
+    ),
+    comment: new CommentController(DI.repositories.comment, DI.repositories.task),
+    taskAssignment: new TaskAssignmentController(
+      DI.repositories.taskAssignment,
+      DI.repositories.task,
+      DI.repositories.user,
+      DI.repositories.projectMember,
+    ),
+    projectMember: new ProjectMembersController(
+      DI.repositories.project,
+      DI.repositories.projectMember,
+    ),
+  };
 
-    DI.app = new App(
-        DI.controllers.project,
-        DI.controllers.auth,
-        DI.controllers.user,
-        DI.controllers.task,
-        DI.controllers.comment,
-        DI.controllers.taskAssignment,
-        DI.controllers.projectMember,
-        );
-    DI.server = new Server(DI.app, DI.env);
+  DI.app = new App(
+    DI.controllers.project,
+    DI.controllers.auth,
+    DI.controllers.user,
+    DI.controllers.task,
+    DI.controllers.comment,
+    DI.controllers.taskAssignment,
+    DI.controllers.projectMember,
+  );
+  DI.server = new Server(DI.app, DI.env);
 }

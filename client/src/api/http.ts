@@ -1,10 +1,8 @@
-export async function apiFetch<T>(
-    url: string,
-    options: RequestInit = {}
-): Promise<T> {
+export async function apiFetch<T>(url: string, options: RequestInit = {}): Promise<T> {
     const token = localStorage.getItem("accessToken");
 
-    const response = await fetch(`/api${url}`, { // fehler war erstmal hier
+    const response = await fetch(`/api${url}`, {
+        // fehler war erstmal hier
         ...options,
         headers: {
             "Content-Type": "application/json",
@@ -21,7 +19,6 @@ export async function apiFetch<T>(
         const text = await response.text();
         throw new Error(text || "API error");
     }
-
 
     return response.json();
 }

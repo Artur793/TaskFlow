@@ -9,6 +9,7 @@ export default function RegisterForm() {
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [telefonnummer, setTelefonnummer] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordScore, setPasswordScore] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -26,10 +27,11 @@ export default function RegisterForm() {
 
         try {
             await actions.register({
-                firstName,
-                lastName,
-                email,
-                password,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                phoneNumber: telefonnummer,
+                password: password,
             });
             // Navigation and success message are handled in AuthProvider
         } catch (err) {
@@ -72,7 +74,7 @@ export default function RegisterForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            {message && <AuthAlert message={message}/>}
+            {message && <AuthAlert message={message} />}
 
             {error && (
                 <div className="mb-4 rounded-md bg-red-50 p-3">
@@ -116,6 +118,17 @@ export default function RegisterForm() {
                 />
             </div>
             <div>
+                <label htmlFor="telefonnummer">Telefonnummer</label>
+                <input
+                    id="telefonnummer"
+                    type="telefonnummer"
+                    value={telefonnummer}
+                    onChange={(e) => setTelefonnummer(e.target.value)}
+                    required
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+            </div>
+            <div>
                 <label htmlFor="password">Passwort</label>
                 <input
                     id="password"
@@ -130,11 +143,7 @@ export default function RegisterForm() {
                 {(() => {
                     const strength = getPasswordStrengthLabel();
                     if (!strength) return null;
-                    return (
-                        <p className={`mt-1 text-sm ${strength.color}`}>
-                            {strength.text}
-                        </p>
-                    );
+                    return <p className={`mt-1 text-sm ${strength.color}`}>{strength.text}</p>;
                 })()}
             </div>
             <div>

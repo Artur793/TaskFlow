@@ -1,7 +1,7 @@
 // src/api/projects.api.ts
 import { apiFetch } from "./http";
 import type { Task } from "./tasks.api";
-import type { User } from "../providers/AuthProvider.tsx"
+import type { User } from "../providers/AuthProvider.tsx";
 export type Project = {
     id: number;
     title: string;
@@ -24,8 +24,8 @@ export type CreateProjectInput = {
 
 export type ProjectFilter = {
     search?: string;
-    sortBy?: 'title' | 'startDate' | 'dueDate';
-    sortOrder?: 'asc' | 'desc';
+    sortBy?: "title" | "startDate" | "dueDate";
+    sortOrder?: "asc" | "desc";
 };
 
 /**
@@ -62,7 +62,9 @@ export function getUsersForProject(projectId: number) {
  * GET /projects/:id/author
  */
 export function getProjectAuthor(projectId: number) {
-    return apiFetch<{firstName: string, lastName: string, email: string}>(`/projects/${projectId}/author`);
+    return apiFetch<{ firstName: string; lastName: string; email: string }>(
+        `/projects/${projectId}/author`,
+    );
 }
 
 /**
@@ -80,7 +82,7 @@ export function createProject(data: CreateProjectInput) {
  */
 export function updateProject(
     id: number,
-    data: Partial<Omit<CreateProjectInput, "createdByUserId">>
+    data: Partial<Omit<CreateProjectInput, "createdByUserId">>,
 ) {
     return apiFetch<Project>(`/projects/${id}`, {
         method: "PATCH",

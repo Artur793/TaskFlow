@@ -32,7 +32,7 @@ describe("CommentRepository", () => {
       expect(database.query.comments.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           where: eq(comments.taskId, 10),
-        })
+        }),
       );
 
       expect(result).toEqual(mockComments);
@@ -49,7 +49,7 @@ describe("CommentRepository", () => {
       expect(database.query.comments.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: eq(comments.id, 1),
-        })
+        }),
       );
 
       expect(result).toEqual(mockComment);

@@ -13,7 +13,7 @@ export type ProjectMember = {
 
 export type CheckMembershipResponse = {
     isMember: boolean;
-    member?: unknown; 
+    member?: unknown;
 };
 
 /**

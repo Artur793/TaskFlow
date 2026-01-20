@@ -37,7 +37,7 @@ describe("ProjectRepository (unit)", () => {
       expect(db.query.projects.findMany).toHaveBeenCalledWith(
         expect.objectContaining({
           with: undefined,
-        })
+        }),
       );
       expect(result).toEqual(rows);
     });
@@ -64,7 +64,7 @@ describe("ProjectRepository (unit)", () => {
       expect(db.query.projects.findFirst).toHaveBeenCalledWith(
         expect.objectContaining({
           where: eq(projects.id, 1),
-        })
+        }),
       );
       expect(result).toBe(project);
     });

@@ -33,7 +33,7 @@ describe("UserRepository (unit)", () => {
       const result = await repository.getAllUsers(false);
 
       expect(db.query.users.findMany).toHaveBeenCalledWith(
-        expect.objectContaining({ with: undefined })
+        expect.objectContaining({ with: undefined }),
       );
       expect(result).toEqual(mockUsers);
     });
@@ -51,7 +51,7 @@ describe("UserRepository (unit)", () => {
             comments: true,
             createdProjects: true,
           }),
-        })
+        }),
       );
       expect(result).toEqual(mockUsers);
     });
@@ -79,7 +79,7 @@ describe("UserRepository (unit)", () => {
         expect.objectContaining({
           where: eq(users.id, 1),
           with: undefined,
-        })
+        }),
       );
       expect(result).toBe(user);
     });
@@ -98,7 +98,7 @@ describe("UserRepository (unit)", () => {
             comments: true,
             createdProjects: true,
           }),
-        })
+        }),
       );
       expect(result).toBe(user);
     });
@@ -115,7 +115,7 @@ describe("UserRepository (unit)", () => {
       const result = await repository.getUserByEmail("test@example.com");
 
       expect(db.query.users.findFirst).toHaveBeenCalledWith(
-        expect.objectContaining({ where: eq(users.email, "test@example.com") })
+        expect.objectContaining({ where: eq(users.email, "test@example.com") }),
       );
       expect(result).toBe(user);
     });

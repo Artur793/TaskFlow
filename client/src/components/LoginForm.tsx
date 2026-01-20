@@ -31,7 +31,7 @@ export default function LoginForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            {message && <AuthAlert message={message}/>}
+            {message && <AuthAlert message={message} />}
 
             {error && (
                 <div className="mb-4 rounded-md bg-red-50 p-3">
@@ -70,9 +70,9 @@ export default function LoginForm() {
                         aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
                     >
                         {showPassword ? (
-                            <EyeSlashIcon className="h-5 w-5"/>
+                            <EyeSlashIcon className="h-5 w-5" />
                         ) : (
-                            <EyeIcon className="h-5 w-5"/>
+                            <EyeIcon className="h-5 w-5" />
                         )}
                     </button>
                 </div>

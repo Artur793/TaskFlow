@@ -10,7 +10,7 @@ services:
     ports:
       - "5433:5432"
     healthcheck:
-      test: [ 'CMD', 'pg_isready', '-U', 'taskflow_user', '-d', 'taskflow_dev' ]
+      test: ["CMD", "pg_isready", "-U", "taskflow_user", "-d", "taskflow_dev"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -49,9 +49,7 @@ services:
       - ./client:/app
       - /app/node_modules
     depends_on:
-      - server  
+      - server
 
 volumes:
   pgdata:
-
-  

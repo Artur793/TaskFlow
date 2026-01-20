@@ -1,4 +1,7 @@
-import { TaskAssignmentRepository, taskAssignmemtFilter } from "../../src/database/repository/taskAssignment.repository";
+import {
+  TaskAssignmentRepository,
+  taskAssignmemtFilter,
+} from "../../src/database/repository/taskAssignment.repository";
 import { taskAssignments } from "../../src/database/schema/taskAssignments.schema";
 import { tasks } from "../../src/database/schema/tasks.schema";
 import { users } from "../../src/database/schema/users.schema";
@@ -56,10 +59,7 @@ describe("TaskAssignmentRepository (unit)", () => {
 
       expect(db.delete).toHaveBeenCalledWith(taskAssignments);
       expect(whereMock).toHaveBeenCalledWith(
-        and(
-          eq(taskAssignments.taskId, 1),
-          eq(taskAssignments.userId, 2)
-        )
+        and(eq(taskAssignments.taskId, 1), eq(taskAssignments.userId, 2)),
       );
     });
   });
