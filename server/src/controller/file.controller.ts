@@ -15,12 +15,28 @@ export class FileController {
     async uploadFile(req: Request, res: Response) {
         const projectId = Number(req.params.projectId);
         const userId = req.user?.id;
-        const uploadedFile = req.file; // Von Multer bereitgestellt
+        const uploadedFile = req.file;
 
+        // Basic Validation
         if (!userId || !uploadedFile) {
-            // Falls Fehler, Datei direkt wieder löschen damit kein Müll bleibt
             if(uploadedFile) fs.unlinkSync(uploadedFile.path); 
             return res.status(400).json({ errors: 'Bad Request: No file or user' });
+        }
+
+        // Size Check: Max 10MB
+        const MAX_SIZE = 10 * 1024 * 1024; 
+        if (uploadedFile.size > MAX_SIZE) {
+            fs.unlinkSync(uploadedFile.path);
+            return res.status(400).json({ errors: 'File too large. Max 10MB allowed.' });
+        }
+
+        // Security Check: Verbotene Dateitypen
+        const FORBIDDEN_EXTENSIONS = ['.exe', '.bat', '.cmd', '.sh', '.msi', '.bin', '.vbs'];
+        const ext = path.extname(uploadedFile.originalname).toLowerCase();
+
+        if (FORBIDDEN_EXTENSIONS.includes(ext)) {
+            fs.unlinkSync(uploadedFile.path);
+            return res.status(400).json({ errors: 'Security Alert: Executable files are not allowed.' });
         }
 
         // Check Access (Ist User im Projekt?)
@@ -33,7 +49,7 @@ export class FileController {
         try {
             const newFile = await this.fileRepository.create({
                 fileName: uploadedFile.originalname,
-                filePath: uploadedFile.path, // Pfad den Multer generiert hat
+                filePath: uploadedFile.path,
                 fileSize: uploadedFile.size,
                 mimeType: uploadedFile.mimetype,
                 projectId: projectId,
@@ -42,7 +58,6 @@ export class FileController {
 
             res.status(201).json(newFile);
         } catch (error) {
-            // Bei DB Fehler File löschen
             fs.unlinkSync(uploadedFile.path);
             console.error("Upload Error", error);
             res.status(500).json({ errors: 'Internal Server Error' });

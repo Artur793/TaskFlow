@@ -120,7 +120,7 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
                           <>
                               <UploadCloud className="w-10 h-10 mb-4 text-gray-400" />
                               <p className="mb-2 text-sm text-gray-500"><span className="font-semibold">Klicken zum Upload</span></p>
-                              <p className="text-xs text-center text-gray-400 px-4">Alle Formate erlaubt (Max. 50MB)</p>
+                              <p className="text-xs text-center text-gray-400 px-4">Alle Formate erlaubt (Max. 10MB)</p>
                           </>
                       )}
                   </div>
