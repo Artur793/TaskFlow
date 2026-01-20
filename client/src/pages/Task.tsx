@@ -1,7 +1,7 @@
 // src/pages/Task.tsx
 import { useEffect, useState, useContext } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { X, Edit2 } from "lucide-react";
+import { Edit2, ArrowLeft } from "lucide-react";
 import { ColorContext } from "../providers/colorContext";
 
 import { useAuth } from "../providers/useAuth.ts";
@@ -516,22 +516,23 @@ export default function TaskPage() {
     /* -------------------- Render -------------------- */
 
     return (
-        <div className="space-y-8 p-6 max-w-4xl mx-auto">
+        <div className="p-6 max-w-4xl mx-auto">
+            <button
+                onClick={() => navigate(-1)}
+                className="flex items-center gap-2 text-sm transition-colors mb-3"
+                style={{ color: colors.primary }}
+                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.7'}
+                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
+            >
+                <ArrowLeft size={16} />
+                Zurück
+            </button>
+
+            <div className="space-y-8">
             {/* ===== Task Details ===== */}
             <div className="bg-white rounded-lg shadow p-6 relative">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="absolute top-4 right-4 p-2 rounded-full transition-colors z-10"
-                    style={{ backgroundColor: '#ffffff' }}
-                    onMouseEnter={(e) => e.currentTarget.style.backgroundColor = colors.hover}
-                    onMouseLeave={(e) => e.currentTarget.style.backgroundColor = '#ffffff'}
-                    title="Schließen"
-                >
-                    <X size={20} style={{ color: colors.contentText }} />
-                </button>
-
                 {isEditing ? (
-                    <div className="space-y-4 pr-12">
+                    <div className="space-y-4">
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                                 Titel
@@ -629,7 +630,7 @@ export default function TaskPage() {
                     </div>
                 ) : (
                     <>
-                        <h2 className="text-3xl font-bold mb-4 pr-12">{task.title}</h2>
+                        <h2 className="text-3xl font-bold mb-4">{task.title}</h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                             <div>
@@ -790,6 +791,7 @@ export default function TaskPage() {
                 onAssign={handleAssignUser}
                 isLoading={isAssigning}
             />
+            </div>
         </div>
     );
 }
