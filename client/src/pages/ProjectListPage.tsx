@@ -130,7 +130,7 @@ export default function Projects() {
         <h1 className="text-4xl font-bold text-gray-900">Projekte</h1>
         <button
           onClick={() => setIsModalOpen(true)}
-          className="cursor-pointer inline-block mb-4 px-5 py-3 bg-gray-800 text-white rounded-lg shadow hover:bg-gray-600 transition"
+          className="cursor-pointer inline-block mb-4 px-5 py-3 bg-[#00565a] rounded-lg hover:hover:bg-[#004144] text-white rounded-lg shadow  transition"
         >
           Neues Projekt erstellen
         </button>

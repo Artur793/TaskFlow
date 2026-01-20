@@ -139,7 +139,7 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
             <button
               type="submit"
               disabled={isSubmitting}
-              className="cursor-pointer px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+              className="cursor-pointer px-4 py-2 text-sm font-medium text-white bg-[#00565a] rounded-lg hover:hover:bg-[#004144] disabled:opacity-50"
             >
               {isSubmitting ? 'Erstelle...' : 'Projekt erstellen'}
             </button>

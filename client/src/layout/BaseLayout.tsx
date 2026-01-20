@@ -54,7 +54,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
             <button
               type="button"
               onClick={() => setIsOpen(false)}
-              className="p-2 rounded-md hover:bg-[#34515A] transition"
+              className="p-2 rounded-md hover:bg-[#34515A] transition cursor-pointer"
             >
               <ChevronRight className="h-6 w-6 rotate-180" style={{font: colors.sidebarText}}/>
             </button>
