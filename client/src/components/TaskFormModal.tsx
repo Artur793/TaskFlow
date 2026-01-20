@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
+import { ColorContext } from "../providers/colorContext";
 
 export interface TaskFormData {
     title: string;
@@ -24,6 +25,7 @@ export default function TaskFormModal({
     projectStartDate,
     projectDueDate,
 }: TaskFormModalProps) {
+    const colors = useContext(ColorContext);
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
     const [status, setStatus] = useState<"todo" | "in_progress" | "done">("todo");
@@ -200,7 +202,10 @@ export default function TaskFormModal({
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="cursor-pointer px-4 py-2 text-sm font-medium text-white bg-[#00565a] rounded-lg hover:hover:bg-[#004144] disabled:opacity-50"
+                            className="cursor-pointer px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50"
+                            style={{ backgroundColor: colors.primary }}
+                            onMouseEnter={(e) => !e.currentTarget.disabled && (e.currentTarget.style.opacity = '0.9')}
+                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                         >
                             {isSubmitting ? "Speichern..." : "Aufgabe erstellen"}
                         </button>

@@ -4,6 +4,7 @@ import { useParams, Link } from "react-router-dom";
 import { Users, Calendar, CheckSquare } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
+import { useColor } from "../providers/useColor";
 import TaskFormModal, { type TaskFormData } from "../components/TaskFormModal";
 import DeleteProjectButton from "../components/DeleteProjectButton";
 import ProjectKanbanBoard from "../components/ProjectKanbanBoard";
@@ -24,6 +25,7 @@ export default function ProjectPage() {
 
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
+    const colors = useColor();
 
     // -----------------------------
     // Load Data
@@ -149,7 +151,10 @@ export default function ProjectPage() {
 
                         <button
                             onClick={() => setIsTaskModalOpen(true)}
-                            className="cursor-pointer px-4 py-2 bg-[#00565a] text-white rounded-lg hover:bg-[#004144] transition shadow-sm flex items-center gap-2"
+                            className="cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2"
+                            style={{ backgroundColor: colors.primary }}
+                            onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                         >
                             <CheckSquare size={18} />
                             <span>Aufgabe erstellen</span>

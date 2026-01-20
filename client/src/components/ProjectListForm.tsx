@@ -1,5 +1,6 @@
 // client/src/components/ProjectListForm.tsx
 import React, { useState, useEffect } from "react";
+import { useColor } from "../providers/useColor";
 
 // Typendefinition für die Daten, die wir sammeln
 export interface ProjectFormData {
@@ -22,6 +23,7 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
     const [dueDate, setDueDate] = useState("");
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const colors = useColor();
 
     // Reset Formular wenn Modal geöffnet wird
     useEffect(() => {
@@ -144,7 +146,10 @@ export default function ProjectListForm({ isOpen, onClose, onSubmit }: ProjectLi
                         <button
                             type="submit"
                             disabled={isSubmitting}
-                            className="cursor-pointer px-4 py-2 text-sm font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50"
+                            className="cursor-pointer px-4 py-2 text-sm font-medium text-white rounded-lg disabled:opacity-50"
+                            style={{ backgroundColor: colors.primary }}
+                            onMouseEnter={(e) => !e.currentTarget.disabled && (e.currentTarget.style.opacity = '0.9')}
+                            onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
                         >
                             {isSubmitting ? "Erstelle..." : "Projekt erstellen"}
                         </button>

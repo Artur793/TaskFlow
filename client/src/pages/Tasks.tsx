@@ -142,7 +142,6 @@ export default function Tasks() {
             </div>
 
             {/* Task-Liste */}
-            {/* Task-Liste */}
             {filteredTasks.length > 0 ? (
                 <div className="space-y-4">
                     {filteredTasks.map((task) => {

@@ -48,6 +48,7 @@ export default function TaskPage() {
     const [editPriority, setEditPriority] = useState<"low" | "medium" | "high">("medium");
     const [editDueDate, setEditDueDate] = useState("");
     const [titleError, setTitleError] = useState("");
+    const [dueDateError, setDueDateError] = useState("");
 
     // Comment form
     const [newComment, setNewComment] = useState("");
@@ -71,7 +72,6 @@ export default function TaskPage() {
         if (isNaN(d.getTime())) return "Ungültiges Datum";
         return new Intl.DateTimeFormat("de-DE", {
             dateStyle: "medium",
-            timeStyle: "short",
         }).format(d);
     }
 
@@ -538,10 +538,19 @@ export default function TaskPage() {
                             <input
                                 type="date"
                                 value={editDueDate}
-                                onChange={(e) => setEditDueDate(e.target.value)}
+                                onChange={(e) => {
+                                    setEditDueDate(e.target.value);
+                                    if (dueDateError) setDueDateError("");
+                                }}
+                                min={task?.startDate > (project?.startDate || "") ? task.startDate.split('T')[0] : project?.startDate.split('T')[0]}
                                 max={project?.dueDate.split('T')[0]}
-                                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                className={`w-full px-3 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-indigo-500 ${
+                                    dueDateError ? "border-red-500" : "border-gray-300"
+                                }`}
                             />
+                            {dueDateError && (
+                                <p className="text-red-500 text-sm mt-1">{dueDateError}</p>
+                            )}
                             {project && (
                                 <p className="text-xs text-gray-500 mt-1">
                                     Projektfälligkeitsdatum: {new Date(project.dueDate).toLocaleDateString("de-DE")}

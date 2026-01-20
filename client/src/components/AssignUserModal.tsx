@@ -1,5 +1,7 @@
+import { useContext } from "react";
 import type { TaskAssignmentUser } from "../api/taskAssignments.api";
 import type { User } from "../providers/AuthProvider";
+import { ColorContext } from "../providers/colorContext";
 
 interface AssignUserModalProps {
     isOpen: boolean;
@@ -18,6 +20,7 @@ export default function AssignUserModal({
     onAssign,
     isLoading,
 }: AssignUserModalProps) {
+    const colors = useContext(ColorContext);
     if (!isOpen) return null;
 
     const assignedIds = assignees.map((a) => a.userId);
@@ -40,7 +43,8 @@ export default function AssignUserModal({
                                 <button
                                     onClick={() => onAssign(u.id)}
                                     disabled={isLoading}
-                                    className="text-sm text-indigo-600 hover:underline"
+                                    className="text-sm hover:underline"
+                                    style={{ color: colors.primary }}
                                 >
                                     Zuweisen
                                 </button>

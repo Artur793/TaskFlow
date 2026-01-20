@@ -1,5 +1,6 @@
 // client/src/components/AddMemberModal.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
+import { ColorContext } from "../providers/colorContext";
 import { X, Search, UserPlus, UserMinus, Lock } from "lucide-react";
 import { searchUsers, type User } from "../api/users.api";
 import {
@@ -24,6 +25,7 @@ export default function AddMemberModal({
     currentMembers,
     onMemberChanged,
 }: AddMemberModalProps) {
+    const colors = useContext(ColorContext);
     const [searchTerm, setSearchTerm] = useState("");
     const [users, setUsers] = useState<User[]>([]);
     const [isLoading, setIsLoading] = useState(false);
@@ -196,7 +198,8 @@ export default function AddMemberModal({
                                         <button
                                             onClick={() => handleAddUser(user.id)}
                                             disabled={isBeingAdded || isBeingRemoved}
-                                            className={`${btnClass} bg-indigo-50 text-indigo-600 hover:bg-indigo-100`}
+                                            className={`${btnClass} hover:opacity-80`}
+                                            style={{ backgroundColor: `${colors.primary}20`, color: colors.primary }}
                                             title="Zum Projekt hinzufügen"
                                         >
                                             <UserPlus size={20} />

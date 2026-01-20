@@ -1,10 +1,12 @@
 // src/components/RegisterForm.tsx
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { getZxcvbn } from "../utils/zxcvbn-setup";
 import AuthAlert from "./AuthAlert";
+import { ColorContext } from "../providers/colorContext";
 
 export default function RegisterForm() {
+    const colors = useContext(ColorContext);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
@@ -124,7 +126,6 @@ export default function RegisterForm() {
                     type="telefonnummer"
                     value={telefonnummer}
                     onChange={(e) => setTelefonnummer(e.target.value)}
-                    required
                     className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
                 />
             </div>
@@ -159,7 +160,10 @@ export default function RegisterForm() {
             </div>
             <button
                 type="submit"
-                className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                className="w-full rounded-md px-4 py-2 text-white"
+                style={{ backgroundColor: colors.primary }}
+                onMouseEnter={(e) => e.currentTarget.style.opacity = '0.9'}
+                onMouseLeave={(e) => e.currentTarget.style.opacity = '1'}
             >
                 Registrieren
             </button>
