@@ -107,8 +107,15 @@ export default function ProjectPage() {
     return (
         <div className="space-y-8 p-6 max-w-7xl mx-auto">
             {/* Header Bereich */}
-            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-                <div>
+            <div className="flex flex-col md:flex-row justify-between items-start gap-4 relative">
+                <button
+                    onClick={() => navigate(-1)}
+                    className="absolute top-4 right-4 p-1.5 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
+                    title="Schließen"
+                >
+                    <X size={18} className="text-gray-500 hover:text-gray-700" />
+                </button>
+                <div className="pr-12">
                     <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
                     <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
 
