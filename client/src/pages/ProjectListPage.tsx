@@ -1,5 +1,5 @@
 // src/pages/Projects.tsx
-import { useEffect, useState, useContext } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronUp, ArrowUp, ArrowDown } from "lucide-react";
 
@@ -13,20 +13,24 @@ import {
 
 import ProjectListForm, { type ProjectFormData } from "../components/ProjectListForm";
 import DeleteProjectButton from "../components/DeleteProjectButton";
-import { ColorContext } from "../providers/colorContext";
+import { useColor } from "../providers/useColor";
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+const SORT_TITLES  = ["title", "startDate", "dueDate"] as const; 
+type sortType = typeof SORT_TITLES[number];
 
 export default function Projects() {
     const { user } = useAuth();
-    const colors = useContext(ColorContext);
+    const colors = useColor();
 
     const [projects, setProjects] = useState<Project[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
     const [openProjectIds, setOpenProjectIds] = useState<Set<number>>(new Set());
-    const [isModalOpen, setIsModalOpen] = useState(false);
-
+    const [isModalOpen, setIsModalOpen] = useState(false);    
+    
     const [searchTerm, setSearchTerm] = useState<string>("");
-    const [sortBy, setSortBy] = useState<"title" | "startDate" | "dueDate">("title");
+    const [sortBy, setSortBy] = useState<sortType>("title");
     const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
 
     // ---------------------------------
@@ -179,7 +183,7 @@ export default function Projects() {
                         {/* Dropdown für Sortierfeld */}
                         <select
                             value={sortBy}
-                            onChange={(e) => setSortBy(e.target.value as any)}
+                            onChange={(e) => setSortBy(e.target.value as sortType)}
                             className="rounded-md px-3 py-2 shadow-sm focus:outline-none cursor-pointer"
                             style={{
                                 border: `1px solid ${colors.border}`,

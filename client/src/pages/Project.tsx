@@ -1,7 +1,7 @@
 // src/pages/Project.tsx
 import { useEffect, useState } from "react";
-import { useParams, Link, useNavigate } from "react-router-dom";
-import { Users, Calendar, CheckSquare, X } from "lucide-react";
+import { useParams, Link } from "react-router-dom";
+import { Users, Calendar, CheckSquare } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
 import TaskFormModal, { type TaskFormData } from "../components/TaskFormModal";
@@ -15,7 +15,6 @@ import { getProjectMembers, type ProjectMember } from "../api/projectMembers.api
 
 export default function ProjectPage() {
     const { id } = useParams<{ id: string }>();
-    const navigate = useNavigate();
     const { user } = useAuth();
 
     const [project, setProject] = useState<Project | null>(null);
@@ -29,7 +28,10 @@ export default function ProjectPage() {
     // -----------------------------
     // Load Data
     // -----------------------------
-    const loadData = async () => {
+    
+
+    useEffect(() => {
+      const loadData = async () => {
         if (!id) return;
         try {
             const [projectData, membersData] = await Promise.all([
@@ -45,8 +47,6 @@ export default function ProjectPage() {
             setIsLoading(false);
         }
     };
-
-    useEffect(() => {
         loadData();
     }, [id]);
 
@@ -107,15 +107,8 @@ export default function ProjectPage() {
     return (
         <div className="space-y-8 p-6 max-w-7xl mx-auto">
             {/* Header Bereich */}
-            <div className="flex flex-col md:flex-row justify-between items-start gap-4 relative">
-                <button
-                    onClick={() => navigate(-1)}
-                    className="absolute top-4 right-4 p-1.5 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
-                    title="Schließen"
-                >
-                    <X size={18} className="text-gray-500 hover:text-gray-700" />
-                </button>
-                <div className="pr-12">
+            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
+                <div>
                     <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
                     <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
 
