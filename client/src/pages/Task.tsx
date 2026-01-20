@@ -459,14 +459,17 @@ export default function TaskPage() {
                 description: editDescription.trim() || "",
             };
             
-            // Update and then fetch fresh data from server
+            // Update task and wait for server confirmation
             await updateTask(task.id, updateData);
+            
+            // Small delay to ensure database write completes
+            await new Promise(resolve => setTimeout(resolve, 100));
+            
+            // Fetch fresh data from server
             const refreshedTask = await getTaskById(task.id);
-            setTask(refreshedTask);
             
-            // Force re-render
-            setUpdateTrigger(prev => prev + 1);
-            
+            // Update state with new object reference
+            setTask({ ...refreshedTask });
             setIsEditing(false);
             setError(null);
             setTitleError("");
