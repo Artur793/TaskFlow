@@ -2,12 +2,12 @@ import React, { useState, useEffect, useContext } from "react";
 import { ColorContext } from "../providers/colorContext";
 
 export interface TaskFormData {
-    title: string;
-    description: string;
-    status: "todo" | "in_progress" | "done";
-    priority: "low" | "medium" | "high";
-    startDate: string;
-    dueDate: string;
+  title: string;
+  description: string;
+  status: "todo" | "in_progress" | "done" | "unsuccessful";
+  priority: "low" | "medium" | "high";
+  startDate: string;
+  dueDate: string;
 }
 
 interface TaskFormModalProps {
@@ -25,15 +25,14 @@ export default function TaskFormModal({
     projectStartDate,
     projectDueDate,
 }: TaskFormModalProps) {
-    const colors = useContext(ColorContext);
-    const [title, setTitle] = useState("");
-    const [description, setDescription] = useState("");
-    const [status, setStatus] = useState<"todo" | "in_progress" | "done">("todo");
-    const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
-    const [startDate, setStartDate] = useState("");
-    const [dueDate, setDueDate] = useState("");
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [status, setStatus] = useState<"todo" | "in_progress" | "done" | "unsuccessful">("todo");
+  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
+  const [startDate, setStartDate] = useState('');
+  const [dueDate, setDueDate] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     useEffect(() => {
         if (isOpen) {
@@ -126,41 +125,34 @@ export default function TaskFormModal({
                         />
                     </div>
 
-                    {/* Status & Priorität */}
-                    <div className="grid grid-cols-2 gap-4">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Status
-                            </label>
-                            <select
-                                value={status}
-                                onChange={(e) =>
-                                    setStatus(e.target.value as "todo" | "in_progress" | "done")
-                                }
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                            >
-                                <option value="todo">To Do</option>
-                                <option value="in_progress">In Bearbeitung</option>
-                                <option value="done">Erledigt</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
-                                Priorität
-                            </label>
-                            <select
-                                value={priority}
-                                onChange={(e) =>
-                                    setPriority(e.target.value as "low" | "medium" | "high")
-                                }
-                                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-                            >
-                                <option value="low">Niedrig</option>
-                                <option value="medium">Mittel</option>
-                                <option value="high">Hoch</option>
-                            </select>
-                        </div>
-                    </div>
+          {/* Status & Priorität */}
+          <div className="grid grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
+              <select
+                value={status}
+                onChange={(e) => setStatus(e.target.value as "todo" | "in_progress" | "done" | "unsuccessful")}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+              >
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Bearbeitung</option>
+                <option value="done">Erledigt</option>
+                <option value="unsuccessful">Unvollständig</option>
+              </select>
+            </div>
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Priorität</label>
+              <select
+                value={priority}
+                onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
+                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+              >
+                <option value="low">Niedrig</option>
+                <option value="medium">Mittel</option>
+                <option value="high">Hoch</option>
+              </select>
+            </div>
+          </div>
 
                     {/* Daten */}
                     <div className="grid grid-cols-2 gap-4">

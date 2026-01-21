@@ -2,7 +2,7 @@ import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import { z } from "zod";
 import { tasks } from "../database/schema/tasks.schema";
 
-export const TASK_STATUSES = ["todo", "in_progress", "done"] as const;
+export const TASK_STATUSES = ["todo", "in_progress", "done", "unsuccessful"] as const;
 export const PRIORITIES = ["low", "medium", "high"] as const;
 
 // Select schema

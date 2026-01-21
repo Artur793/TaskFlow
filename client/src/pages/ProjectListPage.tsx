@@ -78,13 +78,14 @@ export default function Projects() {
 
     const isOpen = (projectId: number) => openProjectIds.has(projectId);
 
-    const getStatusBadge = (status: string) => {
-        const s = status.toLowerCase();
-        if (s === "in_progress") return { bg: colors.info + "20", text: colors.info };
-        if (s === "done") return { bg: colors.success + "20", text: colors.success };
-        if (s === "todo") return { bg: colors.disabled, text: colors.contentText };
-        return { bg: colors.warning + "20", text: colors.warning };
-    };
+  const getStatusBadge = (status: string) => {
+    const s = status.toLowerCase();
+    if (s === "todo") return "bg-blue-100 text-blue-800 border-blue-200";
+    if (s === "in_progress") return "bg-orange-100 text-orange-800 border-orange-200";
+    if (s === "done") return "bg-green-100 text-green-800 border-green-200";
+    if (s === "unsuccessful") return "bg-gray-200 text-gray-800 border-gray-300";
+    return "bg-yellow-100 text-yellow-800";
+  };
 
     const getPriorityBadge = (priority: string) => {
         const p = priority.toLowerCase();

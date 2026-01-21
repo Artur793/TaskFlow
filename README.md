@@ -117,7 +117,7 @@ Tabellen (Kurzbeschreibung)
   - id (PK)
   - project_id (FK → Project)
   - title
-  - status (z. B. todo, in_progress, done)
+  - status (z. B. todo, in_progress, done, unsuccessful)
   - startdatum, fälligkeitsdatum
   - priorität (z. B. low, medium, high oder numerisch)
   - beschreibung (optional)

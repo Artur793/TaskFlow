@@ -1,7 +1,7 @@
 // src/pages/Tasks.tsx
 import { useEffect, useState, useMemo, useContext } from "react";
 import { Link } from "react-router-dom";
-import { useAuth } from "../providers/useAuth";
+import { useAuth } from "../hooks/useAuth";
 import { getTasksForUser } from "../api/tasks.api";
 import { getMyProjects, type Project } from "../api/projects.api";
 import type { Task, Filter } from "../api/tasks.api";
@@ -16,9 +16,9 @@ export default function Tasks() {
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
-    const [filterStatus, setFilterStatus] = useState<"all" | "todo" | "in_progress" | "done">(
-        "all",
-    );
+    const [filterStatus, setFilterStatus] = useState<
+        "all" | "todo" | "in_progress" | "done" | "unsuccessful"
+    >("all");
     const [searchTerm, setSearchTerm] = useState("");
     const [filterProjectTitle, setFilterProjectTitle] = useState("");
 
@@ -99,11 +99,21 @@ export default function Tasks() {
             </h1>
 
             {/* Filter */}
-            <div
-                className="flex flex-col sm:flex-row gap-4 flex-wrap p-4 rounded-lg shadow-sm"
-                style={{ backgroundColor: colors.pageBg, border: `1px solid ${colors.border}` }}
-            >
-                {/* AUFGABEN SUCHEN */}
+            <div className="flex flex-col md:flex-row gap-4">
+                <select
+                    value={filterStatus}
+                    onChange={(e) =>
+                        setFilterStatus(e.target.value as typeof filterStatus)
+                    }
+                    className="border text-gray-400 border-gray-300 rounded px-4 py-2 md:ml-auto apperance-none focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
+                >
+                    <option value="all">Alle Status</option>
+                    <option value="todo">Offen</option>
+                    <option value="in_progress">In Bearbeitung</option>
+                    <option value="done">Erledigt</option>
+                    <option value="unsuccessful">Unvollständig</option>
+                </select>
+
                 <input
                     type="search"
                     placeholder="Aufgaben suchen…"

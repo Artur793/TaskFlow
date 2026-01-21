@@ -4,7 +4,7 @@ import { useParams, useNavigate } from "react-router-dom";
 import { Edit2, ArrowLeft } from "lucide-react";
 import { ColorContext } from "../providers/colorContext";
 
-import { useAuth } from "../providers/useAuth.ts";
+import { useAuth } from "../hooks/useAuth.ts";
 
 import { getTaskById, updateTask, type Task } from "../api/tasks.api";
 import { getProjectById, type Project } from "../api/projects.api";
@@ -25,6 +25,7 @@ import {
 import { getUsersForProject } from "../api/projects.api.ts";
 import { type User } from "../providers/AuthProvider.tsx";
 import AssignUserModal from "../components/AssignUserModal";
+import DeleteTaskButton from "../components/DeleteTaskButton";
 
 export default function TaskPage() {
     const { id } = useParams<{ id: string }>();
@@ -67,7 +68,7 @@ export default function TaskPage() {
     const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
     /* -------------------- Helpers -------------------- */
-
+    // ... (Helpers bleiben gleich wie im Original)
     function formatDate(date: string) {
         if (!date) return "N/A";
         const d = new Date(date);
@@ -82,7 +83,6 @@ export default function TaskPage() {
         return status.replace("_", " ").toUpperCase();
     }
 
-    // kommentare in ein Tree umwandeln
     function buildCommentTree(comments: Comment[]) {
         const map = new Map<number, Comment>();
         const roots: Comment[] = [];
@@ -129,7 +129,7 @@ export default function TaskPage() {
                 <div key={c.id} style={{ marginLeft: depth * 24 }} className="mt-3">
                     <div className="flex gap-3 bg-gray-100 rounded-lg p-4 border border-gray-200">
                         {/* Avatar */}
-                        <div className="flex-shrink-0">
+                        <div className="shrink-0">
                             {author?.imageUrl ? (
                                 <img
                                     src={author.imageUrl}
@@ -145,7 +145,6 @@ export default function TaskPage() {
 
                         {/* Comment Body */}
                         <div className="flex-1">
-                            {/* Header */}
                             <div className="flex items-center justify-between mb-1">
                                 <span className="text-sm font-semibold text-gray-900">
                                     {author
@@ -267,18 +266,10 @@ export default function TaskPage() {
 
                             {/* 🔹 Inline Reply Form */}
                             {replyTo === c.id && (
-                                <form
-                                    className="mt-2 space-y-2"
-                                    onSubmit={async (e) => {
+                                <form className="mt-2 space-y-2" onSubmit={async (e) => {
                                         e.preventDefault();
                                         if (!replyText.trim() || !user) return;
-
-                                        const reply = await createComment(taskId, {
-                                            content: replyText.trim(),
-                                            authorUserId: user.id,
-                                            parentCommentId: c.id, // 🔥 WICHTIG
-                                        });
-
+                                        const reply = await createComment(taskId, { content: replyText.trim(), authorUserId: user.id, parentCommentId: c.id });
                                         setComments((prev) => [...prev, reply]);
                                         setReplyText("");
                                         setReplyTo(null);
@@ -332,8 +323,7 @@ export default function TaskPage() {
                             )}
                         </div>
                     </div>
-
-                    {/* 🔹 Replies rekursiv */}
+                    {/* Nested Replies */}
                     {c.replies && c.replies.length > 0 && (
                         <div className="mt-2">
                             {renderComments(c.replies, projectUsers, depth + 1)}
@@ -345,14 +335,12 @@ export default function TaskPage() {
     }
 
     /* -------------------- Load data -------------------- */
-
     useEffect(() => {
+        // ... (genau wie vorher)
         if (!taskId) return;
-
         async function loadData() {
             setLoading(true);
             setError(null);
-
             try {
                 const taskData = await getTaskById(taskId);
                 setTask(taskData);
@@ -376,12 +364,11 @@ export default function TaskPage() {
                 setLoading(false);
             }
         }
-
         loadData();
     }, [taskId]);
 
-    /* -------------------- Assignment -------------------- */
-
+    /* -------------------- Assignment & Comment Handlers -------------------- */
+    // ... (genau wie vorher)
     async function handleAssignUser(userId: number) {
         if (!task) return;
 
@@ -399,7 +386,6 @@ export default function TaskPage() {
         }
 
         setIsAssigning(true);
-
         try {
             await assignUserToTask(task.id, userId);
             const updated = await getUsersForTask(task.id);
@@ -415,7 +401,6 @@ export default function TaskPage() {
 
     async function handleUnassignUser(userId: number) {
         if (!task) return;
-
         try {
             await unassignUserFromTask(task.id, userId);
             setAssignees((prev) => prev.filter((a) => a.userId !== userId));
@@ -516,14 +501,9 @@ export default function TaskPage() {
     async function handleAddComment(e: React.FormEvent) {
         e.preventDefault();
         if (!newComment.trim() || !user) return;
-
         setIsSubmittingComment(true);
         try {
-            const created = await createComment(taskId, {
-                content: newComment.trim(),
-                authorUserId: user.id,
-            });
-
+            const created = await createComment(taskId, { content: newComment.trim(), authorUserId: user.id });
             setComments((prev) => [...prev, created]);
             setNewComment("");
         } catch (e) {
@@ -536,14 +516,12 @@ export default function TaskPage() {
 
     async function handleConfirmDelete() {
         if (deleteTargetId === null) return;
-
         await deleteComment(deleteTargetId);
         setComments((prev) => removeCommentWithReplies(prev, deleteTargetId));
         setDeleteTargetId(null);
     }
 
     /* -------------------- Render states -------------------- */
-
     if (loading) return <div className="p-8">Lade Aufgabe…</div>;
     if (error || !task) return <div className="p-8 text-red-600">{error}</div>;
 

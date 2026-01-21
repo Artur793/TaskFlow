@@ -5,6 +5,7 @@ import { CommentRepository } from "./database/repository/comment.repository";
 import { TaskAssignmentRepository } from "./database/repository/taskAssignment.repository";
 import { UserRepository } from "./database/repository/user.repository";
 import { ProjectMemberRepository } from "./database/repository/projectMembers.repository";
+import { FileRepository } from "./database/repository/file.repository";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
@@ -13,6 +14,7 @@ import { TaskController } from "./controller/task.controller";
 import { CommentController } from "./controller/comment.controller";
 import { TaskAssignmentController } from "./controller/taskAssignment.controller";
 import { ProjectMembersController } from "./controller/projectMembers.controller";
+import { FileController } from "./controller/file.controller";
 
 import { App } from "./app";
 import { Server } from "./server";
@@ -31,6 +33,7 @@ export const DI = {} as {
         taskAssignment: TaskAssignmentRepository;
         user: UserRepository;
         projectMember: ProjectMemberRepository;
+        file: FileRepository;
     };
     controllers: {
         project: CreateProjectController;
@@ -40,6 +43,7 @@ export const DI = {} as {
         comment: CommentController;
         taskAssignment: TaskAssignmentController;
         projectMember: ProjectMembersController;
+        file: FileController;
     };
     utils: {
         passwordHasher: PasswordHasher;
@@ -68,6 +72,7 @@ export function initializeDependencyInjection() {
         taskAssignment: new TaskAssignmentRepository(DI.db),
         user: new UserRepository(DI.db),
         projectMember: new ProjectMemberRepository(DI.db),
+        file: new FileRepository(DI.db),
     };
 
     DI.controllers = {
@@ -91,6 +96,10 @@ export function initializeDependencyInjection() {
             DI.repositories.project,
             DI.repositories.projectMember,
         ),
+        file: new FileController(
+            DI.repositories.file,
+            DI.repositories.project
+        ),
     };
 
     DI.app = new App(
@@ -101,6 +110,7 @@ export function initializeDependencyInjection() {
         DI.controllers.comment,
         DI.controllers.taskAssignment,
         DI.controllers.projectMember,
-    );
+        DI.controllers.file
+        );
     DI.server = new Server(DI.app, DI.env);
 }

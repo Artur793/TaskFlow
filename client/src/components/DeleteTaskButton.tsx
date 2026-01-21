@@ -40,17 +40,17 @@ export default function DeleteTaskButton({
         }
     };
 
-    return (
-        <>
-            <button
-                onClick={handleTrashClick}
-                onPointerDown={(e) => e.stopPropagation()}
-                disabled={isDeleting}
-                className="text-red-600 hover:text-red-700 p-1 transition-colors cursor-pointer shrink-0 ml-2"
-                title="Aufgabe löschen"
-            >
-                <Trash2 size={16} className={isDeleting ? "opacity-50 animate-pulse" : ""} />
-            </button>
+  return (
+    <>
+      <button
+        onClick={handleTrashClick}
+        onPointerDown={(e) => e.stopPropagation()}
+        disabled={isDeleting}
+        className="text-red-600 hover:text-red-700 p-1 transition-colors cursor-pointer ml-2"
+        title="Aufgabe löschen"
+      >
+        <Trash2 size={16} className={isDeleting ? 'opacity-50 animate-pulse' : ''} />
+      </button>
 
             {/* Modal im Portal oder direkt rendern */}
             {showConfirmModal && (
