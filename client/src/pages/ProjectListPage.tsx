@@ -145,8 +145,11 @@ export default function Projects() {
                 </h1>
                 <button
                     onClick={() => setIsModalOpen(true)}
-                    className="cursor-pointer inline-block mb-4 px-5 py-3 text-white rounded-lg shadow hover:opacity-80 transition"
-                    style={{ backgroundColor: colors.primary }}
+                    className="cursor-pointer inline-block mb-4 px-5 py-3 rounded-lg shadow hover:opacity-80 transition"
+                    style={{ 
+                        backgroundColor: colors.primary,
+                        color: colors.buttonText
+                    }}
                 >
                     Neues Projekt erstellen
                 </button>
@@ -220,7 +223,7 @@ export default function Projects() {
                         key={project.id}
                         className="rounded-lg shadow-sm transition-all duration-300 ease-in-out overflow-hidden hover:-translate-y-1 hover:shadow-xl"
                         style={{
-                            backgroundColor: colors.pageBg,
+                            backgroundColor: colors.cardBg,
                             border: `1px solid ${colors.border}`,
                             borderLeftWidth: colors.accentBorderWidth,
                             borderLeftColor: colors.primary,
@@ -230,7 +233,7 @@ export default function Projects() {
                         <div
                             className="px-6 py-4 cursor-pointer select-none transition-all duration-300 hover:bg-opacity-80"
                             style={{
-                                background: `linear-gradient(135deg, ${colors.primary}10, ${colors.primary}05)`,
+                                background: `linear-gradient(135deg, ${colors.primary}${colors.gradientOpacityLight}, ${colors.primary}${colors.gradientOpacityLighter})`,
                             }}
                             onClick={() => toggleProject(project.id)}
                         >
@@ -311,7 +314,7 @@ export default function Projects() {
                                                     key={task.id}
                                                     className="rounded-md p-4 shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"
                                                     style={{
-                                                        backgroundColor: colors.pageBg,
+                                                        backgroundColor: colors.cardBg,
                                                         border: `1px solid ${colors.border}`,
                                                         borderLeftWidth: colors.accentBorderWidth,
                                                         borderLeftColor: priorityBadge.text,

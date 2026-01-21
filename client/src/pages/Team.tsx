@@ -67,7 +67,7 @@ export default function Team() {
                             key={project.id}
                             className="group rounded-lg p-5 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-2xl"
                             style={{
-                                backgroundColor: colors.pageBg,
+                                backgroundColor: colors.cardBg,
                                 border: `1px solid ${colors.border}`,
                                 borderLeftWidth: colors.accentBorderWidth,
                                 borderLeftColor: colors.primary,
@@ -120,14 +120,14 @@ export default function Team() {
                                         onClick={() => toggleMembers(project.id)}
                                         className="p-2 rounded transition-all duration-300 hover:scale-110"
                                         style={{
-                                            backgroundColor: "transparent",
+                                            backgroundColor: colors.transparent,
                                             transition: "all 300ms ease-in-out",
                                         }}
                                         onMouseEnter={(e) => {
                                             e.currentTarget.style.backgroundColor = `${colors.primary}${colors.badgeBgOpacity}`;
                                         }}
                                         onMouseLeave={(e) => {
-                                            e.currentTarget.style.backgroundColor = "transparent";
+                                            e.currentTarget.style.backgroundColor = colors.transparent;
                                         }}
                                     >
                                         <ChevronDown
@@ -149,7 +149,7 @@ export default function Team() {
                                             onClick={() => setMemberDialog(member)}
                                             className="flex flex-row align-center justify-between rounded-md p-3 cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
                                             style={{
-                                                backgroundColor: colors.pageBg,
+                                                backgroundColor: colors.cardBg,
                                                 border: `1px solid ${colors.sidebarBorder}`,
                                                 borderLeftWidth: colors.memberBorderWidth,
                                                 borderLeftColor: colors.primary,

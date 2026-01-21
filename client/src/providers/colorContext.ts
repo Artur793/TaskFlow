@@ -10,6 +10,7 @@ export interface ColorScheme {
     sidebarBorder: string;
     sidebarActiveText: string;
     contentText: string;
+    buttonText: string;
 
     // Semantic colors
     success: string;
@@ -23,6 +24,7 @@ export interface ColorScheme {
     disabled: string;
     disabledText: string;
     hover: string;
+    transparent: string;
 
     // Card colors
     cardBg: string;
@@ -31,6 +33,8 @@ export interface ColorScheme {
 
     // Badge/Badge background opacity levels
     badgeBgOpacity: string;
+    gradientOpacityLight: string;
+    gradientOpacityLighter: string;
 
     // Border widths
     accentBorderWidth: string;
@@ -43,7 +47,7 @@ export interface ColorScheme {
 export const defaultScheme: ColorScheme = {
     primary: "#2F4858", // primary brand color
     secondary: "#9333ea", // secondary brand color
-    pageBg: "#F7F3F3", // page background
+    pageBg: "#f5f5f5", // page background - softer gray
 
     sidebarBg: "#2F4858", // sidebar background
     sidebarText: "#D9D9D9", // sidebar text
@@ -52,6 +56,7 @@ export const defaultScheme: ColorScheme = {
     sidebarActiveText: "#F7F3F3", // active text color
 
     contentText: "#444444", // main content text
+    buttonText: "#ffffff", // button text color (white)
 
     // Semantic colors
     success: "#10b981", // green for success
@@ -65,14 +70,17 @@ export const defaultScheme: ColorScheme = {
     disabled: "#d1d5db", // disabled background
     disabledText: "#9ca3af", // disabled text
     hover: "#f3f4f6", // generic hover background
+    transparent: "transparent", // transparent color
 
     // Card colors
-    cardBg: "#ffffff", // card background
-    cardHoverBg: "#fafafa", // card hover background
+    cardBg: "#f8f9fa", // card background - light gray
+    cardHoverBg: "#e9ecef", // card hover background
     inputBg: "#ffffff", // input field background
 
     // Badge/Badge background opacity levels
     badgeBgOpacity: "20", // opacity for badge backgrounds (used with color + opacity)
+    gradientOpacityLight: "10", // light gradient opacity
+    gradientOpacityLighter: "05", // lighter gradient opacity
 
     // Border widths
     accentBorderWidth: "4px", // accent border width for cards
