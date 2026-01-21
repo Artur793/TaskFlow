@@ -9,8 +9,8 @@ import { taskAssignments } from "../../src/database/schema/taskAssignments.schem
 import { eq } from "drizzle-orm";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
-import { User } from "../../../client/src/api/users.api";
-import { Project } from "../../../client/src/api/projects.api";
+import { User } from "../../src/database/schema/users.schema";
+import { Project } from "../../src/database/schema/projects.schema";
 
 describe("TaskRepository (Integration)", () => {
     let db: Database;
@@ -97,14 +97,10 @@ describe("TaskRepository (Integration)", () => {
             .returning();
         let project1 = {
             ...projectResults[0],
-            updatedAt: projectResults[0].updatedAt.toISOString().slice(0, 10),
-            createdAt: projectResults[0].createdAt.toISOString().slice(0, 10),
         };
 
         let project2 = {
             ...projectResults[1],
-            updatedAt: projectResults[1].updatedAt.toISOString().slice(0, 10),
-            createdAt: projectResults[1].createdAt.toISOString().slice(0, 10),
         };
 
         testProject1 = project1;

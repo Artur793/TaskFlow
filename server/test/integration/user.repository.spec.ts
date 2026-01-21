@@ -7,7 +7,7 @@ import { eq } from "drizzle-orm";
 import * as bcrypt from "bcrypt";
 import { createUserSchema } from "../../src/validation/user.validation";
 import { Database } from "../../src/database/db";
-import { User } from "../../../client/src/api/users.api";
+import { User } from "../../src/database/schema/users.schema";
 
 describe("UserRepository (Integration)", () => {
     let db: Database;

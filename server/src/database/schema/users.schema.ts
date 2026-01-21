@@ -25,3 +25,6 @@ export const userRelations = relations(users, ({ many }) => ({
     createdProjects: many(projects),
     projectMembers: many(projectMembers),
 }));
+
+export type User = typeof users.$inferSelect;
+export type NewUser = typeof users.$inferInsert;

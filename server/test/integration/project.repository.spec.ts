@@ -9,10 +9,9 @@ import { tasks } from "../../src/database/schema/tasks.schema";
 import { eq } from "drizzle-orm";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
-import { User } from "../../../client/src/api/users.api";
-import { Project } from "../../../client/src/api/projects.api";
-import { Task } from "../../../client/src/api/tasks.api";
-import { create } from "node:domain";
+import { User } from "../../src/database/schema/users.schema";
+import { Project } from "../../src/database/schema/projects.schema";
+import { Task } from "../../src/database/schema/tasks.schema";
 
 describe("ProjectRepository (Integration)", () => {
     let db: Database;
@@ -123,14 +122,10 @@ describe("ProjectRepository (Integration)", () => {
 
         let project1 = {
             ...projectResults[0],
-            updatedAt: projectResults[0].updatedAt.toISOString().slice(0, 10),
-            createdAt: projectResults[0].createdAt.toISOString().slice(0, 10),
         };
 
         let project2 = {
             ...projectResults[1],
-            updatedAt: projectResults[1].updatedAt.toISOString().slice(0, 10),
-            createdAt: projectResults[1].createdAt.toISOString().slice(0, 10),
         };
         testProject1 = project1;
         testProject2 = project2;

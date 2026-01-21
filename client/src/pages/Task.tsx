@@ -266,10 +266,16 @@ export default function TaskPage() {
 
                             {/* 🔹 Inline Reply Form */}
                             {replyTo === c.id && (
-                                <form className="mt-2 space-y-2" onSubmit={async (e) => {
+                                <form
+                                    className="mt-2 space-y-2"
+                                    onSubmit={async (e) => {
                                         e.preventDefault();
                                         if (!replyText.trim() || !user) return;
-                                        const reply = await createComment(taskId, { content: replyText.trim(), authorUserId: user.id, parentCommentId: c.id });
+                                        const reply = await createComment(taskId, {
+                                            content: replyText.trim(),
+                                            authorUserId: user.id,
+                                            parentCommentId: c.id,
+                                        });
                                         setComments((prev) => [...prev, reply]);
                                         setReplyText("");
                                         setReplyTo(null);
@@ -503,7 +509,10 @@ export default function TaskPage() {
         if (!newComment.trim() || !user) return;
         setIsSubmittingComment(true);
         try {
-            const created = await createComment(taskId, { content: newComment.trim(), authorUserId: user.id });
+            const created = await createComment(taskId, {
+                content: newComment.trim(),
+                authorUserId: user.id,
+            });
             setComments((prev) => [...prev, created]);
             setNewComment("");
         } catch (e) {

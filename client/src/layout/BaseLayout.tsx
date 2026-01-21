@@ -1,219 +1,281 @@
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useColor } from "../providers/useColor";
 import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight } from "lucide-react";
 import { useState } from "react";
 import { NotificationBell } from "../components/NotificationBell";
 
-
 interface BaseLayoutProps {
-  children: ReactNode;
+    children: ReactNode;
 }
 
 const navigation = [
-  { name: "Homepage", href: "/", icon: Home },
-  { name: "Projekte", href: "/projects", icon: FolderOpen },
-  { name: "Aufgaben", href: "/tasks", icon: CheckSquare },
-  { name: "Team", href: "/team", icon: Users },
+    { name: "Homepage", href: "/", icon: Home },
+    { name: "Projekte", href: "/projects", icon: FolderOpen },
+    { name: "Aufgaben", href: "/tasks", icon: CheckSquare },
+    { name: "Team", href: "/team", icon: Users },
 ];
 
 // Color theme
-const colors = {
-  pageBg: "#F7F3F3",        // page background
-  sidebarBg: "#2F4858",     // sidebar background
-  sidebarText: "#D9D9D9",   // sidebar text
-  sidebarActiveBg: "#34515A", // sidebar active / hover background
-  sidebarBorder: "#888493",  // borders in sidebar
-  sidebarActiveText: "#F7F3F3", // active text color
-  contentText: "#444444",   // main content text
-};
 
 export default function BaseLayout({ children }: BaseLayoutProps) {
-  const location = useLocation();
-  const navigate = useNavigate();
-  const { user, actions, isLoggedIn } = useAuth();
-  const [isOpen, setIsOpen] = useState<boolean>(true);
+    const location = useLocation();
+    const navigate = useNavigate();
+    const { user, actions, isLoggedIn } = useAuth();
+    const colors = useColor();
+    const [isOpen, setIsOpen] = useState<boolean>(true);
 
-  const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
-  const avatarUrl = user?.imageUrl ?? null;
+    const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
+    const avatarUrl = user?.imageUrl ?? null;
 
-  const handleLogout = async () => {
-    try {
-      await actions.logout();
-    } catch (err) {
-      console.error("Logout failed:", err);
-    }
-  };
+    const handleLogout = async () => {
+        try {
+            await actions.logout();
+        } catch (err) {
+            console.error("Logout failed:", err);
+        }
+    };
 
-  return (
-    <div className="flex h-screen" style={{ backgroundColor: colors.pageBg, color: colors.contentText }}>
-      {/* Sidebar */}
-      {isOpen ? (
-        <aside className="flex flex-col" style={{ width: 256, backgroundColor: colors.sidebarBg, color: colors.sidebarText }}>
-          {/* App Title */}
-          <div className="h-16 flex items-center justify-between px-6 border-b" style={{ borderColor: colors.sidebarBorder }}>
-            <h1 className="text-lg font-semibold" style={{ color: colors.sidebarActiveText }}>Taskflow</h1>
-            <button
-              type="button"
-              onClick={() => setIsOpen(false)}
-              className="p-2 rounded-md hover:bg-[#34515A] transition"
+    return (
+        <div
+            className="flex h-screen"
+            style={{ backgroundColor: colors.pageBg, color: colors.contentText }}
+        >
+            {/* Sidebar */}
+            <aside
+                className="flex flex-col transition-all duration-300 ease-in-out"
+                style={{
+                    width: isOpen ? 256 : 80,
+                    backgroundColor: colors.sidebarBg,
+                    color: colors.sidebarText,
+                }}
             >
-              <ChevronRight className="h-6 w-6 rotate-180" style={{font: colors.sidebarText}}/>
-            </button>
-          </div>
-
-          {/* Navigation */}
-          <nav className="flex-1 px-3 py-4 space-y-1">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.href;
-
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
+                {/* App Title */}
+                <div
+                    className={`h-16 flex items-center border-b transition-all duration-300 ${isOpen ? "justify-between px-6" : "justify-center px-2"}`}
+                    style={{ borderColor: colors.sidebarBorder }}
                 >
-                 <div
-                  className={`flex items-center gap-3 rounded-md px-3 py-2 text-sm border transition-colors
-                    ${!isActive && "hover:bg-[#34515A]"}
-                  `}
-                  style={{
-                    color: isActive ? colors.sidebarActiveText : colors.sidebarText,
-                    borderColor: isActive ? colors.sidebarBorder : "transparent",
-                  }}
-                > 
-                    <Icon className="h-4 w-4" />
-                    {item.name}
-                  </div>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* User */}
-          <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
-            <div className="flex items-center gap-2">
-              <button
-                  onClick={() => navigate("/profile")}
-                  className="flex flex-1 items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
-              >
-                {avatarUrl ? (
-                    <img
-                        src={avatarUrl}
-                        className="h-8 w-8 rounded-full object-cover"
-                        alt={displayName}
-                    />
-                ) : (
-                    <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400">
-                      <User className="h-4 w-4 text-gray-100" />
+                    <div
+                        className={`overflow-hidden transition-all duration-300 ${isOpen ? "flex-1" : "w-0"}`}
+                    >
+                        <h1
+                            className={`text-lg font-semibold transition-all duration-300 whitespace-nowrap ${isOpen ? "opacity-100 delay-200" : "opacity-0"}`}
+                            style={{ color: colors.sidebarActiveText }}
+                        >
+                            Taskflow
+                        </h1>
                     </div>
-                )}
-
-                <div className="text-left max-w-[140px]">
-                  <p
-                      className="text-sm font-medium truncate"
-                      style={{ color: colors.sidebarActiveText }}
-                  >
-                    {displayName}
-                  </p>
-                  <p className="text-xs" style={{ color: colors.sidebarText }}>
-                    Profil anzeigen
-                  </p>
+                    <button
+                        type="button"
+                        onClick={() => setIsOpen(!isOpen)}
+                        className="p-2 rounded-md transition flex-shrink-0"
+                        style={{ transition: "background-color 300ms ease-in-out" }}
+                        onMouseEnter={(e) =>
+                            (e.currentTarget.style.backgroundColor = colors.sidebarActiveBg)
+                        }
+                        onMouseLeave={(e) =>
+                            (e.currentTarget.style.backgroundColor = colors.transparent)
+                        }
+                    >
+                        <ChevronRight
+                            className={`h-6 w-6 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
+                            style={{ color: colors.sidebarText }}
+                        />
+                    </button>
                 </div>
-              </button>
 
-              {/* Small bell next to profile */}
-              <div className="flex items-center">
-                <NotificationBell />
-              </div>
-            </div>
+                {/* Navigation */}
+                <nav className="flex-1 px-3 py-4 space-y-1">
+                    {navigation.map((item) => {
+                        const Icon = item.icon;
+                        const isActive = location.pathname === item.href;
 
-            {isLoggedIn && (
-                <button
-                    onClick={handleLogout}
-                    className="mt-2 flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition cursor-pointer"
-                    style={{ color: colors.sidebarText }}
-                >
-                  <LogOut className="h-3 w-3" />
-                  Logout
-                </button>
-            )}
-          </div>
-        </aside>
-      ) : (
-        <aside className="flex flex-col" style={{ width: 80, backgroundColor: colors.sidebarBg, color: colors.sidebarText }}>
-          <div className="h-16 flex items-center justify-center border-b" style={{ borderColor: colors.sidebarBorder }}>
-            <button
-              type="button"
-              onClick={() => setIsOpen(true)}
-              className="p-2 rounded-md hover:bg-[#34515A] transition"
-            >
-              <ChevronRight className="h-6 w-6" style={{font: colors.sidebarText}} />
-            </button>
-          </div>
-          {/* Navigation */}
-          <nav className="flex-1 px-3 py-4 space-y-1">
-            {navigation.map((item) => {
-              const Icon = item.icon;
-              const isActive = location.pathname === item.href;
+                        return (
+                            <Link key={item.name} to={item.href}>
+                                <div
+                                    className={`group flex items-center rounded-md px-3 py-2 text-sm border transition-all duration-300 ease-in-out transform hover:translate-x-1 hover:shadow-lg
+                    ${isActive && "shadow-sm"}
+                  `}
+                                    style={{
+                                        backgroundColor: isActive
+                                            ? colors.sidebarActiveBg
+                                            : colors.transparent,
+                                        color: isActive
+                                            ? colors.sidebarActiveText
+                                            : colors.sidebarText,
+                                        borderColor: isActive
+                                            ? colors.sidebarBorder
+                                            : colors.transparent,
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        if (!isActive) {
+                                            e.currentTarget.style.backgroundColor =
+                                                colors.sidebarHoverBg;
+                                            e.currentTarget.style.borderColor =
+                                                colors.sidebarHoverBorder;
+                                        }
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        if (!isActive) {
+                                            e.currentTarget.style.backgroundColor =
+                                                colors.transparent;
+                                            e.currentTarget.style.borderColor = colors.transparent;
+                                        }
+                                    }}
+                                >
+                                    <Icon
+                                        className="h-4 w-4 flex-shrink-0 transition-all duration-300 group-hover:brightness-125"
+                                        style={{
+                                            transform: isOpen ? "translateX(0)" : "translateX(8px)",
+                                            transition: "transform 300ms ease-in-out",
+                                        }}
+                                    />
+                                    <span
+                                        className="overflow-hidden whitespace-nowrap transition-all duration-300 group-hover:brightness-110"
+                                        style={{
+                                            marginLeft: isOpen ? "12px" : "0",
+                                            width: isOpen ? "auto" : "0",
+                                            opacity: isOpen ? 1 : 0,
+                                            transition: "all 300ms ease-in-out",
+                                            transitionDelay: isOpen ? "150ms" : "0ms",
+                                        }}
+                                    >
+                                        {item.name}
+                                    </span>
+                                </div>
+                            </Link>
+                        );
+                    })}
+                </nav>
 
-              return (
-                <Link
-                  key={item.name}
-                  to={item.href}
-                  className={`flex items-center justify-center gap-3 rounded-md px-3 py-2 text-sm border transition-colors`}
-                  style={{
-                    backgroundColor: isActive ? colors.sidebarActiveBg : "transparent",
-                    color: isActive ? colors.sidebarActiveText : colors.sidebarText,
-                    borderColor: isActive ? colors.sidebarBorder : "transparent",
-                  }}
-                >
-                  <Icon className="h-4 w-4" />
-                </Link>
-              );
-            })}
-          </nav>
-          
-          <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
-            <button
-              onClick={() => navigate("/profile")}
-              className="flex w-full items-center gap-3 rounded-md p-2 hover:bg-[#34515A] transition"
-            >
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  className="h-8 w-8 rounded-full object-cover"
-                  alt={displayName}
-                />
-              ) : (
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400">
-                  <User className="h-4 w-4 text-gray-100" />
+                {/* User */}
+                <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
+                    <div className="flex flex-row justify-between">
+                        <button
+                            onClick={() => navigate("/profile")}
+                            className="group flex w-full items-center rounded-md p-2 cursor-pointer"
+                            style={{ transition: "all 300ms ease-in-out" }}
+                            onMouseEnter={(e) =>
+                                (e.currentTarget.style.backgroundColor = colors.sidebarHoverBg)
+                            }
+                            onMouseLeave={(e) =>
+                                (e.currentTarget.style.backgroundColor = colors.transparent)
+                            }
+                        >
+                            {avatarUrl ? (
+                                <img
+                                    src={avatarUrl}
+                                    className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 flex-shrink-0"
+                                    alt={displayName}
+                                    style={{
+                                        transform: isOpen ? "translateX(0)" : "translateX(-1px)",
+                                        transition: "transform 300ms ease-in-out",
+                                    }}
+                                />
+                            ) : (
+                                <div
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 flex-shrink-0"
+                                    style={{
+                                        transform: isOpen ? "translateX(0)" : "translateX(-1px)",
+                                        transition: "transform 300ms ease-in-out",
+                                    }}
+                                >
+                                    <User className="h-4 w-4 text-gray-100" />
+                                </div>
+                            )}
+
+                            <div
+                                className="text-left max-w-[140px] overflow-hidden"
+                                style={{
+                                    marginLeft: isOpen ? "12px" : "0",
+                                    width: isOpen ? "auto" : "0",
+                                    opacity: isOpen ? 1 : 0,
+                                    transition: "all 300ms ease-in-out",
+                                    transitionDelay: isOpen ? "150ms" : "0ms",
+                                }}
+                            >
+                                <p
+                                    className="text-sm font-medium truncate whitespace-nowrap"
+                                    style={{ color: colors.sidebarActiveText }}
+                                >
+                                    {displayName}
+                                </p>
+                                <p
+                                    className="text-xs whitespace-nowrap"
+                                    style={{ color: colors.sidebarText }}
+                                >
+                                    Profil anzeigen
+                                </p>
+                            </div>
+                            {/* Small bell next to profile */}
+                        </button>
+                        <div 
+                            className="flex items-center overflow-hidden transition-all duration-300"
+                            style={{
+                                width: isOpen ? "auto" : "0",
+                                opacity: isOpen ? 1 : 0,
+                                transition: "all 300ms ease-in-out",
+                                transitionDelay: isOpen ? "150ms" : "0ms",
+                            }}
+                        >
+                            <NotificationBell 
+                                hoverBg={colors.sidebarHoverBg}
+                                transparent={colors.transparent}
+                                textColor={colors.sidebarText}
+                            />
+                        </div>
+                    </div>
+
+                    {isLoggedIn && (
+                        <button
+                            onClick={handleLogout}
+                            className="group flex w-full items-center rounded-md p-2 cursor-pointer"
+                            style={{
+                                color: colors.sidebarText,
+                                transition: "all 300ms ease-in-out",
+                            }}
+                            onMouseEnter={(e) =>
+                                (e.currentTarget.style.backgroundColor = colors.sidebarHoverBg)
+                            }
+                            onMouseLeave={(e) =>
+                                (e.currentTarget.style.backgroundColor = colors.transparent)
+                            }
+                        >
+                            <LogOut
+                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-125 flex-shrink-0"
+                                style={{
+                                    transform: isOpen ? "translateX(0)" : "translateX(8px)",
+                                    transition: "transform 300ms ease-in-out",
+                                }}
+                            />
+                            <span
+                                className="whitespace-nowrap overflow-hidden"
+                                style={{
+                                    marginLeft: isOpen ? "12px" : "0",
+                                    width: isOpen ? "auto" : "0",
+                                    opacity: isOpen ? 1 : 0,
+                                    transition: "all 300ms ease-in-out",
+                                    transitionDelay: isOpen ? "150ms" : "0ms",
+                                }}
+                            >
+                                Logout
+                            </span>
+                        </button>
+                    )}
                 </div>
-              )}
-            </button>
+            </aside>
 
-            {isLoggedIn && (
-              <div className="flex justify-center">
-                <button
-                  onClick={handleLogout}
-                  className="mt-2 flex items-center justify-center gap-2 text-xs hover:text-[#F7F3F3]"
-                  style={{ color: colors.sidebarText }}
+            {/* Main */}
+            <main className="flex-1 flex flex-col">
+                {/* Content */}
+                <div
+                    className="flex-1 overflow-y-auto px-8 py-6"
+                    style={{ color: colors.contentText }}
                 >
-                  <LogOut className="h-3 w-3" /> 
-                </button>
-              </div>
-            )}
-          </div>
-        </aside>
-      )}
-
-      {/* Main */}
-      <main className="flex-1 flex flex-col">
-        {/* Content */}
-        <div className="flex-1 overflow-y-auto px-8 py-6" style={{ color: colors.contentText }}>
-          {children}
+                    {children}
+                </div>
+            </main>
         </div>
-      </main>
-    </div>
-  );
+    );
 }

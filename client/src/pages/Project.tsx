@@ -16,9 +16,9 @@ import { createTask } from "../api/tasks.api";
 import { getProjectMembers, type ProjectMember } from "../api/projectMembers.api";
 
 export default function ProjectPage() {
-  const { id } = useParams<{ id: string }>();
-  const { user } = useAuth();
-  const projectId = Number(id);
+    const { id } = useParams<{ id: string }>();
+    const { user } = useAuth();
+    const projectId = Number(id);
 
     const [project, setProject] = useState<Project | null>(null);
     const [members, setMembers] = useState<ProjectMember[]>([]);
@@ -29,59 +29,64 @@ export default function ProjectPage() {
     const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
     const colors = useColor();
 
-  // -----------------------------
-  // Load Data
-  // -----------------------------
-  const loadData = async () => {
-    if (!id) return;
-    try {
-      // Dateien laden hier entfernt, macht jetzt ProjectFiles selbst
-      const [projectData, membersData] = await Promise.all([
-        getProjectById(projectId),
-        getProjectMembers(projectId)
-      ]);
-      
-      setProject(projectData);
-      setMembers(membersData);
-    } catch (err) {
-      console.error(err);
-      setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    // -----------------------------
+    // Load Data
+    // -----------------------------
+    const loadData = async () => {
+        if (!id) return;
+        try {
+            // Dateien laden hier entfernt, macht jetzt ProjectFiles selbst
+            const [projectData, membersData] = await Promise.all([
+                getProjectById(projectId),
+                getProjectMembers(projectId),
+            ]);
 
-  useEffect(() => {
-    loadData();
-  }, [id]);
+            setProject(projectData);
+            setMembers(membersData);
+        } catch (err) {
+            console.error(err);
+            setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
+        } finally {
+            setIsLoading(false);
+        }
+    };
 
-  const handleMemberChanged = async () => {
-    if(!id) return;
-    const updatedMembers = await getProjectMembers(projectId);
-    setMembers(updatedMembers);
-  };
+    useEffect(() => {
+        loadData();
+    }, [id]);
 
-  const handleCreateTask = async (formData: TaskFormData) => {
-    if (!project) return;
-    try {
-        const newTask = await createTask({ ...formData, projectId: project.id });
-        setProject((prev) => prev ? { ...prev, tasks: [...(prev.tasks ?? []), newTask] } : prev);
-        setIsTaskModalOpen(false);
-    } catch (err) {
-        console.error(err);
-        alert("Aufgabe konnte nicht erstellt werden.");
-    }
-  };
+    const handleMemberChanged = async () => {
+        if (!id) return;
+        const updatedMembers = await getProjectMembers(projectId);
+        setMembers(updatedMembers);
+    };
 
-  const handleTaskStatusChange = (taskId: number, newStatus: "todo" | "in_progress" | "done" | "unsuccessful") => {
-    setProject((prev) => {
-      if (!prev) return null;
-      return {
-        ...prev,
-        tasks: prev.tasks?.map((t) =>  t.id === taskId ? { ...t, status: newStatus } : t),
-      };
-    });
-  };
+    const handleCreateTask = async (formData: TaskFormData) => {
+        if (!project) return;
+        try {
+            const newTask = await createTask({ ...formData, projectId: project.id });
+            setProject((prev) =>
+                prev ? { ...prev, tasks: [...(prev.tasks ?? []), newTask] } : prev,
+            );
+            setIsTaskModalOpen(false);
+        } catch (err) {
+            console.error(err);
+            alert("Aufgabe konnte nicht erstellt werden.");
+        }
+    };
+
+    const handleTaskStatusChange = (
+        taskId: number,
+        newStatus: "todo" | "in_progress" | "done" | "unsuccessful",
+    ) => {
+        setProject((prev) => {
+            if (!prev) return null;
+            return {
+                ...prev,
+                tasks: prev.tasks?.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)),
+            };
+        });
+    };
 
     if (isLoading) return <div className="p-8 text-center text-gray-500">Lade Projekt...</div>;
     if (error || !project)
@@ -159,47 +164,41 @@ export default function ProjectPage() {
                             <span>Aufgabe erstellen</span>
                         </button>
 
-                        <DeleteProjectButton
-                            projectId={project.id}
-                            projectName={project.title}
-                        />
+                        <DeleteProjectButton projectId={project.id} projectName={project.title} />
                     </div>
                 )}
             </div>
 
-      {/* --- KANBAN BOARD --- */}
-      <div className="mt-8 border-b border-gray-200 pb-12">
-        {project.tasks && (
-            <ProjectKanbanBoard 
-                initialTasks={project.tasks} 
-                projectId={project.id}
-                onTaskUpdate={handleTaskStatusChange}
+            {/* --- KANBAN BOARD --- */}
+            <div className="mt-8 border-b border-gray-200 pb-12">
+                {project.tasks && (
+                    <ProjectKanbanBoard
+                        initialTasks={project.tasks}
+                        projectId={project.id}
+                        onTaskUpdate={handleTaskStatusChange}
+                    />
+                )}
+            </div>
+
+            {/* --- NEU: PROJECT FILES KOMPONENTE --- */}
+            <ProjectFiles projectId={project.id} projectOwnerId={project.createdByUserId} />
+
+            {/* --- MODALS --- */}
+            <TaskFormModal
+                isOpen={isTaskModalOpen}
+                onClose={() => setIsTaskModalOpen(false)}
+                onSubmit={handleCreateTask}
+                projectStartDate={project.startDate}
+                projectDueDate={project.dueDate}
             />
-        )}
-      </div>
 
-      {/* --- NEU: PROJECT FILES KOMPONENTE --- */}
-      <ProjectFiles 
-        projectId={project.id} 
-        projectOwnerId={project.createdByUserId} 
-      />
-
-      {/* --- MODALS --- */}
-      <TaskFormModal
-        isOpen={isTaskModalOpen}
-        onClose={() => setIsTaskModalOpen(false)}
-        onSubmit={handleCreateTask}
-        projectStartDate={project.startDate}
-        projectDueDate={project.dueDate}
-      />
-
-      <AddMemberModal
-        isOpen={isAddMemberModalOpen}
-        onClose={() => setIsAddMemberModalOpen(false)}
-        projectId={project.id}
-        currentMembers={members}
-        onMemberChanged={handleMemberChanged}
-      />
-    </div>
-  );
+            <AddMemberModal
+                isOpen={isAddMemberModalOpen}
+                onClose={() => setIsAddMemberModalOpen(false)}
+                projectId={project.id}
+                currentMembers={members}
+                onMemberChanged={handleMemberChanged}
+            />
+        </div>
+    );
 }

@@ -12,7 +12,7 @@ export type ProjectFile = {
     uploader?: {
         firstName: string;
         lastName: string;
-    }
+    };
 };
 
 /**
@@ -33,21 +33,23 @@ export function uploadProjectFile(projectId: number, file: File) {
     // WICHTIG: Wir nutzen hier direkt fetch(), weil apiFetch oft json-Header
     // mitschickt, die bei FormData stören (Browser setzt Boundary automatisch).
     const token = localStorage.getItem("accessToken");
-    
+
     return fetch(`/api/projects/${projectId}/files`, {
         method: "POST",
         headers: {
-            "Authorization": token ? token : "" 
+            Authorization: token ? token : "",
         },
-        body: formData
-    }).then(async res => {
+        body: formData,
+    }).then(async (res) => {
         if (!res.ok) {
-           let errorMsg = "Upload failed";
-           try {
-               const err = await res.json();
-               errorMsg = err.errors || errorMsg;
-           } catch(e) {/* ignore json parse error */}
-           throw new Error(errorMsg);
+            let errorMsg = "Upload failed";
+            try {
+                const err = await res.json();
+                errorMsg = err.errors || errorMsg;
+            } catch (e) {
+                /* ignore json parse error */
+            }
+            throw new Error(errorMsg);
         }
         return res.json() as Promise<ProjectFile>;
     });
@@ -56,11 +58,11 @@ export function uploadProjectFile(projectId: number, file: File) {
 export async function downloadFile(fileId: number, fileName: string) {
     const token = localStorage.getItem("accessToken");
 
-    const response = await fetch(`/api/files/${fileId}/download`, { 
+    const response = await fetch(`/api/files/${fileId}/download`, {
         method: "GET",
         headers: {
-            "Authorization": token || ""
-        }
+            Authorization: token || "",
+        },
     });
 
     if (!response.ok) {
@@ -96,6 +98,6 @@ export async function downloadFile(fileId: number, fileName: string) {
  */
 export function deleteFile(fileId: number) {
     return apiFetch<void>(`/files/${fileId}`, {
-        method: "DELETE"
+        method: "DELETE",
     });
 }

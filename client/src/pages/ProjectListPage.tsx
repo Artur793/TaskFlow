@@ -78,14 +78,14 @@ export default function Projects() {
 
     const isOpen = (projectId: number) => openProjectIds.has(projectId);
 
-  const getStatusBadge = (status: string) => {
-    const s = status.toLowerCase();
-    if (s === "todo") return "bg-blue-100 text-blue-800 border-blue-200";
-    if (s === "in_progress") return "bg-orange-100 text-orange-800 border-orange-200";
-    if (s === "done") return "bg-green-100 text-green-800 border-green-200";
-    if (s === "unsuccessful") return "bg-gray-200 text-gray-800 border-gray-300";
-    return "bg-yellow-100 text-yellow-800";
-  };
+    const getStatusBadge = (status: string) => {
+        const s = status.toLowerCase();
+        if (s === "todo") return { bg: "#DBEAFE", text: "#1E40AF" };
+        if (s === "in_progress") return { bg: "#FED7AA", text: "#9A3412" };
+        if (s === "done") return { bg: "#D1FAE5", text: "#065F46" };
+        if (s === "unsuccessful") return { bg: "#E5E7EB", text: "#1F2937" };
+        return { bg: "#FEF3C7", text: "#92400E" };
+    };
 
     const getPriorityBadge = (priority: string) => {
         const p = priority.toLowerCase();
@@ -147,9 +147,9 @@ export default function Projects() {
                 <button
                     onClick={() => setIsModalOpen(true)}
                     className="cursor-pointer inline-block mb-4 px-5 py-3 rounded-lg shadow hover:opacity-80 transition"
-                    style={{ 
+                    style={{
                         backgroundColor: colors.primary,
-                        color: colors.buttonText
+                        color: colors.buttonText,
                     }}
                 >
                     Neues Projekt erstellen

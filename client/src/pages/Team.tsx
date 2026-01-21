@@ -127,7 +127,8 @@ export default function Team() {
                                             e.currentTarget.style.backgroundColor = `${colors.primary}${colors.badgeBgOpacity}`;
                                         }}
                                         onMouseLeave={(e) => {
-                                            e.currentTarget.style.backgroundColor = colors.transparent;
+                                            e.currentTarget.style.backgroundColor =
+                                                colors.transparent;
                                         }}
                                     >
                                         <ChevronDown

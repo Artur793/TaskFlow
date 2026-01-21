@@ -32,3 +32,6 @@ export const taskRelations = relations(tasks, ({ many, one }) => ({
     // A task can have many taskAssignments , which connect tasks to users
     assignments: many(taskAssignments),
 }));
+
+export type Task = typeof tasks.$inferSelect;
+export type NewTask = typeof tasks.$inferInsert;

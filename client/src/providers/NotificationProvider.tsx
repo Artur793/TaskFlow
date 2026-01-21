@@ -1,9 +1,4 @@
-import {
-    useCallback,
-    useEffect,
-    useState,
-    type ReactNode,
-} from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import {
     getNotifications,
     getUnreadCount,
@@ -28,10 +23,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     const fetchData = useCallback(async () => {
         try {
             setIsLoading(true);
-            const [notifList, unread] = await Promise.all([
-                getNotifications(14),
-                getUnreadCount(),
-            ]);
+            const [notifList, unread] = await Promise.all([getNotifications(14), getUnreadCount()]);
             setNotifications(notifList);
             setUnreadCount(unread.unreadCount);
         } catch (err) {
@@ -48,16 +40,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const id = setInterval(() => {
             void fetchData();
-        }, 30000);
+        }, 10000);
         return () => clearInterval(id);
     }, [fetchData]);
 
     const markAsRead = async (id: number) => {
         try {
             const updated = await markNotificationAsRead(id);
-            setNotifications((prev) =>
-                prev.map((n) => (n.id === id ? updated : n)),
-            );
+            setNotifications((prev) => prev.map((n) => (n.id === id ? updated : n)));
             setUnreadCount((prev) => (prev > 0 ? prev - 1 : 0));
         } catch (err) {
             console.error("Failed to mark notification as read:", err);
@@ -72,9 +62,5 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         markAsRead,
     };
 
-    return (
-        <NotificationContext.Provider value={value}>
-            {children}
-        </NotificationContext.Provider>
-    );
+    return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;
 }
