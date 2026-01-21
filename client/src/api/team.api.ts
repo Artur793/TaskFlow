@@ -10,6 +10,7 @@ export interface TeamProject extends Project {
         lastName: string;
         email: string;
         phoneNumber: string;
+        imageUrl: string;
     };
 }
 
