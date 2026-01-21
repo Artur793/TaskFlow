@@ -68,7 +68,10 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     <button
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
-                        className="p-2 rounded-md hover:bg-[#34515A] transition flex-shrink-0"
+                        className="p-2 rounded-md transition flex-shrink-0"
+                        style={{ transition: "background-color 300ms ease-in-out" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.sidebarActiveBg)}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.transparent)}
                     >
                         <ChevronRight
                             className={`h-6 w-6 transition-transform duration-300 ${isOpen ? "rotate-180" : ""}`}
@@ -86,20 +89,25 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                         return (
                             <Link key={item.name} to={item.href}>
                                 <div
-                                    className={`group flex items-center rounded-md px-3 py-2 text-sm border transition-all duration-300 ease-in-out transform hover:translate-x-1
-                    ${!isActive && "hover:bg-[#3d5e6a] hover:shadow-lg hover:border-[#5a7c8a]"}
+                                    className={`group flex items-center rounded-md px-3 py-2 text-sm border transition-all duration-300 ease-in-out transform hover:translate-x-1 hover:shadow-lg
                     ${isActive && "shadow-sm"}
                   `}
                                     style={{
-                                        backgroundColor: isActive
-                                            ? colors.sidebarActiveBg
-                                            : "transparent",
-                                        color: isActive
-                                            ? colors.sidebarActiveText
-                                            : colors.sidebarText,
-                                        borderColor: isActive
-                                            ? colors.sidebarBorder
-                                            : "transparent",
+                                        backgroundColor: isActive ? colors.sidebarActiveBg : colors.transparent,
+                                        color: isActive ? colors.sidebarActiveText : colors.sidebarText,
+                                        borderColor: isActive ? colors.sidebarBorder : colors.transparent,
+                                    }}
+                                    onMouseEnter={(e) => {
+                                        if (!isActive) {
+                                            e.currentTarget.style.backgroundColor = colors.sidebarHoverBg;
+                                            e.currentTarget.style.borderColor = colors.sidebarHoverBorder;
+                                        }
+                                    }}
+                                    onMouseLeave={(e) => {
+                                        if (!isActive) {
+                                            e.currentTarget.style.backgroundColor = colors.transparent;
+                                            e.currentTarget.style.borderColor = colors.transparent;
+                                        }
                                     }}
                                 >
                                     <Icon
@@ -131,13 +139,15 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                 <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
                     <button
                         onClick={() => navigate("/profile")}
-                        className="group flex w-full items-center rounded-md p-2 hover:bg-[#3d5e6a] cursor-pointer"
+                        className="group flex w-full items-center rounded-md p-2 cursor-pointer"
                         style={{ transition: "all 300ms ease-in-out" }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.sidebarHoverBg)}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.transparent)}
                     >
                         {avatarUrl ? (
                             <img
                                 src={avatarUrl}
-                                className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-110 group-hover:brightness-125 group-hover:shadow-lg flex-shrink-0"
+                                className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 flex-shrink-0"
                                 alt={displayName}
                                 style={{
                                     transform: isOpen ? "translateX(0)" : "translateX(-1px)",
@@ -146,7 +156,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             />
                         ) : (
                             <div
-                                className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-110 group-hover:brightness-125 group-hover:shadow-lg flex-shrink-0"
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 flex-shrink-0"
                                 style={{
                                     transform: isOpen ? "translateX(0)" : "translateX(-1px)",
                                     transition: "transform 300ms ease-in-out",
@@ -184,14 +194,16 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     {isLoggedIn && (
                         <button
                             onClick={handleLogout}
-                            className="group flex w-full items-center rounded-md p-2 hover:bg-[#3d5e6a] cursor-pointer"
+                            className="group flex w-full items-center rounded-md p-2 cursor-pointer"
                             style={{
                                 color: colors.sidebarText,
                                 transition: "all 300ms ease-in-out",
                             }}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.sidebarHoverBg)}
+                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = colors.transparent)}
                         >
                             <LogOut
-                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-150 flex-shrink-0"
+                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-125 flex-shrink-0"
                                 style={{
                                     transform: isOpen ? "translateX(0)" : "translateX(8px)",
                                     transition: "transform 300ms ease-in-out",
@@ -205,9 +217,6 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                     opacity: isOpen ? 1 : 0,
                                     transition: "all 300ms ease-in-out",
                                     transitionDelay: isOpen ? "150ms" : "0ms",
-                    opacity: isOpen ? 1 : 0,
-                                    transition: 'all 300ms ease-in-out',
-                                    transitionDelay: isOpen ? '150ms' : '0ms'
                                 }}
                             >
                                 Logout

@@ -9,6 +9,8 @@ export interface ColorScheme {
     sidebarActiveBg: string;
     sidebarBorder: string;
     sidebarActiveText: string;
+    sidebarHoverBg: string;
+    sidebarHoverBorder: string;
     contentText: string;
     buttonText: string;
 
@@ -54,6 +56,8 @@ export const defaultScheme: ColorScheme = {
     sidebarActiveBg: "#34515A", // sidebar active / hover background
     sidebarBorder: "#888493", // borders in sidebar
     sidebarActiveText: "#F7F3F3", // active text color
+    sidebarHoverBg: "#38535f", // sidebar hover background
+    sidebarHoverBorder: "#4d6875", // sidebar hover border
 
     contentText: "#444444", // main content text
     buttonText: "#ffffff", // button text color (white)
