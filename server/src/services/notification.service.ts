@@ -1,7 +1,5 @@
 import type { Notification } from "../database/schema/notifications.schema";
-import {
-    type UserNotificationPreference,
-} from "../database/schema/userNotificationPreferences.schema";
+import { type UserNotificationPreference } from "../database/schema/userNotificationPreferences.schema";
 import { NotificationRepository } from "../database/repository/notification.repository";
 import { UserNotificationPreferenceRepository } from "../database/repository/userNotificationPreference.repository";
 
@@ -27,9 +25,7 @@ export class NotificationService {
         private readonly prefRepo: UserNotificationPreferenceRepository,
     ) {}
 
-    async createNotification(
-        input: CreateNotificationInput,
-    ): Promise<Notification | null> {
+    async createNotification(input: CreateNotificationInput): Promise<Notification | null> {
         const prefs = await this.prefRepo.getOrCreate(input.userId);
 
         if (!prefs.allNotificationsEnabled) {
@@ -68,10 +64,7 @@ export class NotificationService {
         return notification;
     }
 
-    async getNotifications(
-        userId: number,
-        days?: number,
-    ): Promise<Notification[]> {
+    async getNotifications(userId: number, days?: number): Promise<Notification[]> {
         return this.notificationRepo.getByUserId(userId, days);
     }
 
@@ -87,9 +80,7 @@ export class NotificationService {
         return this.notificationRepo.markAllAsRead(userId);
     }
 
-    private mapTypeToPreferenceField(
-        type: NotificationType,
-    ): keyof UserNotificationPreference {
+    private mapTypeToPreferenceField(type: NotificationType): keyof UserNotificationPreference {
         switch (type) {
             case "project_add":
                 return "notifyOnProjectAdd";

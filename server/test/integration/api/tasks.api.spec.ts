@@ -80,7 +80,7 @@ describe("Tasks API (Integration)", () => {
             const authHeader = req.get("Authorization");
             if (authHeader) {
                 try {
-                    const token = jwt.verifyToken(authHeader.replace('Bearer ', ''));
+                    const token = jwt.verifyToken(authHeader.replace("Bearer ", ""));
                     const user = await repositories.user.getUserById(token.id);
                     if (user) {
                         (req as any).user = user;
@@ -121,10 +121,7 @@ describe("Tasks API (Integration)", () => {
             notificationService,
             repositories.userNotificationPreference,
         );
-        const fileController = new FileController(
-            repositories.file,
-            repositories.project,
-        );
+        const fileController = new FileController(repositories.file, repositories.project);
 
         const router = createRoutes(
             projectController,
@@ -151,25 +148,21 @@ describe("Tasks API (Integration)", () => {
         await db.delete(users);
 
         // Register and login a test user
-        const registerResponse = await request(app)
-            .post("/auth/register")
-            .send({
-                email: "testuser@example.com",
-                password: "SecurePassword123!",
-                firstName: "Test",
-                lastName: "User",
-                telefonnummer: "1234567890",
-            });
+        const registerResponse = await request(app).post("/auth/register").send({
+            email: "testuser@example.com",
+            password: "SecurePassword123!",
+            firstName: "Test",
+            lastName: "User",
+            telefonnummer: "1234567890",
+        });
 
         userId = registerResponse.body.user.id;
 
         // Login to get token
-        const loginResponse = await request(app)
-            .post("/auth/login")
-            .send({
-                email: "testuser@example.com",
-                password: "SecurePassword123!",
-            });
+        const loginResponse = await request(app).post("/auth/login").send({
+            email: "testuser@example.com",
+            password: "SecurePassword123!",
+        });
 
         authToken = loginResponse.body.accessToken;
 
@@ -217,17 +210,15 @@ describe("Tasks API (Integration)", () => {
         });
 
         it("should reject task creation without auth token", async () => {
-            const response = await request(app)
-                .post("/tasks")
-                .send({
-                    title: "Test Task",
-                    description: "Test Description",
-                    priority: "medium",
-                    status: "todo",
-                    projectId: projectId,
-                    startDate: "2026-01-15",
-                    dueDate: "2026-06-30",
-                });
+            const response = await request(app).post("/tasks").send({
+                title: "Test Task",
+                description: "Test Description",
+                priority: "medium",
+                status: "todo",
+                projectId: projectId,
+                startDate: "2026-01-15",
+                dueDate: "2026-06-30",
+            });
 
             expect(response.status).toBe(401);
         });
@@ -271,31 +262,25 @@ describe("Tasks API (Integration)", () => {
     describe("GET /tasks", () => {
         it("should get all tasks", async () => {
             // Create test tasks
-            await request(app)
-                .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "Task 1",
-                    description: "Description 1",
-                    priority: "high",
-                    status: "todo",
-                    projectId: projectId,
-                    startDate: "2026-01-15",
-                    dueDate: "2026-03-30",
-                });
+            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+                title: "Task 1",
+                description: "Description 1",
+                priority: "high",
+                status: "todo",
+                projectId: projectId,
+                startDate: "2026-01-15",
+                dueDate: "2026-03-30",
+            });
 
-            await request(app)
-                .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "Task 2",
-                    description: "Description 2",
-                    priority: "low",
-                    status: "in_progress",
-                    projectId: projectId,
-                    startDate: "2026-04-01",
-                    dueDate: "2026-06-30",
-                });
+            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+                title: "Task 2",
+                description: "Description 2",
+                priority: "low",
+                status: "in_progress",
+                projectId: projectId,
+                startDate: "2026-04-01",
+                dueDate: "2026-06-30",
+            });
 
             const response = await request(app)
                 .get("/tasks")
@@ -321,31 +306,25 @@ describe("Tasks API (Integration)", () => {
             const project2Id = project2Response.body.id;
 
             // Create tasks for both projects
-            await request(app)
-                .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "Task for Project 1",
-                    description: "Description",
-                    priority: "medium",
-                    status: "todo",
-                    projectId: projectId,
-                    startDate: "2026-01-15",
-                    dueDate: "2026-03-30",
-                });
+            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+                title: "Task for Project 1",
+                description: "Description",
+                priority: "medium",
+                status: "todo",
+                projectId: projectId,
+                startDate: "2026-01-15",
+                dueDate: "2026-03-30",
+            });
 
-            await request(app)
-                .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "Task for Project 2",
-                    description: "Description",
-                    priority: "medium",
-                    status: "todo",
-                    projectId: project2Id,
-                    startDate: "2026-01-15",
-                    dueDate: "2026-03-30",
-                });
+            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+                title: "Task for Project 2",
+                description: "Description",
+                priority: "medium",
+                status: "todo",
+                projectId: project2Id,
+                startDate: "2026-01-15",
+                dueDate: "2026-03-30",
+            });
 
             const response = await request(app)
                 .get(`/tasks?projectId=${projectId}`)

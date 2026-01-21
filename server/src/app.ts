@@ -53,7 +53,7 @@ export class App {
             this.taskAssignmentController,
             this.projectMembersController,
             this.notificationController,
-            this.fileController
+            this.fileController,
         );
         this.app.use(router);
     }

@@ -19,5 +19,5 @@ export const databaseSchema = {
     ...notifications,
     ...userNotificationPreferences,
     ...projectMembers,
-    ...files
-}
+    ...files,
+};

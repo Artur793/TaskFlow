@@ -1,48 +1,48 @@
 {
-  "version": "7",
-  "dialect": "postgresql",
-  "entries": [
-    {
-      "idx": 0,
-      "version": "7",
-      "when": 1767540287301,
-      "tag": "0000_huge_silver_surfer",
-      "breakpoints": true
-    },
-    {
-      "idx": 3,
-      "version": "7",
-      "when": 1767559014969,
-      "tag": "0003_broad_puff_adder",
-      "breakpoints": true
-    },
-    {
-      "idx": 4,
-      "version": "7",
-      "when": 1767888221389,
-      "tag": "0004_thick_fabian_cortez",
-      "breakpoints": true
-    },
-    {
-      "idx": 5,
-      "version": "7",
-      "when": 1768321598880,
-      "tag": "0005_swift_glorian",
-      "breakpoints": true
-    },
-    {
-      "idx": 6,
-      "version": "7",
-      "when": 1768851817556,
-      "tag": "0006_dazzling_the_anarchist",
-      "breakpoints": true
-    },
-    {
-      "idx": 7,
-      "version": "7",
-      "when": 1769005872656,
-      "tag": "0007_strong_amazoness",
-      "breakpoints": true
-    }
-  ]
+    "version": "7",
+    "dialect": "postgresql",
+    "entries": [
+        {
+            "idx": 0,
+            "version": "7",
+            "when": 1767540287301,
+            "tag": "0000_huge_silver_surfer",
+            "breakpoints": true
+        },
+        {
+            "idx": 3,
+            "version": "7",
+            "when": 1767559014969,
+            "tag": "0003_broad_puff_adder",
+            "breakpoints": true
+        },
+        {
+            "idx": 4,
+            "version": "7",
+            "when": 1767888221389,
+            "tag": "0004_thick_fabian_cortez",
+            "breakpoints": true
+        },
+        {
+            "idx": 5,
+            "version": "7",
+            "when": 1768321598880,
+            "tag": "0005_swift_glorian",
+            "breakpoints": true
+        },
+        {
+            "idx": 6,
+            "version": "7",
+            "when": 1768851817556,
+            "tag": "0006_dazzling_the_anarchist",
+            "breakpoints": true
+        },
+        {
+            "idx": 7,
+            "version": "7",
+            "when": 1769005872656,
+            "tag": "0007_strong_amazoness",
+            "breakpoints": true
+        }
+    ]
 }

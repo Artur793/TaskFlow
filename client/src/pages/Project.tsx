@@ -108,7 +108,11 @@ export default function ProjectPage() {
                     <div className="flex items-center gap-4 mt-4 text-sm text-gray-500">
                         <div className="flex items-center gap-1">
                             <Users size={16} />
-                            <Link to="/team" className="hover:text-indigo-800 font-medium">
+                            <Link
+                                to="/team"
+                                state={{ openProjectId: project.id }}
+                                className="hover:text-indigo-800 font-medium hover:underline"
+                            >
                                 <span>{members.length} Mitglieder</span>
                             </Link>
                         </div>

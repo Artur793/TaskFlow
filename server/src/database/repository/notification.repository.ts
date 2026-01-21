@@ -30,10 +30,7 @@ export class NotificationRepository {
             .select()
             .from(notifications)
             .where(
-                and(
-                    eq(notifications.userId, userId),
-                    gt(notifications.createdAt, dateThreshold),
-                ),
+                and(eq(notifications.userId, userId), gt(notifications.createdAt, dateThreshold)),
             )
             .orderBy(desc(notifications.createdAt));
     }
@@ -58,24 +55,14 @@ export class NotificationRepository {
                 isRead: true,
                 updatedAt: new Date(),
             })
-            .where(
-                and(
-                    eq(notifications.userId, userId),
-                    eq(notifications.isRead, false),
-                ),
-            );
+            .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
     }
 
     async getUnreadCount(userId: number): Promise<number> {
         const [row] = await this.db
             .select({ count: sql<number>`count(*)` })
             .from(notifications)
-            .where(
-                and(
-                    eq(notifications.userId, userId),
-                    eq(notifications.isRead, false),
-                ),
-            );
+            .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
 
         return Number(row?.count ?? 0);
     }

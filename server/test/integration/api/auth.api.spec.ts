@@ -100,10 +100,7 @@ describe("Auth API (Integration)", () => {
             notificationService,
             repositories.userNotificationPreference,
         );
-        const fileController = new FileController(
-            repositories.file,
-            repositories.project,
-        );
+        const fileController = new FileController(repositories.file, repositories.project);
 
         const router = createRoutes(
             projectController,
@@ -136,15 +133,13 @@ describe("Auth API (Integration)", () => {
 
     describe("POST /auth/register", () => {
         it("should register a new user successfully", async () => {
-            const response = await request(app)
-                .post("/auth/register")
-                .send({
-                    email: "test@example.com",
-                    password: "SecurePassword123!",
-                    firstName: "Test",
-                    lastName: "User",
-                    telefonnummer: "1234567890",
-                });
+            const response = await request(app).post("/auth/register").send({
+                email: "test@example.com",
+                password: "SecurePassword123!",
+                firstName: "Test",
+                lastName: "User",
+                telefonnummer: "1234567890",
+            });
 
             expect(response.status).toBe(201);
             expect(response.body.user).toMatchObject({
@@ -155,38 +150,32 @@ describe("Auth API (Integration)", () => {
         });
 
         it("should reject registration with missing fields", async () => {
-            const response = await request(app)
-                .post("/auth/register")
-                .send({
-                    email: "test@example.com",
-                    // Missing password
-                });
+            const response = await request(app).post("/auth/register").send({
+                email: "test@example.com",
+                // Missing password
+            });
 
             expect(response.status).toBe(400);
         });
 
         it("should reject registration with duplicate email", async () => {
             // Register first user
-            await request(app)
-                .post("/auth/register")
-                .send({
-                    email: "test@example.com",
-                    password: "SecurePassword123!",
-                    firstName: "Test",
-                    lastName: "User",
-                    telefonnummer: "1234567890",
-                });
+            await request(app).post("/auth/register").send({
+                email: "test@example.com",
+                password: "SecurePassword123!",
+                firstName: "Test",
+                lastName: "User",
+                telefonnummer: "1234567890",
+            });
 
             // Try to register with same email
-            const response = await request(app)
-                .post("/auth/register")
-                .send({
-                    email: "test@example.com",
-                    password: "AnotherPassword123!",
-                    firstName: "Another",
-                    lastName: "User",
-                    telefonnummer: "0987654321",
-                });
+            const response = await request(app).post("/auth/register").send({
+                email: "test@example.com",
+                password: "AnotherPassword123!",
+                firstName: "Another",
+                lastName: "User",
+                telefonnummer: "0987654321",
+            });
 
             expect(response.status).toBe(400);
         });
@@ -195,47 +184,39 @@ describe("Auth API (Integration)", () => {
     describe("POST /auth/login", () => {
         beforeEach(async () => {
             // Register a test user
-            await request(app)
-                .post("/auth/register")
-                .send({
-                    email: "test@example.com",
-                    password: "SecurePassword123!",
-                    firstName: "Test",
-                    lastName: "User",
-                    telefonnummer: "1234567890",
-                });
+            await request(app).post("/auth/register").send({
+                email: "test@example.com",
+                password: "SecurePassword123!",
+                firstName: "Test",
+                lastName: "User",
+                telefonnummer: "1234567890",
+            });
         });
 
         it("should login successfully with correct credentials", async () => {
-            const response = await request(app)
-                .post("/auth/login")
-                .send({
-                    email: "test@example.com",
-                    password: "SecurePassword123!",
-                });
+            const response = await request(app).post("/auth/login").send({
+                email: "test@example.com",
+                password: "SecurePassword123!",
+            });
 
             expect(response.status).toBe(200);
             expect(response.body).toHaveProperty("accessToken");
         });
 
         it("should reject login with incorrect password", async () => {
-            const response = await request(app)
-                .post("/auth/login")
-                .send({
-                    email: "test@example.com",
-                    password: "WrongPassword123!",
-                });
+            const response = await request(app).post("/auth/login").send({
+                email: "test@example.com",
+                password: "WrongPassword123!",
+            });
 
             expect(response.status).toBe(401);
         });
 
         it("should reject login with non-existent email", async () => {
-            const response = await request(app)
-                .post("/auth/login")
-                .send({
-                    email: "nonexistent@example.com",
-                    password: "SecurePassword123!",
-                });
+            const response = await request(app).post("/auth/login").send({
+                email: "nonexistent@example.com",
+                password: "SecurePassword123!",
+            });
 
             expect(response.status).toBe(401);
         });

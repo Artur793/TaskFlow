@@ -134,7 +134,9 @@ describe("NotificationRepository (unit)", () => {
 
             const result = await repository.getUnreadCount(1);
 
-            expect(db.select).toHaveBeenCalledWith(expect.objectContaining({ count: expect.anything() }));
+            expect(db.select).toHaveBeenCalledWith(
+                expect.objectContaining({ count: expect.anything() }),
+            );
             expect(fromMock).toHaveBeenCalledWith(notifications);
             expect(whereMock).toHaveBeenCalledWith(
                 and(eq(notifications.userId, 1), eq(notifications.isRead, false)),

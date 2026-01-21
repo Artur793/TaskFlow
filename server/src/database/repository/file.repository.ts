@@ -6,11 +6,11 @@ import { CreateFile } from "../../validation/file.validation";
 export class FileRepository {
     constructor(private readonly db: Database) {}
 
-        async create(data: CreateFile) {
+    async create(data: CreateFile) {
         const [file] = await this.db.insert(files).values(data).returning();
-        
-        if(!file) throw new Error("File creation failed");
-        
+
+        if (!file) throw new Error("File creation failed");
+
         return this.getFileById(file.id);
     }
 
@@ -22,10 +22,10 @@ export class FileRepository {
                 uploader: {
                     columns: {
                         firstName: true,
-                        lastName: true
-                    }
-                }
-            }
+                        lastName: true,
+                    },
+                },
+            },
         });
     }
 
@@ -36,10 +36,10 @@ export class FileRepository {
                 uploader: {
                     columns: {
                         firstName: true,
-                        lastName: true
-                    }
-                }
-            }
+                        lastName: true,
+                    },
+                },
+            },
         });
     }
 
