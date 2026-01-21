@@ -1,8 +1,7 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 
-
-import { TaskAssignmentRepository } from '../database/repository/taskAssignment.repository';
+import { TaskAssignmentRepository } from "../database/repository/taskAssignment.repository";
 import { TaskRepository } from "../database/repository/task.repository";
 import { UserRepository } from "../database/repository/user.repository";
 import { ProjectMemberRepository } from "../database/repository/projectMembers.repository";
@@ -53,7 +52,10 @@ export class TaskAssignmentController {
         }
 
         // create assignment between user and task
-        const assignment = await this.taskAssignmentRepository.assignUser(validatedTaskId, validatedUserId);
+        const assignment = await this.taskAssignmentRepository.assignUser(
+            validatedTaskId,
+            validatedUserId,
+        );
 
         // Notification-Event auslösen
         const assignedById = req.user!.id;
@@ -69,7 +71,7 @@ export class TaskAssignmentController {
             });
         }
 
-        res.status(200).json({assignment});
+        res.status(200).json({ assignment });
     }
 
     /**

@@ -13,8 +13,7 @@ export class NotificationController {
         const userId = req.user!.id; // from auth middleware
 
         const daysParam = req.query.days;
-        const days =
-            typeof daysParam === "string" ? Number.parseInt(daysParam, 10) : undefined;
+        const days = typeof daysParam === "string" ? Number.parseInt(daysParam, 10) : undefined;
 
         const notifications = await this.notificationService.getNotifications(
             userId,
@@ -36,9 +35,7 @@ export class NotificationController {
     markAsRead = async (req: Request, res: Response) => {
         const notificationId = Number.parseInt(req.params.id, 10);
 
-        const notification = await this.notificationService.markAsRead(
-            notificationId,
-        );
+        const notification = await this.notificationService.markAsRead(notificationId);
         res.json(notification);
     };
 

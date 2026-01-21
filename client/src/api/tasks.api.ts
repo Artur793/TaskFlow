@@ -35,10 +35,13 @@ export function getTasksByProject(projectId: number) {
 export function getTasksForUser(userId: number, filter: Filter) {
     const url = new URLSearchParams();
     if (filter.searchTerm) url.set("search", filter.searchTerm);
-    if (filter.status && (["todo", "in_progress", "done", "unsuccessful", "all"].includes(filter.status))) 
-        url.set("status", filter.status)
-    if (filter.priority && (["low", "medium", "high", "all"].includes(filter.priority))) 
-        url.set("priority", filter.priority)
+    if (
+        filter.status &&
+        ["todo", "in_progress", "done", "unsuccessful", "all"].includes(filter.status)
+    )
+        url.set("status", filter.status);
+    if (filter.priority && ["low", "medium", "high", "all"].includes(filter.priority))
+        url.set("priority", filter.priority);
     const query = url.toString();
     return apiFetch<Task[]>(`/users/${userId}/tasks${query ? `?${query}` : ""}`);
 }
@@ -94,7 +97,10 @@ export function updateTask(
  * PATCH /tasks/:id
  * Aktualisiert den Status einer Aufgabe (für Drag & Drop)
  */
-export function updateTaskStatus(taskId: number, status: "todo" | "in_progress" | "done" | "unsuccessful") {
+export function updateTaskStatus(
+    taskId: number,
+    status: "todo" | "in_progress" | "done" | "unsuccessful",
+) {
     return apiFetch<void>(`/tasks/${taskId}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),

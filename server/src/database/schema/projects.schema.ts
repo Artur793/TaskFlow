@@ -28,3 +28,6 @@ export const projectRelations = relations(projects, ({ many, one }) => ({
     // NEU: Relation zu den Mitgliedern hinzufügen
     members: many(projectMembers),
 }));
+
+export type Project = typeof projects.$inferSelect;
+export type NewProject = typeof projects.$inferInsert;

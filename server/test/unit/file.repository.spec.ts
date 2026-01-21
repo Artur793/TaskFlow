@@ -66,9 +66,7 @@ describe("FileRepository (unit)", () => {
                 returning: jest.fn().mockResolvedValue([]),
             });
 
-            await expect(repository.create(input as any)).rejects.toThrow(
-                "File creation failed",
-            );
+            await expect(repository.create(input as any)).rejects.toThrow("File creation failed");
         });
     });
 

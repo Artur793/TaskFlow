@@ -24,34 +24,32 @@ export function createRoutes(
     taskAssignmentController: TaskAssignmentController,
     projectMembersController: ProjectMembersController,
     notificationController: NotificationController,
-    fileController: FileController
+    fileController: FileController,
 ): Router {
     const router = Router();
 
     // File Upload Route
     // 1. Upload
-    router.post("/projects/:projectId/files",
+    router.post(
+        "/projects/:projectId/files",
         verifyAccess,
         uploadMiddleware.single("file"),
-        (req, res) => fileController.uploadFile(req, res)
+        (req, res) => fileController.uploadFile(req, res),
     );
 
     // 2. Liste laden
-    router.get("/projects/:projectId/files",
-        verifyAccess,
-        (req, res) => fileController.getProjectFiles(req, res)
+    router.get("/projects/:projectId/files", verifyAccess, (req, res) =>
+        fileController.getProjectFiles(req, res),
     );
 
     // 3. Download
-    router.get("/files/:fileId/download",
-        verifyAccess,
-        (req, res) => fileController.downloadFile(req, res)
+    router.get("/files/:fileId/download", verifyAccess, (req, res) =>
+        fileController.downloadFile(req, res),
     );
 
     // 4. Löschen
-    router.delete("/files/:fileId",
-        verifyAccess,
-        (req, res) => fileController.deleteFile(req, res)
+    router.delete("/files/:fileId", verifyAccess, (req, res) =>
+        fileController.deleteFile(req, res),
     );
 
     // Auth (public)
@@ -174,17 +172,11 @@ export function createRoutes(
     router.patch("/user-notification-preferences", verifyAccess, (req, res) =>
         notificationController.updatePreferences(req, res),
     );
-    router.patch(
-        "/user-notification-preferences/toggle-all",
-        verifyAccess,
-        (req, res) =>
-            notificationController.toggleAllNotifications(req, res),
+    router.patch("/user-notification-preferences/toggle-all", verifyAccess, (req, res) =>
+        notificationController.toggleAllNotifications(req, res),
     );
-    router.patch(
-        "/user-notification-preferences/toggle-email",
-        verifyAccess,
-        (req, res) =>
-            notificationController.toggleEmailNotifications(req, res),
+    router.patch("/user-notification-preferences/toggle-email", verifyAccess, (req, res) =>
+        notificationController.toggleEmailNotifications(req, res),
     );
 
     // Health/test route

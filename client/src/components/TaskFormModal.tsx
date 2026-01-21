@@ -2,12 +2,12 @@ import React, { useState, useEffect } from "react";
 import { useColor } from "../providers/useColor";
 
 export interface TaskFormData {
-  title: string;
-  description: string;
-  status: "todo" | "in_progress" | "done" | "unsuccessful";
-  priority: "low" | "medium" | "high";
-  startDate: string;
-  dueDate: string;
+    title: string;
+    description: string;
+    status: "todo" | "in_progress" | "done" | "unsuccessful";
+    priority: "low" | "medium" | "high";
+    startDate: string;
+    dueDate: string;
 }
 
 interface TaskFormModalProps {
@@ -34,6 +34,7 @@ export default function TaskFormModal({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const colors = useColor();
+
 
     useEffect(() => {
         if (isOpen) {
@@ -126,34 +127,48 @@ export default function TaskFormModal({
                         />
                     </div>
 
-          {/* Status & Priorität */}
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as "todo" | "in_progress" | "done" | "unsuccessful")}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-              >
-                <option value="todo">To Do</option>
-                <option value="in_progress">In Bearbeitung</option>
-                <option value="done">Erledigt</option>
-                <option value="unsuccessful">Unvollständig</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Priorität</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as "low" | "medium" | "high")}
-                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
-              >
-                <option value="low">Niedrig</option>
-                <option value="medium">Mittel</option>
-                <option value="high">Hoch</option>
-              </select>
-            </div>
-          </div>
+                    {/* Status & Priorität */}
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Status
+                            </label>
+                            <select
+                                value={status}
+                                onChange={(e) =>
+                                    setStatus(
+                                        e.target.value as
+                                            | "todo"
+                                            | "in_progress"
+                                            | "done"
+                                            | "unsuccessful",
+                                    )
+                                }
+                                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                            >
+                                <option value="todo">To Do</option>
+                                <option value="in_progress">In Bearbeitung</option>
+                                <option value="done">Erledigt</option>
+                                <option value="unsuccessful">Unvollständig</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                                Priorität
+                            </label>
+                            <select
+                                value={priority}
+                                onChange={(e) =>
+                                    setPriority(e.target.value as "low" | "medium" | "high")
+                                }
+                                className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                            >
+                                <option value="low">Niedrig</option>
+                                <option value="medium">Mittel</option>
+                                <option value="high">Hoch</option>
+                            </select>
+                        </div>
+                    </div>
 
                     {/* Daten */}
                     <div className="grid grid-cols-2 gap-4">

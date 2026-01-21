@@ -49,9 +49,7 @@ export function getUserNotificationPreferences() {
     return apiFetch<UserNotificationPreferences>("/user-notification-preferences");
 }
 
-export function updateUserNotificationPreferences(
-    data: Partial<UserNotificationPreferences>,
-) {
+export function updateUserNotificationPreferences(data: Partial<UserNotificationPreferences>) {
     return apiFetch<UserNotificationPreferences>("/user-notification-preferences", {
         method: "PATCH",
         body: JSON.stringify(data),
@@ -59,21 +57,15 @@ export function updateUserNotificationPreferences(
 }
 
 export function toggleAllNotifications(enabled: boolean) {
-    return apiFetch<{ success: boolean }>(
-        "/user-notification-preferences/toggle-all",
-        {
-            method: "PATCH",
-            body: JSON.stringify({ enabled }),
-        },
-    );
+    return apiFetch<{ success: boolean }>("/user-notification-preferences/toggle-all", {
+        method: "PATCH",
+        body: JSON.stringify({ enabled }),
+    });
 }
 
 export function toggleEmailNotifications(enabled: boolean) {
-    return apiFetch<{ success: boolean }>(
-        "/user-notification-preferences/toggle-email",
-        {
-            method: "PATCH",
-            body: JSON.stringify({ enabled }),
-        },
-    );
+    return apiFetch<{ success: boolean }>("/user-notification-preferences/toggle-email", {
+        method: "PATCH",
+        body: JSON.stringify({ enabled }),
+    });
 }

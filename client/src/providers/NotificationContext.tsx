@@ -9,5 +9,4 @@ export type NotificationContextValue = {
     markAsRead: (id: number) => Promise<void>;
 };
 
-export const NotificationContext =
-    React.createContext<NotificationContextValue | null>(null);
+export const NotificationContext = React.createContext<NotificationContextValue | null>(null);

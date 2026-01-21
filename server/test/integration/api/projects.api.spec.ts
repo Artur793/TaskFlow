@@ -31,7 +31,6 @@ import { FileRepository } from "../../../src/database/repository/file.repository
 import { PasswordHasher } from "../../../src/utils/password-hasher";
 import { Jwt } from "../../../src/utils/jwt";
 
-
 describe("Projects API (Integration)", () => {
     let app: Express;
     let db: Database;
@@ -77,7 +76,7 @@ describe("Projects API (Integration)", () => {
             const authHeader = req.get("Authorization");
             if (authHeader) {
                 try {
-                    const token = jwt.verifyToken(authHeader.replace('Bearer ', ''));
+                    const token = jwt.verifyToken(authHeader.replace("Bearer ", ""));
                     const user = await repositories.user.getUserById(token.id);
                     if (user) {
                         (req as any).user = user;
@@ -118,10 +117,7 @@ describe("Projects API (Integration)", () => {
             notificationService,
             repositories.userNotificationPreference,
         );
-        const fileController = new FileController(
-            repositories.file,
-            repositories.project,
-        );
+        const fileController = new FileController(repositories.file, repositories.project);
 
         const router = createRoutes(
             projectController,
@@ -145,25 +141,21 @@ describe("Projects API (Integration)", () => {
         await db.delete(users);
 
         // Register and login a test user
-        const registerResponse = await request(app)
-            .post("/auth/register")
-            .send({
-                email: "testuser@example.com",
-                password: "SecurePassword123!",
-                firstName: "Test",
-                lastName: "User",
-                telefonnummer: "1234567890",
-            });
+        const registerResponse = await request(app).post("/auth/register").send({
+            email: "testuser@example.com",
+            password: "SecurePassword123!",
+            firstName: "Test",
+            lastName: "User",
+            telefonnummer: "1234567890",
+        });
 
         userId = registerResponse.body.user.id;
 
         // Login to get token
-        const loginResponse = await request(app)
-            .post("/auth/login")
-            .send({
-                email: "testuser@example.com",
-                password: "SecurePassword123!",
-            });
+        const loginResponse = await request(app).post("/auth/login").send({
+            email: "testuser@example.com",
+            password: "SecurePassword123!",
+        });
 
         authToken = loginResponse.body.accessToken;
     });
@@ -193,14 +185,12 @@ describe("Projects API (Integration)", () => {
         });
 
         it("should reject project creation without auth token", async () => {
-            const response = await request(app)
-                .post("/projects")
-                .send({
-                    title: "Test Project",
-                    description: "Test Description",
-                    startDate: "2026-01-01",
-                    dueDate: "2026-12-31",
-                });
+            const response = await request(app).post("/projects").send({
+                title: "Test Project",
+                description: "Test Description",
+                startDate: "2026-01-01",
+                dueDate: "2026-12-31",
+            });
 
             expect(response.status).toBe(401);
         });
@@ -223,25 +213,19 @@ describe("Projects API (Integration)", () => {
     describe("GET /projects", () => {
         it("should get all projects", async () => {
             // Create test projects
-            await request(app)
-                .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "Project 1",
-                    description: "Description 1",
-                    startDate: "2026-01-01",
-                    dueDate: "2026-06-30",
-                });
+            await request(app).post("/projects").set("Authorization", `Bearer ${authToken}`).send({
+                title: "Project 1",
+                description: "Description 1",
+                startDate: "2026-01-01",
+                dueDate: "2026-06-30",
+            });
 
-            await request(app)
-                .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "Project 2",
-                    description: "Description 2",
-                    startDate: "2026-07-01",
-                    dueDate: "2026-12-31",
-                });
+            await request(app).post("/projects").set("Authorization", `Bearer ${authToken}`).send({
+                title: "Project 2",
+                description: "Description 2",
+                startDate: "2026-07-01",
+                dueDate: "2026-12-31",
+            });
 
             const response = await request(app)
                 .get("/projects")
@@ -356,15 +340,12 @@ describe("Projects API (Integration)", () => {
     describe("GET /projects/my-projects", () => {
         it("should get only user's projects", async () => {
             // Create projects for current user
-            await request(app)
-                .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
-                .send({
-                    title: "My Project",
-                    description: "My Description",
-                    startDate: "2026-01-01",
-                    dueDate: "2026-12-31",
-                });
+            await request(app).post("/projects").set("Authorization", `Bearer ${authToken}`).send({
+                title: "My Project",
+                description: "My Description",
+                startDate: "2026-01-01",
+                dueDate: "2026-12-31",
+            });
 
             const response = await request(app)
                 .get("/projects/my-projects")
@@ -380,4 +361,3 @@ describe("Projects API (Integration)", () => {
         });
     });
 });
-

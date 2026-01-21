@@ -11,7 +11,7 @@ export const files = pgTable("files", {
     mimeType: text("mime_type").notNull(),
 
     projectId: integer("project_id")
-        .references(() => projects.id, { onDelete: 'cascade' })
+        .references(() => projects.id, { onDelete: "cascade" })
         .notNull(),
 
     uploadedByUserId: integer("uploaded_by_user_id")
