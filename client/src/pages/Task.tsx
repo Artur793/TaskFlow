@@ -462,7 +462,7 @@ export default function TaskPage() {
         }
 
         if (taskDue > projectDue) {
-            setError(
+            setDueDateError(
                 `Das Fälligkeitsdatum der Aufgabe darf nicht nach dem Projektfälligkeitsdatum (${new Date(project.dueDate).toLocaleDateString("de-DE")}) liegen.`,
             );
             return;
