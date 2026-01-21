@@ -33,8 +33,15 @@
     {
       "idx": 6,
       "version": "7",
-      "when": 1768841239411,
-      "tag": "0006_careless_leech",
+      "when": 1768851817556,
+      "tag": "0006_dazzling_the_anarchist",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1769005872656,
+      "tag": "0007_strong_amazoness",
       "breakpoints": true
     }
   ]
