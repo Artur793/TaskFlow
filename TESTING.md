@@ -123,10 +123,11 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
 
 ## Test Coverage
 
-- **Test Files**:
+**Test Files**:
   - `server/test/integration/api/auth.api.spec.ts` - 6 tests 
   - `server/test/integration/api/projects.api.spec.ts` - 10 tests 
   - `server/test/integration/api/tasks.api.spec.ts` - 10 tests 
+  - `server/test/integration/api/files.api.spec.ts` - 4 tests
   - `server/test/integration/project.repository.spec.ts`
   - `server/test/integration/task.repository.spec.ts`
   - `server/test/integration/user.repository.spec.ts`
@@ -137,56 +138,57 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/unit/comment.repository.spec.ts`
   - `server/test/unit/taskAssignment.repository.spec.ts`
 
-- **Total API Tests**: 26 (Auth: 6, Projects: 10, Tasks: 10)
+**Total API Tests**: 30 (Auth: 6, Projects: 10, Tasks: 10, Files: 4)
 
 - **Test Suites**:
+
 
   **API Integration Tests** 
 
   **Auth API** (6 tests)
   - POST /auth/register
-    - - Register new user successfully
-    - - Reject registration with missing fields
-    - - Reject registration with duplicate email
+    - Register new user successfully
+    - Reject registration with missing fields
+    - Reject registration with duplicate email
   - POST /auth/login
-    - - Login successfully with correct credentials
-    - - Reject login with incorrect password
-    - - Reject login with non-existent email
+    - Login successfully with correct credentials
+    - Reject login with incorrect password
+    - Reject login with non-existent email
 
   **Projects API** (10 tests)
   - POST /projects
-    - - Create new project successfully
-    - - Reject project creation without auth token
-    - - Reject project with invalid date range
+    - Create new project successfully
+    - Reject project creation without auth token
+    - Reject project with invalid date range
   - GET /projects
-    - - Get all projects
-    - - Require authentication
+    - Get all projects
+    - Require authentication
   - GET /projects/:id
-    - - Get specific project by ID
-    - - Return 404 for non-existent project
+    - Get specific project by ID
+    - Return 404 for non-existent project
   - PATCH /projects/:id
-    - - Update project successfully
+    - Update project successfully
   - DELETE /projects/:id
-    - - Delete project successfully
+    - Delete project successfully
   - GET /projects/my-projects
-    - - Get only user's projects
+    - Get only user's projects
 
   **Tasks API** (10 tests)
   - POST /tasks
-    - - Create new task successfully
-    - - Reject task creation without auth token
-    - - Reject task with invalid date range
-    - - Reject task with dates outside project date range
+    - Create new task successfully
+    - Reject task creation without auth token
+    - Reject task with invalid date range
+    - Reject task with dates outside project date range
   - GET /tasks
-    - - Get all tasks
-    - - Filter tasks by projectId
+    - Get all tasks
+    - Filter tasks by projectId
   - GET /tasks/:id
-    - - Get specific task by ID
-    - - Return 404 for non-existent task
+    - Get specific task by ID
+    - Return 404 for non-existent task
   - PATCH /tasks/:id
-    - - Update task successfully
+    - Update task successfully
   - DELETE /tasks/:id
-    - - Delete task successfully
+    - Delete task successfully
     - Update task successfully
     - Reject invalid status
   - DELETE /tasks/:id
@@ -197,7 +199,15 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - DELETE /tasks/:taskId/assign/:userId
     - Unassign user from task
 
-  > **Note:** See `server/test/integration/api/TEST_FIXES.md` for detailed information about test setup and fixes applied.
+  **Files API** (4 tests)
+  - POST /projects/:projectId/files
+    - Upload a file
+  - GET /projects/:projectId/files
+    - List files for a project
+  - GET /files/:fileId/download
+    - Download a file
+  - DELETE /files/:fileId
+    - Delete a file
 
   **Projects (Integration)**
   - getAllProjects (6 tests)
