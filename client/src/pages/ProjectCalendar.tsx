@@ -37,7 +37,7 @@ export default function ProjectCalendarPage() {
     // state für Projekt , ladetustand und Fehler
     const [project, setProject] = useState<Project | null>(null);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<String | null>(null);
+    const [error, setError] = useState<string | null>(null);
 
     //lädt das Projekt , sobald projectId sich ändert
     useEffect(() => {
