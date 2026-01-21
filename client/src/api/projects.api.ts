@@ -62,9 +62,13 @@ export function getUsersForProject(projectId: number) {
  * GET /projects/:id/author
  */
 export function getProjectAuthor(projectId: number) {
-    return apiFetch<{ firstName: string; lastName: string; email: string }>(
-        `/projects/${projectId}/author`,
-    );
+    return apiFetch<{
+        firstName: string;
+        lastName: string;
+        email: string;
+        phoneNumber: string;
+        imageUrl: string;
+    }>(`/projects/${projectId}/author`);
 }
 
 /**

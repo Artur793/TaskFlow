@@ -23,6 +23,21 @@ export interface ColorScheme {
     disabled: string;
     disabledText: string;
     hover: string;
+
+    // Card colors
+    cardBg: string;
+    cardHoverBg: string;
+    inputBg: string;
+
+    // Badge/Badge background opacity levels
+    badgeBgOpacity: string;
+
+    // Border widths
+    accentBorderWidth: string;
+    memberBorderWidth: string;
+
+    // Transition duration
+    transitionDuration: string;
 }
 
 export const defaultScheme: ColorScheme = {
@@ -50,6 +65,21 @@ export const defaultScheme: ColorScheme = {
     disabled: "#d1d5db", // disabled background
     disabledText: "#9ca3af", // disabled text
     hover: "#f3f4f6", // generic hover background
+
+    // Card colors
+    cardBg: "#ffffff", // card background
+    cardHoverBg: "#fafafa", // card hover background
+    inputBg: "#ffffff", // input field background
+
+    // Badge/Badge background opacity levels
+    badgeBgOpacity: "20", // opacity for badge backgrounds (used with color + opacity)
+
+    // Border widths
+    accentBorderWidth: "4px", // accent border width for cards
+    memberBorderWidth: "3px", // border width for member cards
+
+    // Transition duration
+    transitionDuration: "300ms", // standard transition duration
 };
 
 export const ColorContext = createContext<ColorScheme>(defaultScheme);

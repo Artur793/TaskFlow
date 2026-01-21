@@ -35,12 +35,12 @@ export default function Team() {
             className="space-y-8 p-6"
             style={{ backgroundColor: colors.pageBg, color: colors.contentText }}
         >
-            <h1 className="text-2xl font-bold mb-6">Team</h1>
+            <h1 className="text-3xl font-bold mb-6">Team</h1>
 
             {/* Search */}
             <div
                 className="mb-6 p-4 rounded-lg shadow-sm"
-                style={{ backgroundColor: "#ffffff", border: `1px solid ${colors.border}` }}
+                style={{ backgroundColor: colors.pageBg, border: `1px solid ${colors.border}` }}
             >
                 <input
                     type="search"
@@ -65,19 +65,28 @@ export default function Team() {
                     return (
                         <div
                             key={project.id}
-                            className="rounded-lg p-6 transition-shadow"
+                            className="group rounded-lg p-5 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-2xl"
                             style={{
-                                backgroundColor: "#FFFFFF",
-                                border: `1px solid ${colors.sidebarBorder}`,
+                                backgroundColor: colors.pageBg,
+                                border: `1px solid ${colors.border}`,
+                                borderLeftWidth: colors.accentBorderWidth,
+                                borderLeftColor: colors.primary,
                             }}
                         >
                             {/* Header */}
                             <div className="flex justify-between items-start">
                                 <div className="flex flex-col gap-2">
-                                    <h3 className="text-xl font-semibold">
+                                    <h3 className="text-lg font-semibold">
                                         <span
-                                            className="cursor-pointer hover:underline"
+                                            className="cursor-pointer hover:underline transition-all duration-300 hover:opacity-75"
+                                            style={{
+                                                transition: "all 300ms ease-in-out",
+                                            }}
                                             onClick={() => navigate(`/project/${project.id}`)}
+                                            onMouseEnter={(e) =>
+                                                (e.currentTarget.style.color = colors.primary)
+                                            }
+                                            onMouseLeave={(e) => (e.currentTarget.style.color = "")}
                                         >
                                             {project.title}
                                         </span>
@@ -95,7 +104,7 @@ export default function Team() {
                                                     lastName: project.author.lastName,
                                                     email: project.author.email,
                                                     phoneNumber: project.author.phoneNumber,
-                                                    imageUrl: null,
+                                                    imageUrl: project.author.imageUrl,
                                                 })
                                             }
                                         >
@@ -109,11 +118,20 @@ export default function Team() {
                                 {project.members?.length > 0 && (
                                     <button
                                         onClick={() => toggleMembers(project.id)}
-                                        className="p-2 rounded transition"
-                                        style={{ backgroundColor: "transparent" }}
+                                        className="p-2 rounded transition-all duration-300 hover:scale-110"
+                                        style={{
+                                            backgroundColor: "transparent",
+                                            transition: "all 300ms ease-in-out",
+                                        }}
+                                        onMouseEnter={(e) => {
+                                            e.currentTarget.style.backgroundColor = `${colors.primary}${colors.badgeBgOpacity}`;
+                                        }}
+                                        onMouseLeave={(e) => {
+                                            e.currentTarget.style.backgroundColor = "transparent";
+                                        }}
                                     >
                                         <ChevronDown
-                                            className={`h-6 w-6 transition-transform ${
+                                            className={`h-6 w-6 transition-all duration-300 ${
                                                 isOpen ? "rotate-180" : ""
                                             }`}
                                             style={{ color: colors.contentText }}
@@ -129,10 +147,12 @@ export default function Team() {
                                         <div
                                             key={member.userId}
                                             onClick={() => setMemberDialog(member)}
-                                            className="flex flex-row align-center justify-between rounded-md p-3 cursor-pointer transition"
+                                            className="flex flex-row align-center justify-between rounded-md p-3 cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:shadow-md"
                                             style={{
                                                 backgroundColor: colors.pageBg,
                                                 border: `1px solid ${colors.sidebarBorder}`,
+                                                borderLeftWidth: colors.memberBorderWidth,
+                                                borderLeftColor: colors.primary,
                                             }}
                                         >
                                             <div className="font-medium w-[30%]">

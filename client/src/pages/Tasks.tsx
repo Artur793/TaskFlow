@@ -101,7 +101,7 @@ export default function Tasks() {
             {/* Filter */}
             <div
                 className="flex flex-col sm:flex-row gap-4 flex-wrap p-4 rounded-lg shadow-sm"
-                style={{ backgroundColor: "#ffffff", border: `1px solid ${colors.border}` }}
+                style={{ backgroundColor: colors.pageBg, border: `1px solid ${colors.border}` }}
             >
                 {/* AUFGABEN SUCHEN */}
                 <input
@@ -130,7 +130,7 @@ export default function Tasks() {
                     className="rounded-md px-4 py-2 shadow-sm focus:outline-none cursor-pointer min-w-[180px]"
                     style={{
                         border: `1px solid ${colors.border}`,
-                        backgroundColor: "#ffffff",
+                        backgroundColor: colors.inputBg,
                         color: colors.contentText,
                     }}
                 >
@@ -147,25 +147,36 @@ export default function Tasks() {
                     {filteredTasks.map((task) => {
                         const statusBadge =
                             task.status === "in_progress"
-                                ? { bg: colors.info + "20", text: colors.info }
+                                ? { bg: colors.info + colors.badgeBgOpacity, text: colors.info }
                                 : task.status === "done"
-                                  ? { bg: colors.success + "20", text: colors.success }
+                                  ? {
+                                        bg: colors.success + colors.badgeBgOpacity,
+                                        text: colors.success,
+                                    }
                                   : { bg: colors.disabled, text: colors.contentText };
 
                         const priorityBadge =
                             task.priority === "high"
-                                ? { bg: colors.error + "20", text: colors.error }
+                                ? { bg: colors.error + colors.badgeBgOpacity, text: colors.error }
                                 : task.priority === "medium"
-                                  ? { bg: colors.warning + "20", text: colors.warning }
-                                  : { bg: colors.success + "20", text: colors.success };
+                                  ? {
+                                        bg: colors.warning + colors.badgeBgOpacity,
+                                        text: colors.warning,
+                                    }
+                                  : {
+                                        bg: colors.success + colors.badgeBgOpacity,
+                                        text: colors.success,
+                                    };
 
                         return (
                             <div
                                 key={task.id}
-                                className="rounded-lg p-4 hover:shadow-md transition-shadow"
+                                className="group rounded-lg p-5 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl"
                                 style={{
                                     border: `1px solid ${colors.border}`,
-                                    backgroundColor: "#ffffff",
+                                    borderLeftWidth: colors.accentBorderWidth,
+                                    borderLeftColor: priorityBadge.text,
+                                    backgroundColor: colors.cardBg,
                                 }}
                             >
                                 <div className="flex justify-between items-start gap-6">
@@ -173,7 +184,7 @@ export default function Tasks() {
                                     <div className="flex-1">
                                         <Link
                                             to={`/task/${task.id}`}
-                                            className="text-lg font-medium hover:opacity-80"
+                                            className="text-lg font-semibold transition-colors duration-300 hover:opacity-75"
                                             style={{ color: colors.contentText }}
                                         >
                                             {task.title}

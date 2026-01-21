@@ -55,7 +55,9 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     className={`h-16 flex items-center border-b transition-all duration-300 ${isOpen ? "justify-between px-6" : "justify-center px-2"}`}
                     style={{ borderColor: colors.sidebarBorder }}
                 >
-                    <div className={`overflow-hidden transition-all duration-300 ${isOpen ? "flex-1" : "w-0"}`}>
+                    <div
+                        className={`overflow-hidden transition-all duration-300 ${isOpen ? "flex-1" : "w-0"}`}
+                    >
                         <h1
                             className={`text-lg font-semibold transition-all duration-300 whitespace-nowrap ${isOpen ? "opacity-100 delay-200" : "opacity-0"}`}
                             style={{ color: colors.sidebarActiveText }}
@@ -89,7 +91,9 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     ${isActive && "shadow-sm"}
                   `}
                                     style={{
-                                        backgroundColor: isActive ? colors.sidebarActiveBg : "transparent",
+                                        backgroundColor: isActive
+                                            ? colors.sidebarActiveBg
+                                            : "transparent",
                                         color: isActive
                                             ? colors.sidebarActiveText
                                             : colors.sidebarText,
@@ -98,21 +102,21 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                             : "transparent",
                                     }}
                                 >
-                                    <Icon 
-                                        className="h-4 w-4 flex-shrink-0 transition-all duration-300 group-hover:brightness-125" 
-                                        style={{ 
-                                            transform: isOpen ? 'translateX(0)' : 'translateX(8px)',
-                                            transition: 'transform 300ms ease-in-out'
-                                        }} 
+                                    <Icon
+                                        className="h-4 w-4 flex-shrink-0 transition-all duration-300 group-hover:brightness-125"
+                                        style={{
+                                            transform: isOpen ? "translateX(0)" : "translateX(8px)",
+                                            transition: "transform 300ms ease-in-out",
+                                        }}
                                     />
-                                    <span 
+                                    <span
                                         className="overflow-hidden whitespace-nowrap transition-all duration-300 group-hover:brightness-110"
                                         style={{
-                                            marginLeft: isOpen ? '12px' : '0',
-                                            width: isOpen ? 'auto' : '0',
+                                            marginLeft: isOpen ? "12px" : "0",
+                                            width: isOpen ? "auto" : "0",
                                             opacity: isOpen ? 1 : 0,
-                                            transition: 'all 300ms ease-in-out',
-                                            transitionDelay: isOpen ? '150ms' : '0ms'
+                                            transition: "all 300ms ease-in-out",
+                                            transitionDelay: isOpen ? "150ms" : "0ms",
                                         }}
                                     >
                                         {item.name}
@@ -128,7 +132,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     <button
                         onClick={() => navigate("/profile")}
                         className="group flex w-full items-center rounded-md p-2 hover:bg-[#3d5e6a] cursor-pointer"
-                        style={{ transition: 'all 300ms ease-in-out' }}
+                        style={{ transition: "all 300ms ease-in-out" }}
                     >
                         {avatarUrl ? (
                             <img
@@ -136,29 +140,30 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                 className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-110 group-hover:brightness-125 group-hover:shadow-lg flex-shrink-0"
                                 alt={displayName}
                                 style={{
-                                    transform: isOpen ? 'translateX(0)' : 'translateX(-1px)',
-                                    transition: 'transform 300ms ease-in-out'
+                                    transform: isOpen ? "translateX(0)" : "translateX(-1px)",
+                                    transition: "transform 300ms ease-in-out",
                                 }}
                             />
                         ) : (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-110 group-hover:brightness-125 group-hover:shadow-lg flex-shrink-0"
+                            <div
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-110 group-hover:brightness-125 group-hover:shadow-lg flex-shrink-0"
                                 style={{
-                                    transform: isOpen ? 'translateX(0)' : 'translateX(-1px)',
-                                    transition: 'transform 300ms ease-in-out'
+                                    transform: isOpen ? "translateX(0)" : "translateX(-1px)",
+                                    transition: "transform 300ms ease-in-out",
                                 }}
                             >
                                 <User className="h-4 w-4 text-gray-100" />
                             </div>
                         )}
 
-                        <div 
+                        <div
                             className="text-left max-w-[140px] overflow-hidden"
                             style={{
-                                marginLeft: isOpen ? '12px' : '0',
-                                width: isOpen ? 'auto' : '0',
+                                marginLeft: isOpen ? "12px" : "0",
+                                width: isOpen ? "auto" : "0",
                                 opacity: isOpen ? 1 : 0,
-                                transition: 'all 300ms ease-in-out',
-                                transitionDelay: isOpen ? '150ms' : '0ms'
+                                transition: "all 300ms ease-in-out",
+                                transitionDelay: isOpen ? "150ms" : "0ms",
                             }}
                         >
                             <p
@@ -167,7 +172,10 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             >
                                 {displayName}
                             </p>
-                            <p className="text-xs whitespace-nowrap" style={{ color: colors.sidebarText }}>
+                            <p
+                                className="text-xs whitespace-nowrap"
+                                style={{ color: colors.sidebarText }}
+                            >
                                 Profil anzeigen
                             </p>
                         </div>
@@ -177,26 +185,26 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                         <button
                             onClick={handleLogout}
                             className="group flex w-full items-center rounded-md p-2 hover:bg-[#3d5e6a] cursor-pointer"
-                            style={{ 
+                            style={{
                                 color: colors.sidebarText,
-                                transition: 'all 300ms ease-in-out'
+                                transition: "all 300ms ease-in-out",
                             }}
                         >
-                            <LogOut 
-                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-150 flex-shrink-0" 
+                            <LogOut
+                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-150 flex-shrink-0"
                                 style={{
-                                    transform: isOpen ? 'translateX(0)' : 'translateX(8px)',
-                                    transition: 'transform 300ms ease-in-out'
+                                    transform: isOpen ? "translateX(0)" : "translateX(8px)",
+                                    transition: "transform 300ms ease-in-out",
                                 }}
                             />
-                            <span 
+                            <span
                                 className="whitespace-nowrap overflow-hidden"
                                 style={{
-                                    marginLeft: isOpen ? '12px' : '0',
-                                    width: isOpen ? 'auto' : '0',
+                                    marginLeft: isOpen ? "12px" : "0",
+                                    width: isOpen ? "auto" : "0",
                                     opacity: isOpen ? 1 : 0,
-                                    transition: 'all 300ms ease-in-out',
-                                    transitionDelay: isOpen ? '150ms' : '0ms'
+                                    transition: "all 300ms ease-in-out",
+                                    transitionDelay: isOpen ? "150ms" : "0ms",
                                 }}
                             >
                                 Logout

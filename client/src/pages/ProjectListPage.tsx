@@ -140,7 +140,7 @@ export default function Projects() {
     return (
         <div className="space-y-8 p-6">
             <div className="flex justify-between items-start">
-                <h1 className="text-4xl font-bold" style={{ color: colors.contentText }}>
+                <h1 className="text-3xl font-bold" style={{ color: colors.contentText }}>
                     Projekte
                 </h1>
                 <button
@@ -157,7 +157,7 @@ export default function Projects() {
                 <div
                     className="flex flex-col sm:flex-row gap-4 flex-wrap p-4 rounded-lg shadow-sm"
                     style={{
-                        backgroundColor: "#ffffff",
+                        backgroundColor: colors.pageBg,
                         border: `1px solid ${colors.border}`,
                     }}
                 >
@@ -187,7 +187,7 @@ export default function Projects() {
                             className="rounded-md px-3 py-2 shadow-sm focus:outline-none cursor-pointer"
                             style={{
                                 border: `1px solid ${colors.border}`,
-                                backgroundColor: "#ffffff",
+                                backgroundColor: colors.pageBg,
                             }}
                         >
                             <option value="title">Titel</option>
@@ -214,23 +214,30 @@ export default function Projects() {
                 </div>
             </div>
 
-            <div className="space-y-6">
+            <div className="space-y-4">
                 {projects.map((project) => (
                     <div
                         key={project.id}
-                        className="rounded-xl shadow-lg overflow-hidden"
-                        style={{ backgroundColor: "#ffffff" }}
+                        className="rounded-lg shadow-sm transition-all duration-300 ease-in-out overflow-hidden hover:-translate-y-1 hover:shadow-xl"
+                        style={{
+                            backgroundColor: colors.pageBg,
+                            border: `1px solid ${colors.border}`,
+                            borderLeftWidth: colors.accentBorderWidth,
+                            borderLeftColor: colors.primary,
+                        }}
                     >
                         {/* Projekt-Header */}
                         <div
-                            className="px-6 py-5 cursor-pointer select-none hover:opacity-90 transition"
-                            style={{ backgroundColor: colors.primary + "20" }}
+                            className="px-6 py-4 cursor-pointer select-none transition-all duration-300 hover:bg-opacity-80"
+                            style={{
+                                background: `linear-gradient(135deg, ${colors.primary}10, ${colors.primary}05)`,
+                            }}
                             onClick={() => toggleProject(project.id)}
                         >
                             <div className="flex justify-between items-start">
                                 <div className="flex-1 pr-4">
                                     <h2
-                                        className="text-2xl font-bold hover:opacity-80"
+                                        className="text-lg font-semibold hover:opacity-80 transition-opacity"
                                         style={{ color: colors.contentText }}
                                     >
                                         <Link
@@ -302,10 +309,12 @@ export default function Projects() {
                                             return (
                                                 <div
                                                     key={task.id}
-                                                    className="rounded-lg p-4 hover:shadow-md transition-shadow"
+                                                    className="rounded-md p-4 shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"
                                                     style={{
+                                                        backgroundColor: colors.pageBg,
                                                         border: `1px solid ${colors.border}`,
-                                                        backgroundColor: colors.hover,
+                                                        borderLeftWidth: colors.accentBorderWidth,
+                                                        borderLeftColor: priorityBadge.text,
                                                     }}
                                                 >
                                                     <div className="flex justify-between items-start">
