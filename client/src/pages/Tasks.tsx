@@ -6,6 +6,7 @@ import { getTasksForUser } from "../api/tasks.api";
 import { getMyProjects, type Project } from "../api/projects.api";
 import type { Task, Filter } from "../api/tasks.api";
 import { ColorContext } from "../providers/colorContext";
+import DeleteTaskButton from "../components/DeleteTaskButton";
 
 export default function Tasks() {
     const { user } = useAuth();
@@ -21,6 +22,13 @@ export default function Tasks() {
     >("all");
     const [searchTerm, setSearchTerm] = useState("");
     const [filterProjectTitle, setFilterProjectTitle] = useState("");
+
+    // -----------------------------
+    // HANDLERS
+    // -----------------------------
+    const handleTaskDeleted = (taskId: number) => {
+        setTasks((prev) => prev.filter((t) => t.id !== taskId));
+    };
 
     // -----------------------------
     // LOAD DATA
@@ -174,7 +182,7 @@ export default function Tasks() {
                         return (
                             <div
                                 key={task.id}
-                                className="group rounded-lg p-5 transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl"
+                                className="group rounded-lg transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl"
                                 style={{
                                     border: `1px solid ${colors.border}`,
                                     borderLeftWidth: colors.accentBorderWidth,
@@ -183,15 +191,13 @@ export default function Tasks() {
                                 }}
                             >
                                 <div className="flex justify-between items-start gap-6">
-                                    {/* LEFT */}
-                                    <div className="flex-1">
-                                        <Link
-                                            to={`/task/${task.id}`}
+                                    <Link to={`/task/${task.id}`} className="flex-1 p-5 block">
+                                        <div
                                             className="text-lg font-semibold transition-colors duration-300 hover:opacity-75"
                                             style={{ color: colors.contentText }}
                                         >
                                             {task.title}
-                                        </Link>
+                                        </div>
 
                                         {task.description && (
                                             <p
@@ -207,40 +213,53 @@ export default function Tasks() {
                                             style={{ color: colors.disabledText }}
                                         >
                                             Projekt:{" "}
-                                            <span className="font-medium hover:underline">
-                                                <Link to={`/project/${task.projectId}`}>
-                                                    {projectTitleById.get(task.projectId) ?? "*"}
-                                                </Link>
+                                            <span className="font-medium">
+                                                {projectTitleById.get(task.projectId) ?? "*"}
                                             </span>
                                         </div>
-                                    </div>
 
-                                    {/* RIGHT – BADGES */}
-                                    <div className="flex flex-wrap items-center gap-3 text-sm">
-                                        <span
-                                            className="px-3 py-1 rounded-full font-medium"
-                                            style={{
-                                                backgroundColor: statusBadge.bg,
-                                                color: statusBadge.text,
-                                            }}
-                                        >
-                                            {task.status.replace("_", " ")}
-                                        </span>
+                                        {/* RIGHT – BADGES */}
+                                        <div className="flex flex-wrap items-center gap-3 text-sm mt-3">
+                                            <span
+                                                className="px-3 py-1 rounded-full font-medium"
+                                                style={{
+                                                    backgroundColor: statusBadge.bg,
+                                                    color: statusBadge.text,
+                                                }}
+                                            >
+                                                {task.status.replace("_", " ")}
+                                            </span>
 
-                                        <span
-                                            className="px-3 py-1 rounded-full font-medium"
-                                            style={{
-                                                backgroundColor: priorityBadge.bg,
-                                                color: priorityBadge.text,
-                                            }}
-                                        >
-                                            {task.priority}
-                                        </span>
+                                            <span
+                                                className="px-3 py-1 rounded-full font-medium"
+                                                style={{
+                                                    backgroundColor: priorityBadge.bg,
+                                                    color: priorityBadge.text,
+                                                }}
+                                            >
+                                                {task.priority}
+                                            </span>
 
-                                        <span style={{ color: colors.disabledText }}>
-                                            Fällig:{" "}
-                                            {new Date(task.dueDate).toLocaleDateString("de-DE")}
-                                        </span>
+                                            <span style={{ color: colors.disabledText }}>
+                                                Fällig:{" "}
+                                                {new Date(task.dueDate).toLocaleDateString("de-DE")}
+                                            </span>
+                                        </div>
+                                    </Link>
+
+                                    <div
+                                        className="p-5 flex items-center"
+                                        onClick={(e) => {
+                                            e.preventDefault();
+                                            e.stopPropagation();
+                                        }}
+                                    >
+                                        <DeleteTaskButton
+                                            taskId={task.id}
+                                            taskTitle={task.title}
+                                            onDeleteSuccess={handleTaskDeleted}
+                                            size={18}
+                                        />
                                     </div>
                                 </div>
                             </div>

@@ -554,6 +554,21 @@ export default function TaskPage() {
                 <div className="bg-white rounded-lg shadow p-6 relative">
                     {isEditing ? (
                         <div className="space-y-4">
+                            <div className="flex justify-between items-center mb-4">
+                                <h2
+                                    className="text-xl font-semibold"
+                                    style={{ color: colors.contentText }}
+                                >
+                                    Aufgabe bearbeiten
+                                </h2>
+                                {user && project?.createdByUserId === user.id && (
+                                    <DeleteTaskButton
+                                        taskId={task.id}
+                                        taskTitle={task.title}
+                                        onDeleteSuccess={() => navigate(`/project/${project.id}`)}
+                                    />
+                                )}
+                            </div>
                             <div>
                                 <label className="block text-sm font-medium text-gray-700 mb-1">
                                     Titel

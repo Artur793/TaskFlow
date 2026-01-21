@@ -55,7 +55,7 @@ export const DI = {} as {
     };
     services: {
         notification: NotificationService;
-    }
+    };
     utils: {
         passwordHasher: PasswordHasher;
         jwt: Jwt;
@@ -118,10 +118,7 @@ export function initializeDependencyInjection() {
             DI.repositories.project,
             DI.repositories.projectMember,
         ),
-        file: new FileController(
-            DI.repositories.file,
-            DI.repositories.project
-        ),
+        file: new FileController(DI.repositories.file, DI.repositories.project),
         notification: new NotificationController(
             DI.services.notification,
             DI.repositories.userNotificationPreference,
@@ -138,6 +135,6 @@ export function initializeDependencyInjection() {
         DI.controllers.projectMember,
         DI.controllers.notification,
         DI.controllers.file,
-        );
+    );
     DI.server = new Server(DI.app, DI.env);
 }

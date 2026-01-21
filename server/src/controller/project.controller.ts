@@ -123,9 +123,11 @@ export class CreateProjectController {
 
             res.status(201).send(project);
         } catch (error) {
-            if (error instanceof Error && 'issues' in error) {
+            if (error instanceof Error && "issues" in error) {
                 const zodError = error as any;
-                res.status(400).json({ error: zodError.issues?.[0]?.message || 'Validation error' });
+                res.status(400).json({
+                    error: zodError.issues?.[0]?.message || "Validation error",
+                });
                 return;
             }
             throw error;

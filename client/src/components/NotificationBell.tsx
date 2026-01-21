@@ -44,16 +44,14 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                 className="group relative inline-flex items-center p-2 rounded-md transition-all duration-300"
                 onClick={() => setOpen((o) => !o)}
                 style={{ transition: "background-color 300ms ease-in-out" }}
-                onMouseEnter={(e) =>
-                    hoverBg && (e.currentTarget.style.backgroundColor = hoverBg)
-                }
+                onMouseEnter={(e) => hoverBg && (e.currentTarget.style.backgroundColor = hoverBg)}
                 onMouseLeave={(e) =>
                     transparent && (e.currentTarget.style.backgroundColor = transparent)
                 }
             >
-                <Bell 
-                    className="h-5 w-5 transition-all duration-300 group-hover:scale-125 group-hover:brightness-125" 
-                    style={{ color: textColor || "#f3f4f6" }} 
+                <Bell
+                    className="h-5 w-5 transition-all duration-300 group-hover:scale-125 group-hover:brightness-125"
+                    style={{ color: textColor || "#f3f4f6" }}
                 />
                 {unreadCount > 0 && (
                     <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
@@ -63,14 +61,14 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
             </button>
 
             {open && (
-                <div 
+                <div
                     className="fixed left-44 bottom-28 w-96 rounded-lg shadow-2xl z-[9999] overflow-hidden"
                     style={{
                         backgroundColor: colors.cardBg,
                         border: `1px solid ${colors.border}`,
                     }}
                 >
-                    <div 
+                    <div
                         className="p-4 border-b font-semibold"
                         style={{
                             borderColor: colors.border,
@@ -81,10 +79,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                         Benachrichtigungen
                     </div>
                     {recent.length === 0 ? (
-                        <div 
-                            className="p-4 text-sm"
-                            style={{ color: colors.disabledText }}
-                        >
+                        <div className="p-4 text-sm" style={{ color: colors.disabledText }}>
                             Keine neuen Benachrichtigungen.
                         </div>
                     ) : (
@@ -108,7 +103,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                                     onClick={() => void markAsRead(n.id)}
                                 >
                                     <div className="font-medium">{n.title}</div>
-                                    <div 
+                                    <div
                                         className="text-xs mt-1"
                                         style={{ color: colors.disabledText }}
                                     >
@@ -117,7 +112,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                                             locale: de,
                                         })}
                                     </div>
-                                    <div 
+                                    <div
                                         className="text-xs line-clamp-2 mt-1"
                                         style={{ color: colors.disabledText }}
                                     >
@@ -127,15 +122,15 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                             ))}
                         </ul>
                     )}
-                    <div 
+                    <div
                         className="border-t p-3 text-right"
                         style={{
                             borderColor: colors.border,
                             backgroundColor: colors.cardBg,
                         }}
                     >
-                        <a 
-                            href="/notifications" 
+                        <a
+                            href="/notifications"
                             className="text-xs font-medium hover:underline"
                             style={{ color: colors.primary }}
                         >

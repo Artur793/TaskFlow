@@ -1,6 +1,6 @@
-import { Request, Response } from 'express';
-import { ProjectRepository } from '../database/repository/project.repository';
-import { ProjectMemberRepository } from '../database/repository/projectMembers.repository';
+import { Request, Response } from "express";
+import { ProjectRepository } from "../database/repository/project.repository";
+import { ProjectMemberRepository } from "../database/repository/projectMembers.repository";
 import { emitNotificationEvent } from "../utils/eventEmitter";
 
 export class ProjectMembersController {

@@ -50,13 +50,12 @@ export class UserNotificationPreferenceRepository {
     }): Promise<void> {
         const { userId, type, enabled } = options;
 
-        const fieldMap: Record<typeof options.type, keyof UserNotificationPreference> =
-            {
-                projectAdd: "notifyOnProjectAdd",
-                taskAssign: "notifyOnTaskAssign",
-                taskComment: "notifyOnTaskComment",
-                taskDue: "notifyOnTaskDue",
-            };
+        const fieldMap: Record<typeof options.type, keyof UserNotificationPreference> = {
+            projectAdd: "notifyOnProjectAdd",
+            taskAssign: "notifyOnTaskAssign",
+            taskComment: "notifyOnTaskComment",
+            taskDue: "notifyOnTaskDue",
+        };
 
         const field = fieldMap[type];
 
@@ -84,10 +83,7 @@ export class UserNotificationPreferenceRepository {
     }
 
     // For future email notification feature
-    async toggleEmailNotifications(
-        userId: number,
-        enabled: boolean,
-    ): Promise<void> {
+    async toggleEmailNotifications(userId: number, enabled: boolean): Promise<void> {
         await this.db
             .update(userNotificationPreferences)
             .set({

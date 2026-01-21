@@ -232,24 +232,18 @@ export default function Projects() {
                     >
                         {/* Projekt-Header */}
                         <div
-                            className="px-6 py-4 cursor-pointer select-none transition-all duration-300 hover:bg-opacity-80"
+                            className="px-6 py-4 select-none transition-all duration-300 hover:bg-opacity-80"
                             style={{
                                 background: `linear-gradient(135deg, ${colors.primary}${colors.gradientOpacityLight}, ${colors.primary}${colors.gradientOpacityLighter})`,
                             }}
-                            onClick={() => toggleProject(project.id)}
                         >
                             <div className="flex justify-between items-start">
-                                <div className="flex-1 pr-4">
+                                <Link to={`/project/${project.id}`} className="flex-1 pr-4">
                                     <h2
                                         className="text-lg font-semibold hover:opacity-80 transition-opacity"
                                         style={{ color: colors.contentText }}
                                     >
-                                        <Link
-                                            to={`/project/${project.id}`}
-                                            onClick={(e) => e.stopPropagation()}
-                                        >
-                                            {project.title}
-                                        </Link>
+                                        {project.title}
                                     </h2>
 
                                     <div
@@ -276,25 +270,40 @@ export default function Projects() {
                                             {project.description}
                                         </p>
                                     )}
-                                </div>
+                                </Link>
 
                                 <div className="flex items-center gap-4">
                                     {/* Delete-Button nur für den Ersteller */}
                                     {project.createdByUserId === user?.id && (
-                                        <DeleteProjectButton
-                                            projectId={project.id}
-                                            projectName={project.title}
-                                            onDeleteSuccess={handleProjectDeleted}
-                                        />
+                                        <div
+                                            onClick={(e) => {
+                                                e.preventDefault();
+                                                e.stopPropagation();
+                                            }}
+                                        >
+                                            <DeleteProjectButton
+                                                projectId={project.id}
+                                                projectName={project.title}
+                                                onDeleteSuccess={handleProjectDeleted}
+                                            />
+                                        </div>
                                     )}
 
-                                    <div style={{ color: colors.primary }}>
+                                    <button
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            e.preventDefault();
+                                            toggleProject(project.id);
+                                        }}
+                                        className="cursor-pointer p-2 rounded-md transition-all duration-200 hover:bg-white/15 hover:scale-110 hover:shadow-md"
+                                        style={{ color: colors.primary }}
+                                    >
                                         {isOpen(project.id) ? (
                                             <ChevronUp size={28} />
                                         ) : (
                                             <ChevronDown size={28} />
                                         )}
-                                    </div>
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -311,9 +320,10 @@ export default function Projects() {
                                             const statusBadge = getStatusBadge(task.status);
                                             const priorityBadge = getPriorityBadge(task.priority);
                                             return (
-                                                <div
+                                                <Link
                                                     key={task.id}
-                                                    className="rounded-md p-4 shadow-sm hover:shadow-md transition-all duration-300 ease-in-out"
+                                                    to={`/task/${task.id}`}
+                                                    className="block rounded-md p-4 shadow-sm hover:shadow-md transition-all duration-300 ease-in-out hover:-translate-y-0.5"
                                                     style={{
                                                         backgroundColor: colors.cardBg,
                                                         border: `1px solid ${colors.border}`,
@@ -323,15 +333,14 @@ export default function Projects() {
                                                 >
                                                     <div className="flex justify-between items-start">
                                                         <div className="flex-1">
-                                                            <Link
-                                                                to={`/task/${task.id}`}
-                                                                className="text-lg font-medium hover:opacity-80"
+                                                            <div
+                                                                className="text-lg font-medium"
                                                                 style={{
                                                                     color: colors.contentText,
                                                                 }}
                                                             >
                                                                 {task.title}
-                                                            </Link>
+                                                            </div>
                                                             {task.description && (
                                                                 <p
                                                                     className="mt-1 text-sm"
@@ -376,7 +385,7 @@ export default function Projects() {
                                                             </span>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </Link>
                                             );
                                         })}
                                     </div>

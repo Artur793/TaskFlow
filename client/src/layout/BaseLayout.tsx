@@ -210,7 +210,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             </div>
                             {/* Small bell next to profile */}
                         </button>
-                        <div 
+                        <div
                             className="flex items-center overflow-hidden transition-all duration-300"
                             style={{
                                 width: isOpen ? "auto" : "0",
@@ -219,7 +219,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                 transitionDelay: isOpen ? "150ms" : "0ms",
                             }}
                         >
-                            <NotificationBell 
+                            <NotificationBell
                                 hoverBg={colors.sidebarHoverBg}
                                 transparent={colors.transparent}
                                 textColor={colors.sidebarText}

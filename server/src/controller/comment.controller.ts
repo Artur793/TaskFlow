@@ -2,10 +2,7 @@
 import { Request, Response } from "express";
 import { CommentRepository } from "../database/repository/comment.repository";
 import { TaskRepository } from "../database/repository/task.repository";
-import {
-    createCommentSchema,
-    updateCommentSchema,
-} from "../validation/comment.validation";
+import { createCommentSchema, updateCommentSchema } from "../validation/comment.validation";
 import { emitNotificationEvent } from "../utils/eventEmitter";
 
 type TaskWithAssignments = {
@@ -100,7 +97,6 @@ export class CommentController {
         res.status(201).send(reply);
     }
 
-
     // PATCH /comments/:id
     async updateComment(req: Request, res: Response): Promise<void> {
         if (!req.user) {
@@ -123,7 +119,6 @@ export class CommentController {
         const updated = await this.commentRepository.update(id, data);
 
         res.send(updated);
-
     }
 
     // DELETE /comments/:id
