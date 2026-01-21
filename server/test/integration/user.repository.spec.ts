@@ -33,12 +33,16 @@ describe("UserRepository (Integration)", () => {
 
         repository = new UserRepository(db);
 
-        // Clear table at the start
+        // Clear tables at the start (delete projectMembers first to avoid FK violation)
+        const { projectMembers } = databaseSchema;
+        await db.delete(projectMembers);
         await db.delete(users);
     });
 
     beforeEach(async () => {
-        // Clean table before each test
+        // Clean tables before each test (delete projectMembers first to avoid FK violation)
+        const { projectMembers } = databaseSchema;
+        await db.delete(projectMembers);
         await db.delete(users);
 
         const hashedPassword = await bcrypt.hash("password123", 10);
@@ -77,6 +81,8 @@ describe("UserRepository (Integration)", () => {
     });
 
     afterAll(async () => {
+        const { projectMembers } = databaseSchema;
+        await db.delete(projectMembers);
         await db.delete(users);
         await pool.end();
     });
