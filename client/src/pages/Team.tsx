@@ -28,13 +28,55 @@ export default function Team() {
     useEffect(() => {
         if (location.state?.openProjectId && projects.length > 0) {
             const projectId = location.state.openProjectId;
-
-            // Scroll to project after a short delay to ensure DOM is ready
             setTimeout(() => {
-                projectRefs.current[projectId]?.scrollIntoView({
-                    behavior: "smooth",
-                    block: "center",
-                });
+                const el = projectRefs.current[projectId];
+                if (el) {
+                    // Try to find the nearest scrollable parent
+                    function getScrollableParent(node: HTMLElement | null): HTMLElement | null {
+                        if (!node) return null;
+                        if (node.scrollHeight > node.clientHeight) return node;
+                        return getScrollableParent(node.parentElement as HTMLElement | null);
+                    }
+                    const scrollParent = getScrollableParent(el.parentElement as HTMLElement | null);
+                    // If no scrollable parent, fallback to window
+                    if (!scrollParent || scrollParent === document.body) {
+                        // Custom center logic for window
+                        const rect = el.getBoundingClientRect();
+                        const absoluteElementTop = rect.top + window.pageYOffset;
+                        const middle = absoluteElementTop - (window.innerHeight / 2) + (rect.height / 2);
+                        // Only scroll if not already in view
+                        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                            window.scrollTo({
+                                top: middle,
+                                behavior: "smooth",
+                            });
+                        } else {
+                            // Already in view, do nothing
+                        }
+                    } else {
+                        // Custom center logic for scrollable parent
+                        const parentRect = scrollParent.getBoundingClientRect();
+                        const elRect = el.getBoundingClientRect();
+                        const scrollTop = scrollParent.scrollTop;
+                        const offset = (elRect.top - parentRect.top) + scrollTop - (scrollParent.clientHeight / 2) + (elRect.height / 2);
+                        // Only scroll if not already in view
+                        if (elRect.top < parentRect.top || elRect.bottom > parentRect.bottom) {
+                            scrollParent.scrollTo({
+                                top: offset,
+                                behavior: "smooth",
+                            });
+                        } else {
+                            // Already in view, do nothing
+                        }
+                    }
+                    // Fallback: if still not visible, use scrollIntoView
+                    setTimeout(() => {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.top < 0 || rect.bottom > window.innerHeight) {
+                            el.scrollIntoView({ behavior: "smooth", block: "center" });
+                        }
+                    }, 500);
+                }
             }, 300);
         }
     }, [location.state?.openProjectId, projects.length]);
@@ -52,7 +94,7 @@ export default function Team() {
     return (
         <div
             className="space-y-8 p-6"
-            style={{ backgroundColor: colors.pageBg, color: colors.contentText }}
+            style={{ backgroundColor: colors.pageBg, color: colors.contentText, paddingBottom: 400 }}
         >
             <h1 className="text-3xl font-bold mb-6">Team</h1>
 
