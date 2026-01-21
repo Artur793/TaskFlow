@@ -1,10 +1,12 @@
 import { Request, Response } from "express";
 import { z } from "zod";
 
-import { TaskAssignmentRepository } from "../database/repository/taskAssignment.repository";
+
+import { TaskAssignmentRepository } from '../database/repository/taskAssignment.repository';
 import { TaskRepository } from "../database/repository/task.repository";
 import { UserRepository } from "../database/repository/user.repository";
 import { ProjectMemberRepository } from "../database/repository/projectMembers.repository";
+import { emitNotificationEvent } from "../utils/eventEmitter";
 
 export class TaskAssignmentController {
     constructor(
@@ -51,11 +53,23 @@ export class TaskAssignmentController {
         }
 
         // create assignment between user and task
-        const assignment = await this.taskAssignmentRepository.assignUser(
-            validatedTaskId,
-            validatedUserId,
-        );
-        res.status(200).json({ assignment });
+        const assignment = await this.taskAssignmentRepository.assignUser(validatedTaskId, validatedUserId);
+
+        // Notification-Event auslösen
+        const assignedById = req.user!.id;
+        if (assignedById !== validatedUserId) {
+            const assignedByName = `${req.user!.firstName} ${req.user!.lastName}`;
+            emitNotificationEvent({
+                type: "user-assigned-to-task",
+                userId: validatedUserId,
+                taskId: validatedTaskId,
+                taskTitle: task.title,
+                projectId: task.projectId,
+                assignedByName,
+            });
+        }
+
+        res.status(200).json({assignment});
     }
 
     /**

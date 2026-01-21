@@ -5,6 +5,9 @@ import * as tasks from "./tasks.schema";
 import * as taskAssignments from "./taskAssignments.schema";
 import * as comments from "./comments.schema";
 import * as projectMembers from "./projectMembers.schema";
+import * as notifications from "./notifications.schema";
+import * as userNotificationPreferences from "./userNotificationPreferences.schema";
+
 import * as files from "./files.schema";
 export const databaseSchema = {
     ...users,
@@ -13,6 +16,8 @@ export const databaseSchema = {
     ...tasks,
     ...taskAssignments,
     ...comments,
+    ...notifications,
+    ...userNotificationPreferences,
     ...projectMembers,
     ...files
 }

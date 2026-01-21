@@ -2,7 +2,6 @@ import { Router } from "express";
 import multer from "multer";
 import fs from "fs";
 
-import { verifyAccess } from "../middleware/auth.middleware";
 import { uploadMiddleware } from "../config/multer.config";
 
 import { CreateProjectController } from "../controller/project.controller";
@@ -12,6 +11,8 @@ import { TaskController } from "../controller/task.controller";
 import { CommentController } from "../controller/comment.controller";
 import { TaskAssignmentController } from "../controller/taskAssignment.controller";
 import { ProjectMembersController } from "../controller/projectMembers.controller";
+import { NotificationController } from "../controller/notification.controller";
+import { verifyAccess } from "../middleware/auth.middleware";
 import { FileController } from "../controller/file.controller";
 
 export function createRoutes(
@@ -22,33 +23,34 @@ export function createRoutes(
     commentController: CommentController,
     taskAssignmentController: TaskAssignmentController,
     projectMembersController: ProjectMembersController,
+    notificationController: NotificationController,
     fileController: FileController
 ): Router {
     const router = Router();
-  
+
     // File Upload Route
     // 1. Upload
-    router.post("/projects/:projectId/files", 
+    router.post("/projects/:projectId/files",
         verifyAccess,
         uploadMiddleware.single("file"),
         (req, res) => fileController.uploadFile(req, res)
     );
 
     // 2. Liste laden
-    router.get("/projects/:projectId/files", 
-        verifyAccess, 
+    router.get("/projects/:projectId/files",
+        verifyAccess,
         (req, res) => fileController.getProjectFiles(req, res)
     );
 
     // 3. Download
-    router.get("/files/:fileId/download", 
-        verifyAccess, 
+    router.get("/files/:fileId/download",
+        verifyAccess,
         (req, res) => fileController.downloadFile(req, res)
     );
 
     // 4. Löschen
-    router.delete("/files/:fileId", 
-        verifyAccess, 
+    router.delete("/files/:fileId",
+        verifyAccess,
         (req, res) => fileController.deleteFile(req, res)
     );
 
@@ -150,6 +152,40 @@ export function createRoutes(
     router.post("/comments/:id/replies", (req, res) => commentController.createReply(req, res));
     router.patch("/comments/:id", (req, res) => commentController.updateComment(req, res));
     router.delete("/comments/:id", (req, res) => commentController.deleteComment(req, res));
+
+    // Notifications (all protected)
+    router.get("/notifications", verifyAccess, (req, res) =>
+        notificationController.getNotifications(req, res),
+    );
+    router.get("/notifications/unread-count", verifyAccess, (req, res) =>
+        notificationController.getUnreadCount(req, res),
+    );
+    router.patch("/notifications/:id/read", verifyAccess, (req, res) =>
+        notificationController.markAsRead(req, res),
+    );
+    router.patch("/notifications/read-all", verifyAccess, (req, res) =>
+        notificationController.markAllAsRead(req, res),
+    );
+
+    // Notification preferences
+    router.get("/user-notification-preferences", verifyAccess, (req, res) =>
+        notificationController.getPreferences(req, res),
+    );
+    router.patch("/user-notification-preferences", verifyAccess, (req, res) =>
+        notificationController.updatePreferences(req, res),
+    );
+    router.patch(
+        "/user-notification-preferences/toggle-all",
+        verifyAccess,
+        (req, res) =>
+            notificationController.toggleAllNotifications(req, res),
+    );
+    router.patch(
+        "/user-notification-preferences/toggle-email",
+        verifyAccess,
+        (req, res) =>
+            notificationController.toggleEmailNotifications(req, res),
+    );
 
     // Health/test route
     router.get("/", (_req, res) => {

@@ -9,15 +9,15 @@ export const files = pgTable("files", {
     filePath: text("file_path").notNull(),
     fileSize: integer("file_size").notNull(),
     mimeType: text("mime_type").notNull(),
-    
+
     projectId: integer("project_id")
         .references(() => projects.id, { onDelete: 'cascade' })
         .notNull(),
-        
+
     uploadedByUserId: integer("uploaded_by_user_id")
         .references(() => users.id)
         .notNull(),
-        
+
     createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
