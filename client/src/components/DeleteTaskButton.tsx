@@ -1,44 +1,44 @@
 // client/src/components/DeleteTaskButton.tsx
-import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
-import { deleteTask } from '../api/tasks.api';
+import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { deleteTask } from "../api/tasks.api";
 
 interface DeleteTaskButtonProps {
-  taskId: number;
-  taskTitle: string;
-  onDeleteSuccess: (deletedId: number) => void;
+    taskId: number;
+    taskTitle: string;
+    onDeleteSuccess: (deletedId: number) => void;
 }
 
-export default function DeleteTaskButton({ 
-  taskId, 
-  taskTitle, 
-  onDeleteSuccess 
+export default function DeleteTaskButton({
+    taskId,
+    taskTitle,
+    onDeleteSuccess,
 }: DeleteTaskButtonProps) {
-  const [isDeleting, setIsDeleting] = useState(false);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
-  
-  const handleTrashClick = (e: React.MouseEvent | React.PointerEvent) => {
-    e.stopPropagation();
-    e.preventDefault();
-    setShowConfirmModal(true);
-  };
+    const [isDeleting, setIsDeleting] = useState(false);
+    const [showConfirmModal, setShowConfirmModal] = useState(false);
 
-  const handleConfirmDelete = async (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsDeleting(true);
+    const handleTrashClick = (e: React.MouseEvent | React.PointerEvent) => {
+        e.stopPropagation();
+        e.preventDefault();
+        setShowConfirmModal(true);
+    };
 
-    try {
-      await deleteTask(taskId);
-      setShowConfirmModal(false);
-      onDeleteSuccess(taskId);
-    } catch (error) {
-      console.error(error);
-      alert("Fehler beim Löschen der Aufgabe.");
-      setShowConfirmModal(false);
-    } finally {
-      setIsDeleting(false);
-    }
-  };
+    const handleConfirmDelete = async (e: React.MouseEvent) => {
+        e.stopPropagation();
+        setIsDeleting(true);
+
+        try {
+            await deleteTask(taskId);
+            setShowConfirmModal(false);
+            onDeleteSuccess(taskId);
+        } catch (error) {
+            console.error(error);
+            alert("Fehler beim Löschen der Aufgabe.");
+            setShowConfirmModal(false);
+        } finally {
+            setIsDeleting(false);
+        }
+    };
 
   return (
     <>
@@ -46,48 +46,52 @@ export default function DeleteTaskButton({
         onClick={handleTrashClick}
         onPointerDown={(e) => e.stopPropagation()}
         disabled={isDeleting}
-        className="text-red-600 hover:text-red-700 p-1 transition-colors cursor-pointer shrink-0 ml-2"
+        className="text-red-600 hover:text-red-700 p-1 transition-colors cursor-pointer ml-2"
         title="Aufgabe löschen"
       >
         <Trash2 size={16} className={isDeleting ? 'opacity-50 animate-pulse' : ''} />
       </button>
 
-      {/* Modal im Portal oder direkt rendern */}
-      {showConfirmModal && (
-        <div 
-            className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-default"
-            onClick={(e) => e.stopPropagation()}
-            onPointerDown={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-        >
-          <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden transform transition-all p-6">
-            
-            <h3 className="text-lg font-bold text-gray-900 mb-2">Aufgabe löschen?</h3>
-            
-            <p className="text-gray-600 mb-6 text-sm">
-              Möchten Sie <span className="font-semibold text-gray-900">"{taskTitle}"</span> wirklich löschen?
-            </p>
+            {/* Modal im Portal oder direkt rendern */}
+            {showConfirmModal && (
+                <div
+                    className="fixed inset-0 z-100 flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-default"
+                    onClick={(e) => e.stopPropagation()}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseDown={(e) => e.stopPropagation()}
+                >
+                    <div className="bg-white rounded-xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden transform transition-all p-6">
+                        <h3 className="text-lg font-bold text-gray-900 mb-2">Aufgabe löschen?</h3>
 
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={(e) => { e.stopPropagation(); setShowConfirmModal(false); }}
-                className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer"
-                disabled={isDeleting}
-              >
-                Abbrechen
-              </button>
-              
-              <button
-                onClick={handleConfirmDelete}
-                className="px-3 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center gap-2 cursor-pointer"
-                disabled={isDeleting}
-              >
-                {isDeleting ? '...' : 'Löschen'}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-    </>
-  );
+                        <p className="text-gray-600 mb-6 text-sm">
+                            Möchten Sie{" "}
+                            <span className="font-semibold text-gray-900">"{taskTitle}"</span>{" "}
+                            wirklich löschen?
+                        </p>
+
+                        <div className="flex justify-end gap-3">
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    setShowConfirmModal(false);
+                                }}
+                                className="px-3 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 cursor-pointer"
+                                disabled={isDeleting}
+                            >
+                                Abbrechen
+                            </button>
+
+                            <button
+                                onClick={handleConfirmDelete}
+                                className="px-3 py-2 text-sm font-medium text-white bg-red-600 rounded-lg hover:bg-red-700 flex items-center gap-2 cursor-pointer"
+                                disabled={isDeleting}
+                            >
+                                {isDeleting ? "..." : "Löschen"}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
+        </>
+    );
 }

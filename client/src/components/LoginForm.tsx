@@ -1,10 +1,12 @@
 // src/components/LoginForm.tsx
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { EyeIcon, EyeSlashIcon } from "@heroicons/react/24/outline";
 import AuthAlert from "./AuthAlert";
+import { ColorContext } from "../providers/colorContext";
 
 export default function LoginForm() {
+    const colors = useContext(ColorContext);
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
     const [showPassword, setShowPassword] = useState(false);
@@ -31,7 +33,7 @@ export default function LoginForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            {message && <AuthAlert message={message}/>}
+            {message && <AuthAlert message={message} />}
 
             {error && (
                 <div className="mb-4 rounded-md bg-red-50 p-3">
@@ -70,16 +72,19 @@ export default function LoginForm() {
                         aria-label={showPassword ? "Passwort verbergen" : "Passwort anzeigen"}
                     >
                         {showPassword ? (
-                            <EyeSlashIcon className="h-5 w-5"/>
+                            <EyeSlashIcon className="h-5 w-5" />
                         ) : (
-                            <EyeIcon className="h-5 w-5"/>
+                            <EyeIcon className="h-5 w-5" />
                         )}
                     </button>
                 </div>
             </div>
             <button
                 type="submit"
-                className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                className="w-full rounded-md px-4 py-2 text-white"
+                style={{ backgroundColor: colors.primary }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
                 Einloggen
             </button>

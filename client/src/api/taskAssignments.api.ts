@@ -26,10 +26,10 @@ export type Task = {
     id: number;
     title: string;
     description?: string;
-    status: "todo" | "in_progress" | "done";
+    status: "todo" | "in_progress" | "done" | "unsuccessful"; 
     priority: "low" | "medium" | "high";
     startDate: string; // YYYY-MM-DD
-    dueDate: string;   // YYYY-MM-DD
+    dueDate: string; // YYYY-MM-DD
     projectId: number;
 };
 
@@ -48,9 +48,7 @@ export type TaskAssignment = {
  * → Alle User, die einer Task zugewiesen sind
  */
 export function getUsersForTask(taskId: number) {
-    return apiFetch<TaskAssignmentUser[]>(
-        `/tasks/${taskId}/users`
-    );
+    return apiFetch<TaskAssignmentUser[]>(`/tasks/${taskId}/users`);
 }
 
 /**
@@ -59,13 +57,10 @@ export function getUsersForTask(taskId: number) {
  * → weist einen User einer Task zu
  */
 export function assignUserToTask(taskId: number, userId: number) {
-    return apiFetch<{ assignment: TaskAssignment }>(
-        `/tasks/${taskId}/assign`,
-        {
-            method: "POST",
-            body: JSON.stringify({ userId }),
-        }
-    );
+    return apiFetch<{ assignment: TaskAssignment }>(`/tasks/${taskId}/assign`, {
+        method: "POST",
+        body: JSON.stringify({ userId }),
+    });
 }
 
 /**
@@ -73,12 +68,9 @@ export function assignUserToTask(taskId: number, userId: number) {
  * → entfernt einen User von einer Task
  */
 export function unassignUserFromTask(taskId: number, userId: number) {
-    return apiFetch<void>(
-        `/tasks/${taskId}/unassign/${userId}`,
-        {
-            method: "DELETE",
-        }
-    );
+    return apiFetch<void>(`/tasks/${taskId}/unassign/${userId}`, {
+        method: "DELETE",
+    });
 }
 
 /**
@@ -88,7 +80,5 @@ export function unassignUserFromTask(taskId: number, userId: number) {
  * (Wird in Tasks.tsx genutzt)
  */
 export function getTasksForUser(userId: number) {
-    return apiFetch<Task[]>(
-        `/users/${userId}/tasks`
-    );
+    return apiFetch<Task[]>(`/users/${userId}/tasks`);
 }

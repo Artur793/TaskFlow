@@ -1,6 +1,6 @@
 // src/controller/comment.controller.ts
 import { Request, Response } from "express";
-import { CommentRepository} from "../database/repository/comment.repository";
+import { CommentRepository } from "../database/repository/comment.repository";
 import { TaskRepository } from "../database/repository/task.repository";
 import {
     createCommentSchema,
@@ -110,13 +110,13 @@ export class CommentController {
         const id = Number(req.params.id);
         const userId = req.user.id;
 
-        const existing = await this.commentRepository.getById(id)
+        const existing = await this.commentRepository.getById(id);
         if (!existing) {
-            res.status(404).json({ errors: ['Comment not found'] });
+            res.status(404).json({ errors: ["Comment not found"] });
             return;
         }
-        if(existing.authorUserId!== userId) {
-            res.status(403).json({ errors: ['Not Allowed'] });
+        if (existing.authorUserId !== userId) {
+            res.status(403).json({ errors: ["Not Allowed"] });
             return;
         }
         const data = updateCommentSchema.parse(req.body);
@@ -137,12 +137,12 @@ export class CommentController {
 
         const existing = await this.commentRepository.getById(id);
         if (!existing) {
-            res.status(404).json({ errors: ['Comment not found'] });
+            res.status(404).json({ errors: ["Comment not found"] });
             return;
         }
 
         if (existing.authorUserId !== userId) {
-            res.status(403).json({ errors: ['Not Allowed'] });
+            res.status(403).json({ errors: ["Not Allowed"] });
             return;
         }
         await this.commentRepository.delete(id);

@@ -9,6 +9,7 @@ import { CommentController } from "./controller/comment.controller";
 import { TaskAssignmentController } from "./controller/taskAssignment.controller";
 import { ProjectMembersController } from "./controller/projectMembers.controller";
 import { NotificationController } from "./controller/notification.controller";
+import { FileController } from "./controller/file.controller";
 
 import { prepareAuthentication } from "./middleware/auth.middleware";
 import { createRoutes } from "./routes/routes";
@@ -25,6 +26,7 @@ export class App {
         private readonly taskAssignmentController: TaskAssignmentController,
         private readonly projectMembersController: ProjectMembersController,
         private readonly notificationController: NotificationController,
+        private readonly fileController: FileController,
     ) {
         this.app = express();
         this.registerMiddlewares();
@@ -51,6 +53,7 @@ export class App {
             this.taskAssignmentController,
             this.projectMembersController,
             this.notificationController,
+            this.fileController
         );
         this.app.use(router);
     }

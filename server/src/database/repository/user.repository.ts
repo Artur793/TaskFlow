@@ -4,31 +4,30 @@ import { Database } from "../db";
 import { CreateUser, UpdateUser } from "../../validation/user.validation";
 
 export class UserRepository {
-    constructor(private readonly db: Database) {
-    }
+    constructor(private readonly db: Database) {}
 
     async getAllUsers(includeRelations = false, searchTerm = "") {
         let whereCondition = undefined;
 
-        if(searchTerm) {
+        if (searchTerm) {
             const term = `%${searchTerm}%`;
             whereCondition = or(
                 ilike(users.firstName, term),
                 ilike(users.lastName, term),
-                ilike(users.email, term)
-            )
+                ilike(users.email, term),
+            );
         }
-        
+
         return this.db.query.users.findMany({
             where: whereCondition,
             with: includeRelations
                 ? {
-                taskAssignments: {
-                    with: { task:true },
-                },
-                    comments: true,
-                    createdProjects: true,
-                }
+                      taskAssignments: {
+                          with: { task: true },
+                      },
+                      comments: true,
+                      createdProjects: true,
+                  }
                 : undefined,
         });
     }
@@ -38,12 +37,12 @@ export class UserRepository {
             where: eq(users.id, id),
             with: includeRelations
                 ? {
-                    taskAssignments: {
-                        with: { task: true },
-                    },
-                    comments: true,
-                    createdProjects: true,
-                }
+                      taskAssignments: {
+                          with: { task: true },
+                      },
+                      comments: true,
+                      createdProjects: true,
+                  }
                 : undefined,
         });
     }
@@ -55,17 +54,12 @@ export class UserRepository {
     }
 
     async createUser(data: CreateUser) {
-        const [user] = await this.db.insert(users)
-            .values(data)
-            .returning();
+        const [user] = await this.db.insert(users).values(data).returning();
         return user;
     }
 
     async updateUser(id: number, data: UpdateUser) {
-        const [user] = await this.db.update(users)
-            .set(data)
-            .where(eq(users.id, id))
-            .returning();
+        const [user] = await this.db.update(users).set(data).where(eq(users.id, id)).returning();
         return user;
     }
 

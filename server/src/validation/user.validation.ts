@@ -21,11 +21,9 @@ export const loginSchema = z.object({
 });
 
 // For creating user in DB (with passwordHash)
-export const createUserSchema = registerSchema
-    .omit({ password: true })
-    .extend({
-        passwordHash: z.string(),
-    });
+export const createUserSchema = registerSchema.omit({ password: true }).extend({
+    passwordHash: z.string(),
+});
 
 export const updateUserSchema = createUpdateSchema(users, {
     firstName: (schema) => schema.min(1),

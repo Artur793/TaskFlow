@@ -1,7 +1,4 @@
-import {
-    pgTable,
-    text
-} from "drizzle-orm/pg-core";
+import { pgTable, text } from "drizzle-orm/pg-core";
 
 import { relations } from "drizzle-orm";
 import { primaryId, timestamps } from "./common";
@@ -20,7 +17,6 @@ export const users = pgTable("users", {
     phoneNumber: text("phone_number"),
     ...timestamps,
 });
-
 
 // Beziehungen
 export const userRelations = relations(users, ({ many }) => ({

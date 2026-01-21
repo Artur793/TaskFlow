@@ -13,11 +13,11 @@ export type Comment = {
     createdAt: string;
 
     author?: {
-        id: number ;
+        id: number;
         firstName: string;
         lastName: string;
         imageUrl: string;
-    }
+    };
     replies?: Comment[];
 };
 
@@ -41,7 +41,7 @@ export function createComment(
         content: string;
         authorUserId: number;
         parentCommentId?: number | null;
-    }
+    },
 ) {
     return apiFetch<Comment>(`/tasks/${taskId}/comments`, {
         method: "POST",
@@ -49,17 +49,19 @@ export function createComment(
     });
 }
 
-
 export function replyToComment(
     commentId: number,
-    data: { content: string; authorUserId: number; parentCommentId?: number | null; }
+    data: {
+        content: string;
+        authorUserId: number;
+        parentCommentId?: number | null;
+    },
 ) {
     return apiFetch<Comment>(`/comments/${commentId}/replies`, {
         method: "POST",
         body: JSON.stringify(data),
     });
 }
-
 
 /**
  * PATCH /comments/:id
@@ -80,10 +82,9 @@ export function deleteComment(id: number) {
     });
 }
 
-export function updatecomment (id:number , content: string) {
+export function updatecomment(id: number, content: string) {
     return apiFetch<Comment>(`/comments/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ content }),
     });
 }
-

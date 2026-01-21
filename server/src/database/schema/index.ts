@@ -8,6 +8,7 @@ import * as projectMembers from "./projectMembers.schema";
 import * as notifications from "./notifications.schema";
 import * as userNotificationPreferences from "./userNotificationPreferences.schema";
 
+import * as files from "./files.schema";
 export const databaseSchema = {
     ...users,
     ...projects,
@@ -17,4 +18,6 @@ export const databaseSchema = {
     ...comments,
     ...notifications,
     ...userNotificationPreferences,
+    ...projectMembers,
+    ...files
 }

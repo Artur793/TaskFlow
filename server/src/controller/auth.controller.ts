@@ -2,10 +2,7 @@ import { Request, Response } from "express";
 import { UserRepository } from "../database/repository/user.repository";
 import { Jwt } from "../utils/jwt";
 import { PasswordHasher } from "../utils/password-hasher";
-import {
-    registerSchema,
-    loginSchema,
-} from "../validation/user.validation";
+import { registerSchema, loginSchema } from "../validation/user.validation";
 
 export class AuthController {
     constructor(
@@ -19,17 +16,13 @@ export class AuthController {
             const data = registerSchema.parse(req.body);
             console.log(data);
 
-            const existingUser = await this.userRepository.getUserByEmail(
-                data.email,
-            );
+            const existingUser = await this.userRepository.getUserByEmail(data.email);
             if (existingUser) {
                 res.status(400).json({ error: "User already exists" });
                 return;
             }
 
-            const hashedPassword = await this.passwordHasher.hashPassword(
-                data.password,
-            );
+            const hashedPassword = await this.passwordHasher.hashPassword(data.password);
 
             const createdUser = await this.userRepository.createUser({
                 firstName: data.firstName,
@@ -62,11 +55,10 @@ export class AuthController {
                 return;
             }
 
-            const matchingPassword =
-                await this.passwordHasher.comparePasswordWithHash(
-                    data.password,
-                    user.passwordHash,
-                );
+            const matchingPassword = await this.passwordHasher.comparePasswordWithHash(
+                data.password,
+                user.passwordHash,
+            );
             if (!matchingPassword) {
                 res.status(401).json({ error: "Invalid credentials" });
                 return;

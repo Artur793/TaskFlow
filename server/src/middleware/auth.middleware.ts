@@ -1,11 +1,7 @@
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import { DI } from "../dependency-injection";
 
-export const prepareAuthentication = async (
-    req: Request,
-    _res: Response,
-    next: NextFunction,
-) => {
+export const prepareAuthentication = async (req: Request, _res: Response, next: NextFunction) => {
     const authHeader = req.get("Authorization");
 
     if (authHeader) {

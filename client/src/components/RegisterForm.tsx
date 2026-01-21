@@ -1,14 +1,17 @@
 // src/components/RegisterForm.tsx
-import { useState } from "react";
+import { useState, useContext } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { getZxcvbn } from "../utils/zxcvbn-setup";
 import AuthAlert from "./AuthAlert";
+import { ColorContext } from "../providers/colorContext";
 
 export default function RegisterForm() {
+    const colors = useContext(ColorContext);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
     const [password, setPassword] = useState("");
+    const [telefonnummer, setTelefonnummer] = useState("");
     const [confirmPassword, setConfirmPassword] = useState("");
     const [passwordScore, setPasswordScore] = useState<number | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -26,10 +29,11 @@ export default function RegisterForm() {
 
         try {
             await actions.register({
-                firstName,
-                lastName,
-                email,
-                password,
+                firstName: firstName,
+                lastName: lastName,
+                email: email,
+                phoneNumber: telefonnummer,
+                password: password,
             });
             // Navigation and success message are handled in AuthProvider
         } catch (err) {
@@ -72,7 +76,7 @@ export default function RegisterForm() {
 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
-            {message && <AuthAlert message={message}/>}
+            {message && <AuthAlert message={message} />}
 
             {error && (
                 <div className="mb-4 rounded-md bg-red-50 p-3">
@@ -116,6 +120,16 @@ export default function RegisterForm() {
                 />
             </div>
             <div>
+                <label htmlFor="telefonnummer">Telefonnummer</label>
+                <input
+                    id="telefonnummer"
+                    type="telefonnummer"
+                    value={telefonnummer}
+                    onChange={(e) => setTelefonnummer(e.target.value)}
+                    className="mt-1 block w-full rounded-md border-gray-300 px-1 shadow-sm"
+                />
+            </div>
+            <div>
                 <label htmlFor="password">Passwort</label>
                 <input
                     id="password"
@@ -130,11 +144,7 @@ export default function RegisterForm() {
                 {(() => {
                     const strength = getPasswordStrengthLabel();
                     if (!strength) return null;
-                    return (
-                        <p className={`mt-1 text-sm ${strength.color}`}>
-                            {strength.text}
-                        </p>
-                    );
+                    return <p className={`mt-1 text-sm ${strength.color}`}>{strength.text}</p>;
                 })()}
             </div>
             <div>
@@ -150,7 +160,10 @@ export default function RegisterForm() {
             </div>
             <button
                 type="submit"
-                className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700"
+                className="w-full rounded-md px-4 py-2 text-white"
+                style={{ backgroundColor: colors.primary }}
+                onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
                 Registrieren
             </button>

@@ -1,10 +1,7 @@
 import { eq } from "drizzle-orm";
 import { comments } from "../schema/comments.schema";
 import { Database } from "../db";
-import {
-    CreateComment,
-    UpdateComment,
-} from "../../validation/comment.validation";
+import { CreateComment, UpdateComment } from "../../validation/comment.validation";
 
 export class CommentRepository {
     constructor(private readonly database: Database) {}
@@ -18,8 +15,8 @@ export class CommentRepository {
                 replies: {
                     with: {
                         author: true,
-                    }
-                }
+                    },
+                },
             },
             orderBy: (comments, { asc }) => [asc(comments.createdAt)],
         });
@@ -33,10 +30,7 @@ export class CommentRepository {
     }
 
     async create(data: CreateComment) {
-        const [comment] = await this.database
-            .insert(comments)
-            .values(data)
-            .returning();
+        const [comment] = await this.database.insert(comments).values(data).returning();
         return comment;
     }
 

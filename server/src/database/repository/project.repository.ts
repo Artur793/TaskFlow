@@ -1,4 +1,4 @@
-import { eq, or, and, ilike, asc, desc} from "drizzle-orm";
+import { eq, or, and, ilike, asc, desc } from "drizzle-orm";
 import { Database } from "../db";
 
 import { projects } from "../schema/projects.schema";
@@ -6,36 +6,30 @@ import { tasks } from "../schema/tasks.schema";
 import { projectMembers } from "../schema/projectMembers.schema";
 import { users } from "../schema/users.schema";
 
-import {
-    dbCreateProject,
-    UpdateProject,
-} from "../../validation/project.validation";
+import { dbCreateProject, UpdateProject } from "../../validation/project.validation";
 
 export type ProjectFilterOptions = {
     searchTerm?: string;
-    sortBy?: 'title' | 'startDate' | 'dueDate';
-    sortOrder?: 'asc' | 'desc';
+    sortBy?: "title" | "startDate" | "dueDate";
+    sortOrder?: "asc" | "desc";
 };
 
 export class ProjectRepository {
     constructor(private readonly db: Database) {}
 
-    async getAllProjects(includeRelations = true, searchTerm = "" ) {
+    async getAllProjects(includeRelations = true, searchTerm = "") {
         let whereCondition = undefined;
 
         if (searchTerm) {
             const term = `%${searchTerm}%`;
-            whereCondition = or(
-                ilike(projects.title, term),
-            );
+            whereCondition = or(ilike(projects.title, term));
         }
 
         return this.db.query.projects.findMany({
             with: includeRelations ? { tasks: true } : undefined,
-            where: whereCondition
+            where: whereCondition,
         });
     }
-
 
     async getProjectById(id: number, includeRelations = true) {
         return this.db.query.projects.findFirst({
@@ -45,35 +39,34 @@ export class ProjectRepository {
     }
 
     async getProjectsByUserId(userId: number, options: ProjectFilterOptions = {}) {
-        const { searchTerm, sortBy, sortOrder = 'asc' } = options;
+        const { searchTerm, sortBy, sortOrder = "asc" } = options;
 
         // A. WHERE Bedingung (Basis + Suche)
         let whereCondition = or(
             eq(projects.createdByUserId, userId),
-            eq(projectMembers.userId, userId)
+            eq(projectMembers.userId, userId),
         );
 
         if (searchTerm) {
             const term = `%${searchTerm}%`;
-            whereCondition = and(
-                whereCondition,
-                or(             
-                    ilike(projects.title, term),
-                )
-            );
+            whereCondition = and(whereCondition, or(ilike(projects.title, term)));
         }
 
         // B. ORDER BY Logik
         let orderByClause = [];
-        
+
         // Standardmäßig nach ID sortieren, falls nichts gewählt wurde (stabilisiert die Liste)
         // Oder nach sortBy Parametern:
-        if (sortBy === 'title') {
-            orderByClause.push(sortOrder === 'desc' ? desc(projects.title) : asc(projects.title));
-        } else if (sortBy === 'startDate') {
-            orderByClause.push(sortOrder === 'desc' ? desc(projects.startDate) : asc(projects.startDate));
-        } else if (sortBy === 'dueDate') {
-            orderByClause.push(sortOrder === 'desc' ? desc(projects.dueDate) : asc(projects.dueDate));
+        if (sortBy === "title") {
+            orderByClause.push(sortOrder === "desc" ? desc(projects.title) : asc(projects.title));
+        } else if (sortBy === "startDate") {
+            orderByClause.push(
+                sortOrder === "desc" ? desc(projects.startDate) : asc(projects.startDate),
+            );
+        } else if (sortBy === "dueDate") {
+            orderByClause.push(
+                sortOrder === "desc" ? desc(projects.dueDate) : asc(projects.dueDate),
+            );
         } else {
             orderByClause.push(desc(projects.createdAt));
         }
@@ -101,10 +94,7 @@ export class ProjectRepository {
                 taskUpdatedAt: tasks.updatedAt,
             })
             .from(projects)
-            .leftJoin(
-                projectMembers,
-                eq(projects.id, projectMembers.projectId)
-            )
+            .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
             .leftJoin(tasks, eq(tasks.projectId, projects.id))
             .where(whereCondition)
             .orderBy(...orderByClause);
@@ -130,6 +120,10 @@ export class ProjectRepository {
             }
 
             if (row.taskId) {
+                const project = projectMap.get(row.projectId);
+                if (project.tasks.find((t: any) => t.id === row.taskId)) {
+                    continue; // Task bereits hinzugefügt
+                }
                 projectMap.get(row.projectId).tasks.push({
                     id: row.taskId,
                     projectId: row.projectId,
@@ -156,7 +150,7 @@ export class ProjectRepository {
                 lastName: users.lastName,
                 email: users.email,
                 phoneNumber: users.phoneNumber,
-                imageUrl: users.imageUrl
+                imageUrl: users.imageUrl,
             })
             .from(users)
             .innerJoin(projects, eq(users.id, projects.createdByUserId))
@@ -189,15 +183,9 @@ export class ProjectRepository {
                 updatedAt: users.updatedAt,
             })
             .from(users)
-            .leftJoin(
-                projectMembers,
-                eq(users.id, projectMembers.userId)
-            )
+            .leftJoin(projectMembers, eq(users.id, projectMembers.userId))
             .where(
-                or(
-                    eq(projectMembers.projectId, projectId),
-                    eq(users.id, project.createdByUserId)
-                )
+                or(eq(projectMembers.projectId, projectId), eq(users.id, project.createdByUserId)),
             );
 
         console.log(rows);
@@ -210,25 +198,16 @@ export class ProjectRepository {
         return Array.from(uniqueUsers.values());
     }
 
-    async isUserMemberOrOwner(
-        projectId: number,
-        userId: number
-    ): Promise<boolean> {
+    async isUserMemberOrOwner(projectId: number, userId: number): Promise<boolean> {
         const result = await this.db
             .select({ id: projects.id })
             .from(projects)
-            .leftJoin(
-                projectMembers,
-                eq(projects.id, projectMembers.projectId)
-            )
+            .leftJoin(projectMembers, eq(projects.id, projectMembers.projectId))
             .where(
                 and(
                     eq(projects.id, projectId),
-                    or(
-                        eq(projects.createdByUserId, userId),
-                        eq(projectMembers.userId, userId)
-                    )
-                )
+                    or(eq(projects.createdByUserId, userId), eq(projectMembers.userId, userId)),
+                ),
             )
             .limit(1);
 
@@ -236,11 +215,8 @@ export class ProjectRepository {
     }
 
     async create_Project(data: dbCreateProject) {
-       // A. Projekt erstellen
-       const [newProject] = await this.db
-       .insert(projects)
-       .values(data)
-       .returning();
+        // A. Projekt erstellen
+        const [newProject] = await this.db.insert(projects).values(data).returning();
 
         // B. NEU: Den Ersteller automatisch als Mitglied hinzufügen
         if (newProject) {
@@ -264,8 +240,6 @@ export class ProjectRepository {
     }
 
     async delete_Project(id: number) {
-        await this.db
-            .delete(projects)
-            .where(eq(projects.id, id));
+        await this.db.delete(projects).where(eq(projects.id, id));
     }
 }

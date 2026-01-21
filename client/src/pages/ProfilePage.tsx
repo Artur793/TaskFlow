@@ -1,14 +1,20 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { useAuth } from "../hooks/useAuth";
 import { authService } from "../services/authService";
 import { getZxcvbn } from "../utils/zxcvbn-setup";
+import { ColorContext } from "../providers/colorContext";
 
 type PasswordStrength = {
     text: string;
     color: string;
 };
 
-function getPasswordStrength(password: string): PasswordStrength | null {
+function getPasswordStrength(
+    password: string,
+    errorColor: string,
+    warningColor: string,
+    successColor: string,
+): PasswordStrength | null {
     if (!password) return null;
 
     const zxcvbn = getZxcvbn();
@@ -16,18 +22,19 @@ function getPasswordStrength(password: string): PasswordStrength | null {
     const score = result.score;
 
     if (password.length < 8 || score <= 1) {
-        return { text: "Passwortstärke: Schwach", color: "text-red-600" };
+        return { text: "Passwortstärke: Schwach", color: errorColor };
     }
 
     if (score === 2) {
-        return { text: "Passwortstärke: Mittel", color: "text-yellow-500" };
+        return { text: "Passwortstärke: Mittel", color: warningColor };
     }
 
-    return { text: "Passwortstärke: Stark", color: "text-green-600" };
+    return { text: "Passwortstärke: Stark", color: successColor };
 }
 
 export default function ProfilePage() {
     const { user, accessToken, actions } = useAuth();
+    const colors = useContext(ColorContext);
 
     const [firstName, setFirstName] = useState(user?.firstName ?? "");
     const [lastName, setLastName] = useState(user?.lastName ?? "");
@@ -58,7 +65,7 @@ export default function ProfilePage() {
 
     const handlePasswordChange = (value: string) => {
         setNewPassword(value);
-        const strength = getPasswordStrength(value);
+        const strength = getPasswordStrength(value, colors.error, colors.warning, colors.success);
         setPasswordStrength(strength);
         // if user clears the first field, also clear confirm field
         if (!value) {
@@ -122,13 +129,22 @@ export default function ProfilePage() {
             <h1 className="text-2xl font-bold">Profil</h1>
 
             {successMessage && (
-                <div className="rounded-md bg-green-50 p-3 text-sm text-green-800">
+                <div
+                    className="rounded-md p-3 text-sm"
+                    style={{
+                        backgroundColor: colors.success + "20",
+                        color: colors.success,
+                    }}
+                >
                     {successMessage}
                 </div>
             )}
 
             {errorMessage && (
-                <div className="rounded-md bg-red-50 p-3 text-sm text-red-800">
+                <div
+                    className="rounded-md p-3 text-sm"
+                    style={{ backgroundColor: colors.error + "20", color: colors.error }}
+                >
                     {errorMessage}
                 </div>
             )}
@@ -150,7 +166,10 @@ export default function ProfilePage() {
                         )}
                     </div>
                     <div className="flex-1">
-                        <label htmlFor="imageUrl" className="block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="imageUrl"
+                            className="block text-sm font-medium text-gray-700"
+                        >
                             Profilbild-URL
                         </label>
                         <input
@@ -170,7 +189,10 @@ export default function ProfilePage() {
                 {/* Persönliche Daten */}
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     <div>
-                        <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="firstName"
+                            className="block text-sm font-medium text-gray-700"
+                        >
                             Vorname
                         </label>
                         <input
@@ -183,7 +205,10 @@ export default function ProfilePage() {
                         />
                     </div>
                     <div>
-                        <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="lastName"
+                            className="block text-sm font-medium text-gray-700"
+                        >
                             Nachname
                         </label>
                         <input
@@ -211,7 +236,10 @@ export default function ProfilePage() {
                         />
                     </div>
                     <div>
-                        <label htmlFor="phoneNumber" className="block text-sm font-medium text-gray-700">
+                        <label
+                            htmlFor="phoneNumber"
+                            className="block text-sm font-medium text-gray-700"
+                        >
                             Telefonnummer
                         </label>
                         <input
@@ -227,7 +255,10 @@ export default function ProfilePage() {
 
                 {/* Passwort ändern */}
                 <div>
-                    <label htmlFor="newPassword" className="block text-sm font-medium text-gray-700">
+                    <label
+                        htmlFor="newPassword"
+                        className="block text-sm font-medium text-gray-700"
+                    >
                         Neues Passwort
                     </label>
                     <input
@@ -268,14 +299,24 @@ export default function ProfilePage() {
                     <button
                         type="button"
                         onClick={handleDiscard}
-                        className="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+                        className="rounded-md border px-4 py-2 text-sm font-medium"
+                        style={{
+                            borderColor: colors.border,
+                            color: colors.contentText,
+                            backgroundColor: "#ffffff",
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.hover)}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#ffffff")}
                     >
                         Änderungen verwerfen
                     </button>
                     <button
                         type="submit"
                         disabled={isSaving}
-                        className="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-70"
+                        className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-70"
+                        style={{ backgroundColor: colors.primary }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                     >
                         {isSaving ? "Speichern..." : "Änderungen übernehmen"}
                     </button>

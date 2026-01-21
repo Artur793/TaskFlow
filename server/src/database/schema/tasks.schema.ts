@@ -1,11 +1,4 @@
-import {
-    pgTable,
-    serial,
-    text,
-    integer,
-    date,
-    timestamp
-} from "drizzle-orm/pg-core";
+import { pgTable, serial, text, integer, date, timestamp } from "drizzle-orm/pg-core";
 
 import { relations } from "drizzle-orm";
 import { primaryId, timestamps } from "./common";
@@ -26,7 +19,6 @@ export const tasks = pgTable("tasks", {
     description: text("description"),
     ...timestamps,
 });
-
 
 // Relationen
 export const taskRelations = relations(tasks, ({ many, one }) => ({

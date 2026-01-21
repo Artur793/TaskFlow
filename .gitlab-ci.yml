@@ -10,7 +10,7 @@ services:
   - name: postgres:16
     alias: db
 
-variables: 
+variables:
   POSTGRES_DB: taskflow_dev
   POSTGRES_USER: taskflow_user
   POSTGRES_PASSWORD: taskflow_pass
@@ -42,7 +42,7 @@ run_migration:
 build_backend:
   stage: build
   variables:
-    
+
   script:
     - cd server
     - npm run build
