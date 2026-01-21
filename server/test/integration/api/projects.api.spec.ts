@@ -22,6 +22,12 @@ import { TaskController } from "../../../src/controller/task.controller";
 import { CommentController } from "../../../src/controller/comment.controller";
 import { TaskAssignmentController } from "../../../src/controller/taskAssignment.controller";
 import { ProjectMembersController } from "../../../src/controller/projectMembers.controller";
+import { NotificationController } from "../../../src/controller/notification.controller";
+import { FileController } from "../../../src/controller/file.controller";
+import { NotificationService } from "../../../src/services/notification.service";
+import { NotificationRepository } from "../../../src/database/repository/notification.repository";
+import { UserNotificationPreferenceRepository } from "../../../src/database/repository/userNotificationPreference.repository";
+import { FileRepository } from "../../../src/database/repository/file.repository";
 import { PasswordHasher } from "../../../src/utils/password-hasher";
 import { Jwt } from "../../../src/utils/jwt";
 
@@ -61,6 +67,9 @@ describe("Projects API (Integration)", () => {
             taskAssignment: new TaskAssignmentRepository(db),
             user: new UserRepository(db),
             projectMember: new ProjectMemberRepository(db),
+            notification: new NotificationRepository(db),
+            userNotificationPreference: new UserNotificationPreferenceRepository(db),
+            file: new FileRepository(db),
         };
 
         // Custom auth middleware for tests
@@ -101,6 +110,18 @@ describe("Projects API (Integration)", () => {
             repositories.project,
             repositories.projectMember,
         );
+        const notificationService = new NotificationService(
+            repositories.notification,
+            repositories.userNotificationPreference,
+        );
+        const notificationController = new NotificationController(
+            notificationService,
+            repositories.userNotificationPreference,
+        );
+        const fileController = new FileController(
+            repositories.file,
+            repositories.project,
+        );
 
         const router = createRoutes(
             projectController,
@@ -110,6 +131,8 @@ describe("Projects API (Integration)", () => {
             commentController,
             taskAssignmentController,
             projectMembersController,
+            notificationController,
+            fileController,
         );
 
         app.use(router);
