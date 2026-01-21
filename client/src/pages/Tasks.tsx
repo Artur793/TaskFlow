@@ -204,8 +204,8 @@ export default function Tasks() {
                                             style={{ color: colors.disabledText }}
                                         >
                                             Projekt:{" "}
-                                            <span className="font-medium">
-                                                {projectTitleById.get(task.projectId) ?? "*"}
+                                            <span className="font-medium hover:underline">
+                                                <Link to={`/project/${task.projectId}`}>{projectTitleById.get(task.projectId) ?? "*"}</Link>
                                             </span>
                                         </div>
                                     </div>
