@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useContext } from "react";
-import { ColorContext } from "../providers/colorContext";
+import React, { useState, useEffect } from "react";
+import { useColor } from "../providers/useColor";
 
 export interface TaskFormData {
   title: string;
@@ -33,6 +33,7 @@ export default function TaskFormModal({
   const [dueDate, setDueDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const colors = useColor();
 
     useEffect(() => {
         if (isOpen) {
