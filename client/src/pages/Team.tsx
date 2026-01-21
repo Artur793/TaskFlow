@@ -197,19 +197,20 @@ export default function Team() {
                                                     e.stopPropagation();
                                                     setMemberDialog(member);
                                                 }}
-                                                className="grid grid-cols-12 gap-4 items-center rounded-md p-3 cursor-pointer transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg"
+                                                className="grid grid-cols-12 gap-4 items-center rounded-md p-3 cursor-pointer transition-all duration-200 hover:shadow-md"
                                                 style={{
-                                                    backgroundColor: colors.cardBg,
+                                                    backgroundColor: `${colors.primary}08`,
                                                     border: `1px solid ${colors.border}`,
-                                                    borderLeftWidth: "4px",
-                                                    borderLeftColor: colors.primary,
+                                                    borderLeftWidth: "3px",
+                                                    borderLeftColor: `${colors.primary}60`,
                                                 }}
                                                 onMouseEnter={(e) => {
-                                                    e.currentTarget.style.backgroundColor = `${colors.primary}10`;
+                                                    e.currentTarget.style.backgroundColor = `${colors.primary}15`;
+                                                    e.currentTarget.style.borderLeftColor = colors.primary;
                                                 }}
                                                 onMouseLeave={(e) => {
-                                                    e.currentTarget.style.backgroundColor =
-                                                        colors.cardBg;
+                                                    e.currentTarget.style.backgroundColor = `${colors.primary}08`;
+                                                    e.currentTarget.style.borderLeftColor = `${colors.primary}60`;
                                                 }}
                                             >
                                                 <div
