@@ -33,6 +33,7 @@ export default function TaskFormModal({
   const [dueDate, setDueDate] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const colors = useContext(ColorContext);
 
     useEffect(() => {
         if (isOpen) {
