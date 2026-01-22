@@ -25,16 +25,15 @@ export default function TaskFormModal({
     projectStartDate,
     projectDueDate,
 }: TaskFormModalProps) {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [status, setStatus] = useState<"todo" | "in_progress" | "done" | "unsuccessful">("todo");
-  const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
-  const [startDate, setStartDate] = useState('');
-  const [dueDate, setDueDate] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const colors = useColor();
-
+    const [title, setTitle] = useState("");
+    const [description, setDescription] = useState("");
+    const [status, setStatus] = useState<"todo" | "in_progress" | "done" | "unsuccessful">("todo");
+    const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
+    const [startDate, setStartDate] = useState("");
+    const [dueDate, setDueDate] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    const colors = useColor();
 
     useEffect(() => {
         if (isOpen) {
