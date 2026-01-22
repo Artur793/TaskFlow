@@ -37,13 +37,16 @@ export default function Team() {
                         if (node.scrollHeight > node.clientHeight) return node;
                         return getScrollableParent(node.parentElement as HTMLElement | null);
                     }
-                    const scrollParent = getScrollableParent(el.parentElement as HTMLElement | null);
+                    const scrollParent = getScrollableParent(
+                        el.parentElement as HTMLElement | null,
+                    );
                     // If no scrollable parent, fallback to window
                     if (!scrollParent || scrollParent === document.body) {
                         // Custom center logic for window
                         const rect = el.getBoundingClientRect();
                         const absoluteElementTop = rect.top + window.pageYOffset;
-                        const middle = absoluteElementTop - (window.innerHeight / 2) + (rect.height / 2);
+                        const middle =
+                            absoluteElementTop - window.innerHeight / 2 + rect.height / 2;
                         // Only scroll if not already in view
                         if (rect.top < 0 || rect.bottom > window.innerHeight) {
                             window.scrollTo({
@@ -58,7 +61,12 @@ export default function Team() {
                         const parentRect = scrollParent.getBoundingClientRect();
                         const elRect = el.getBoundingClientRect();
                         const scrollTop = scrollParent.scrollTop;
-                        const offset = (elRect.top - parentRect.top) + scrollTop - (scrollParent.clientHeight / 2) + (elRect.height / 2);
+                        const offset =
+                            elRect.top -
+                            parentRect.top +
+                            scrollTop -
+                            scrollParent.clientHeight / 2 +
+                            elRect.height / 2;
                         // Only scroll if not already in view
                         if (elRect.top < parentRect.top || elRect.bottom > parentRect.bottom) {
                             scrollParent.scrollTo({
@@ -94,7 +102,11 @@ export default function Team() {
     return (
         <div
             className="space-y-8 p-6"
-            style={{ backgroundColor: colors.pageBg, color: colors.contentText, paddingBottom: 400 }}
+            style={{
+                backgroundColor: colors.pageBg,
+                color: colors.contentText,
+                paddingBottom: 400,
+            }}
         >
             <h1 className="text-3xl font-bold mb-6">Team</h1>
 
@@ -248,7 +260,8 @@ export default function Team() {
                                                 }}
                                                 onMouseEnter={(e) => {
                                                     e.currentTarget.style.backgroundColor = `${colors.primary}15`;
-                                                    e.currentTarget.style.borderLeftColor = colors.primary;
+                                                    e.currentTarget.style.borderLeftColor =
+                                                        colors.primary;
                                                 }}
                                                 onMouseLeave={(e) => {
                                                     e.currentTarget.style.backgroundColor = `${colors.primary}08`;
