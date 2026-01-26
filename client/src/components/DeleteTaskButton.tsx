@@ -49,7 +49,7 @@ export default function DeleteTaskButton({
                 onClick={handleTrashClick}
                 onPointerDown={(e) => e.stopPropagation()}
                 disabled={isDeleting}
-                className="text-red-600 hover:text-red-700 p-2 rounded-full transition-all duration-200 cursor-pointer hover:bg-red-50 hover:scale-110 hover:shadow-md"
+                className="text-red-600 hover:text-red-700 p-2 transition-all duration-200 cursor-pointer hover:scale-105"
                 title="Aufgabe löschen"
             >
                 <Trash2 size={size} className={isDeleting ? "opacity-50 animate-pulse" : ""} />
@@ -59,7 +59,7 @@ export default function DeleteTaskButton({
             {showConfirmModal &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-default"
+                        className="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-default"
                         onClick={(e) => {
                             e.stopPropagation();
                             e.preventDefault();

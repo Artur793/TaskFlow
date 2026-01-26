@@ -152,7 +152,7 @@ function TaskColumn({
     return (
         <div
             ref={setNodeRef}
-            className={`flex flex-col flex-1 min-w-[280px] max-w-[350px] bg-slate-50/80 rounded-xl border border-slate-200 transition-colors min-h-64 ${
+            className={`flex flex-col flex-1 min-w-70 max-w-87.5 bg-slate-50/80 rounded-xl border border-slate-200 transition-colors min-h-64 ${
                 isOver ? "ring-2 ring-indigo-400 bg-indigo-50/50" : ""
             }`}
         >
@@ -164,7 +164,7 @@ function TaskColumn({
                     {tasks.length}
                 </span>
             </div>
-            <div className="space-y-1 p-3">
+            <div className="space-y-1 p-3 overflow-y-auto max-h-100 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
                 {tasks.map((task) => (
                     <DraggableTaskCard key={task.id} task={task} />
                 ))}

@@ -69,7 +69,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     <button
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
-                        className="p-2 rounded-md transition flex-shrink-0"
+                        className="p-2 rounded-md transition shrink-0"
                         style={{ transition: "background-color 300ms ease-in-out" }}
                         onMouseEnter={(e) =>
                             (e.currentTarget.style.backgroundColor = colors.sidebarActiveBg)
@@ -125,7 +125,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                     }}
                                 >
                                     <Icon
-                                        className="h-4 w-4 flex-shrink-0 transition-all duration-300 group-hover:brightness-125"
+                                        className="h-4 w-4 shrink-0 transition-all duration-300 group-hover:brightness-125"
                                         style={{
                                             transform: isOpen ? "translateX(0)" : "translateX(8px)",
                                             transition: "transform 300ms ease-in-out",
@@ -166,7 +166,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             {avatarUrl ? (
                                 <img
                                     src={avatarUrl}
-                                    className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 flex-shrink-0"
+                                    className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 shrink-0"
                                     alt={displayName}
                                     style={{
                                         transform: isOpen ? "translateX(0)" : "translateX(-1px)",
@@ -175,7 +175,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                 />
                             ) : (
                                 <div
-                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 flex-shrink-0"
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 shrink-0"
                                     style={{
                                         transform: isOpen ? "translateX(0)" : "translateX(-1px)",
                                         transition: "transform 300ms ease-in-out",
@@ -186,7 +186,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             )}
 
                             <div
-                                className="text-left max-w-[140px] overflow-hidden"
+                                className="text-left max-w-35 overflow-hidden"
                                 style={{
                                     marginLeft: isOpen ? "12px" : "0",
                                     width: isOpen ? "auto" : "0",
@@ -243,7 +243,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             }
                         >
                             <LogOut
-                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-125 flex-shrink-0"
+                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-125 shrink-0"
                                 style={{
                                     transform: isOpen ? "translateX(0)" : "translateX(8px)",
                                     transition: "transform 300ms ease-in-out",

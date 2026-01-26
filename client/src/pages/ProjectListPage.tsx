@@ -171,7 +171,7 @@ export default function Projects() {
                         placeholder="Projekte suchen..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-[200px]"
+                        className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-50"
                         style={{ border: `1px solid ${colors.border}` }}
                     />
 
@@ -204,7 +204,7 @@ export default function Projects() {
                             onClick={() =>
                                 setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))
                             }
-                            className="p-2 rounded-md hover:opacity-80 focus:outline-none cursor-pointer"
+                            className="p-2 rounded-md hover:opacity-80 focus:outline-none cursor-pointer hover:bg-white/15 shadow-sm transition"
                             style={{ border: `1px solid ${colors.border}` }}
                             title={sortOrder === "asc" ? "Aufsteigend" : "Absteigend"}
                         >
@@ -222,7 +222,7 @@ export default function Projects() {
                 {projects.map((project) => (
                     <div
                         key={project.id}
-                        className="rounded-lg shadow-sm transition-all duration-300 ease-in-out overflow-hidden hover:-translate-y-1 hover:shadow-xl"
+                        className="rounded-lg shadow-sm hover:shadow-md transition-all duration-300 ease-in-out overflow-hidden"
                         style={{
                             backgroundColor: colors.cardBg,
                             border: `1px solid ${colors.border}`,
@@ -232,7 +232,7 @@ export default function Projects() {
                     >
                         {/* Projekt-Header */}
                         <div
-                            className="px-6 py-4 select-none transition-all duration-300 hover:bg-opacity-80"
+                            className="px-6 py-4 select-none transition-all duration-300"
                             style={{
                                 background: `linear-gradient(135deg, ${colors.primary}${colors.gradientOpacityLight}, ${colors.primary}${colors.gradientOpacityLighter})`,
                             }}
@@ -295,7 +295,7 @@ export default function Projects() {
                                             e.preventDefault();
                                             toggleProject(project.id);
                                         }}
-                                        className="cursor-pointer p-2 rounded-md transition-all duration-200 hover:bg-white/15 hover:scale-110 hover:shadow-md"
+                                        className="cursor-pointer p-2 transition-all duration-200 hover:scale-10"
                                         style={{ color: colors.primary }}
                                     >
                                         {isOpen(project.id) ? (
