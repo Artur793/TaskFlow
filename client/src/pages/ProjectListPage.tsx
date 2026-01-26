@@ -295,7 +295,7 @@ export default function Projects() {
                                             e.preventDefault();
                                             toggleProject(project.id);
                                         }}
-                                        className="cursor-pointer p-2 transition-all duration-200 hover:scale-10"
+                                        className="cursor-pointer p-2 transition-all duration-200 hover:scale-105"
                                         style={{ color: colors.primary }}
                                     >
                                         {isOpen(project.id) ? (
