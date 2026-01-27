@@ -13,6 +13,7 @@ export type Task = {
     startDate: string; // YYYY-MM-DD
     dueDate: string; // YYYY-MM-DD
     projectId: number;
+    position: number;
 };
 
 export type Filter = {
@@ -99,11 +100,26 @@ export function updateTask(
  */
 export function updateTaskStatus(
     taskId: number,
-    status: "todo" | "in_progress" | "done" | "unsuccessful",
+    status: Task["status"],
 ) {
     return apiFetch<void>(`/tasks/${taskId}`, {
         method: "PATCH",
         body: JSON.stringify({ status }),
+    });
+}
+
+/**
+ * PATCH /tasks/:id
+ * Aktualisiert Status UND Position für Drag & Drop
+ */
+export function moveTask(
+    taskId: number,
+    status: Task["status"],
+    position: number
+) {
+    return apiFetch<void>(`/tasks/${taskId}`, {
+        method: "PATCH",
+        body: JSON.stringify({ status, position }),
     });
 }
 

@@ -16,6 +16,7 @@ export const createTaskSchema = createInsertSchema(tasks, {
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
     dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD"),
     description: z.string().optional(),
+    position: z.number().optional(),
 }).refine((data) => data.dueDate >= data.startDate, {
     message: "dueDate should not be before startDate",
     path: ["dueDate"],
@@ -35,6 +36,7 @@ export const updateTaskSchema = createInsertSchema(tasks, {
         .regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD")
         .optional(),
     description: z.string().optional(),
+    position: z.number().optional(),
 })
     .partial()
     .refine((data) => !data.startDate || !data.dueDate || data.dueDate >= data.startDate, {

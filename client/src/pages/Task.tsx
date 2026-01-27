@@ -68,7 +68,6 @@ export default function TaskPage() {
     const [deleteTargetId, setDeleteTargetId] = useState<number | null>(null);
 
     /* -------------------- Helpers -------------------- */
-    // ... (Helpers bleiben gleich wie im Original)
     function formatDate(date: string) {
         if (!date) return "N/A";
         const d = new Date(date);
@@ -107,7 +106,7 @@ export default function TaskPage() {
         if (!firstName && !lastName) return "U";
         return `${firstName?.[0] ?? ""}${lastName?.[0] ?? ""}`.toUpperCase();
     }
-    // Hilfe Funktion zum delete Comment und replies
+    
     function removeCommentWithReplies(comments: Comment[], deletedId: number): Comment[] {
         const idsToDelete = new Set<number>();
 
@@ -342,7 +341,6 @@ export default function TaskPage() {
 
     /* -------------------- Load data -------------------- */
     useEffect(() => {
-        // ... (genau wie vorher)
         if (!taskId) return;
         async function loadData() {
             setLoading(true);
@@ -374,13 +372,10 @@ export default function TaskPage() {
     }, [taskId]);
 
     /* -------------------- Assignment & Comment Handlers -------------------- */
-    // ... (genau wie vorher)
     async function handleAssignUser(userId: number) {
         if (!task) return;
 
-        // Check if there's already an assignee
         if (assignees.length > 0) {
-            // Unassign the current user first
             const currentAssignee = assignees[0];
             try {
                 await unassignUserFromTask(task.id, currentAssignee.userId);
@@ -396,7 +391,6 @@ export default function TaskPage() {
             await assignUserToTask(task.id, userId);
             const updated = await getUsersForTask(task.id);
             setAssignees(updated);
-            // Don't close modal - keep it open for reassignment
         } catch (e) {
             console.error(e);
             setError("Benutzer konnte nicht zugewiesen werden.");
@@ -429,14 +423,12 @@ export default function TaskPage() {
     const handleSaveEdit = async () => {
         if (!task || !project) return;
 
-        // Validate title
         if (!editTitle.trim()) {
             setTitleError("Titel darf nicht leer sein.");
             return;
         }
         setTitleError("");
 
-        // Validate due date
         if (!editDueDate) {
             setDueDateError("Bitte wählen Sie ein Fälligkeitsdatum.");
             return;
@@ -481,16 +473,10 @@ export default function TaskPage() {
                 description: editDescription.trim() || "",
             };
 
-            // Update task and wait for server confirmation
             await updateTask(task.id, updateData);
-
-            // Small delay to ensure database write completes
             await new Promise((resolve) => setTimeout(resolve, 100));
-
-            // Fetch fresh data from server
             const refreshedTask = await getTaskById(task.id);
 
-            // Update state with new object reference
             setTask({ ...refreshedTask });
             setIsEditing(false);
             setError(null);
@@ -503,7 +489,6 @@ export default function TaskPage() {
     };
 
     /* -------------------- Comments -------------------- */
-
     async function handleAddComment(e: React.FormEvent) {
         e.preventDefault();
         if (!newComment.trim() || !user) return;
@@ -540,7 +525,7 @@ export default function TaskPage() {
         <div className="p-6 max-w-4xl mx-auto">
             <button
                 onClick={() => navigate(-1)}
-                className="flex items-center gap-2 text-sm transition-colors mb-3"
+                className="flex items-center gap-2 text-sm transition-colors mb-3 cursor-pointer"
                 style={{ color: colors.primary }}
                 onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
                 onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
@@ -676,7 +661,16 @@ export default function TaskPage() {
                         </div>
                     ) : (
                         <>
-                            <h2 className="text-3xl font-bold mb-4">{task.title}</h2>
+                            <div className="flex justify-between items-start mb-4 gap-4">
+                                <h2 className="text-3xl font-bold">{task.title}</h2>
+                                {user && project?.createdByUserId === user.id && (
+                                    <DeleteTaskButton
+                                        taskId={task.id}
+                                        taskTitle={task.title}
+                                        onDeleteSuccess={() => navigate(`/project/${project.id}`)}
+                                    />
+                                )}
+                            </div>
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                                 <div>
