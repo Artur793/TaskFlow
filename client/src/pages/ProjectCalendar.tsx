@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState, useContext  } from "react";
+import { useEffect, useMemo, useState  } from "react";
 import { useParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { ColorContext } from "../providers/colorContext";
 
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -12,6 +11,7 @@ import "@fullcalendar/core/main.css";
 import "@fullcalendar/daygrid/main.css";  wird nicht mehr gebraucht seit fullcalendar version 6*/
 
 import { getProjectById, type Project } from "../api/projects.api.ts";
+import { useColor } from '../providers/useColor';
 
 function addOneday(dateStr: string) {
     const date = new Date(dateStr);
@@ -37,7 +37,6 @@ export default function ProjectCalendarPage() {
     const colors = useColor();
     const { id } = useParams<{ id: string }>(); // Url parameter auslesen
     const projectId = Number(id); // string to number
-    const colors = useContext(ColorContext);
 
     // state für Projekt , ladetustand und Fehler
     const [project, setProject] = useState<Project | null>(null);
