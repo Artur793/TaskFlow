@@ -75,7 +75,13 @@ export class TaskController {
             });
         }
 
-        const task = await this.taskRepository.create(data);
+        const existingTasks = await this.taskRepository.getByProjectId(data.projectId, false);
+        
+        const maxPosition = existingTasks.reduce((max, t) => (t.position > max ? t.position : max), 0);
+        
+        const position = maxPosition + 1000;
+
+        const task = await this.taskRepository.create({ ...data, position });
         res.status(201).send(task);
     }
 

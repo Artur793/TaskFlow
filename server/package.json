@@ -23,6 +23,8 @@
     "license": "ISC",
     "description": "",
     "dependencies": {
+        "@dnd-kit/sortable": "^10.0.0",
+        "@dnd-kit/utilities": "^3.2.2",
         "@types/multer": "^2.0.0",
         "bcrypt": "^6.0.0",
         "cors": "^2.8.5",

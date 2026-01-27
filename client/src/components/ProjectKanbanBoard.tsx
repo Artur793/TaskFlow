@@ -1,30 +1,37 @@
 // client/src/components/ProjectKanbanBoard.tsx
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import {
     DndContext,
     type DragEndEvent,
     type DragStartEvent,
-    useDraggable,
-    useDroppable,
+    type DragOverEvent,
     DragOverlay,
+    useSensor,
+    useSensors,
+    PointerSensor,
+    closestCorners,
 } from "@dnd-kit/core";
+import {
+    SortableContext,
+    useSortable,
+    verticalListSortingStrategy,
+    arrayMove,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Link } from "react-router-dom";
-import { updateTaskStatus } from "../api/tasks.api";
-import type { Task } from "../api/taskAssignments.api"; // Importpfad ggf. anpassen, falls Task woanders liegt, aber Typ muss übereinstimmen
+import { moveTask, type Task } from "../api/tasks.api";
 import { getUsersForTask, type TaskAssignmentUser } from "../api/taskAssignments.api";
 import { Modal } from "./MemberModal";
 
-// --- 1. Reine UI-Komponente ---
+// --- 1. Reine UI-Komponente (Das Aussehen der Karte) ---
 function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean }) {
     const [assignedUser, setAssignedUser] = useState<TaskAssignmentUser["user"] | null>(null);
     const [showMemberModal, setShowMemberModal] = useState(false);
 
     useEffect(() => {
-        // Laden des zugewiesenen Users für diesen Task
         getUsersForTask(task.id)
             .then((assignments) => {
                 if (assignments && assignments.length > 0) {
-                    // Wir nehmen an, dass im Kanban-Board ein Haupt-Assignee existiert (der erste)
                     setAssignedUser(assignments[0].user);
                 } else {
                     setAssignedUser(null);
@@ -43,7 +50,7 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
     return (
         <>
             <div
-                className={`bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 touch-none select-none group ${isOverlay ? "shadow-2xl scale-105 cursor-grabbing" : "hover:shadow-md cursor-grab active:cursor-grabbing"}`}
+                className={`bg-white p-3 rounded-lg shadow-sm border border-gray-200 mb-3 touch-none select-none group h-auto ${isOverlay ? "shadow-2xl scale-105 cursor-grabbing" : "hover:shadow-md cursor-grab active:cursor-grabbing"}`}
             >
                 <div className="flex justify-between items-start mb-2">
                     <span className="font-medium text-sm text-gray-900 line-clamp-2 leading-snug mr-2">
@@ -109,26 +116,47 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
     );
 }
 
-// --- 2. Draggable Wrapper ---
-function DraggableTaskCard({ task }: { task: Task }) {
-    const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
-        id: `task-${task.id}`,
-        data: { task },
+// --- 2. Sortable Wrapper (Logik für Drag & Drop) ---
+function SortableTaskCard({ task }: { task: Task }) {
+    const {
+        attributes,
+        listeners,
+        setNodeRef,
+        transform,
+        transition,
+        isDragging,
+    } = useSortable({
+        id: task.id,
+        data: {
+            type: "Task",
+            task,
+        },
     });
 
-    // Stil anpassen wenn gezogen wird
     const style = {
+        transform: CSS.Translate.toString(transform),
+        transition,
         opacity: isDragging ? 0.3 : 1,
     };
 
+    if (isDragging) {
+        return (
+            <div
+                ref={setNodeRef}
+                style={style}
+                className="bg-gray-50 border-2 border-indigo-500 border-dashed rounded-lg h-[100px] mb-3 opacity-50"
+            />
+        );
+    }
+
     return (
-        <div ref={setNodeRef} style={style} {...listeners} {...attributes}>
+        <div ref={setNodeRef} style={style} {...attributes} {...listeners}>
             <TaskCard task={task} />
         </div>
     );
 }
 
-// --- 3. Column ---
+// --- 3. Column (Container) ---
 function TaskColumn({
     status,
     title,
@@ -138,9 +166,16 @@ function TaskColumn({
     title: string;
     tasks: Task[];
 }) {
-    const { setNodeRef, isOver } = useDroppable({
+    // Die Spalte ist auch ein Sortable (damit man Tasks in leere Spalten droppen kann)
+    const { setNodeRef, isOver } = useSortable({
         id: status,
+        data: {
+            type: "Column",
+            status,
+        },
     });
+
+    const taskIds = useMemo(() => tasks.map((t) => t.id), [tasks]);
 
     const headerColors = {
         todo: "bg-blue-100 text-blue-800 border-blue-200",
@@ -157,21 +192,25 @@ function TaskColumn({
             }`}
         >
             <div
-                className={`p-3 rounded-t-xl border-b ${headerColors[status]} flex justify-between items-center sticky top-0 bg-opacity-90 backdrop-blur-sm z-10`}
+                className={`p-3 rounded-t-xl border-b ${headerColors[status]} flex justify-between items-center sticky top-0 bg-opacity-90 backdrop-blur-sm z-10 mb-2`}
             >
                 <h4 className="text-sm font-bold uppercase tracking-wide">{title}</h4>
                 <span className="bg-white/60 px-2 py-0.5 rounded-full text-xs font-bold min-w-6 text-center">
                     {tasks.length}
                 </span>
             </div>
-            <div className="space-y-1 p-3 overflow-y-auto max-h-100 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                {tasks.map((task) => (
-                    <DraggableTaskCard key={task.id} task={task} />
-                ))}
-                {tasks.length === 0 && (
-                    <div className="h-64 rounded-lg flex items-center justify-center text-gray-400 text-sm italic">
-                        Leer
-                    </div>
+
+            <div className="flex-1 p-2 overflow-y-auto max-h-100 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent flex flex-col gap-0">
+                <SortableContext items={taskIds} strategy={verticalListSortingStrategy}>
+                    {tasks.map((task) => (
+                        <SortableTaskCard key={task.id} task={task} />
+                    ))}
+                </SortableContext>
+                
+                {tasks.length === 0 && !isOver && (
+                   <div className="h-32 flex items-center justify-center text-gray-400 text-sm italic">
+                       Leer
+                   </div>
                 )}
             </div>
         </div>
@@ -182,74 +221,222 @@ function TaskColumn({
 interface ProjectKanbanBoardProps {
     initialTasks: Task[];
     projectId: number;
-    onTaskUpdate: (
-        taskId: number,
-        newStatus: "todo" | "in_progress" | "done" | "unsuccessful",
-    ) => void;
+    // Callback für Parent ist hier optionaler, da wir die API direkt aufrufen, 
+    // aber gut um den State oben synchron zu halten falls nötig
+    onTaskUpdate?: (taskId: number, status: string) => void; 
 }
 
-export default function ProjectKanbanBoard({
-    initialTasks,
-    onTaskUpdate,
-}: ProjectKanbanBoardProps) {
-    const [tasks, setTasks] = useState<Task[]>(initialTasks);
+export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: ProjectKanbanBoardProps) {
+    // 1. Initial sortieren nach Position
+    const [tasks, setTasks] = useState<Task[]>(
+        [...initialTasks].sort((a, b) => a.position - b.position)
+    );
     const [activeTask, setActiveTask] = useState<Task | null>(null);
 
-    useEffect(() => {
-        setTasks(initialTasks);
-    }, [initialTasks]);
+    // Sensoren konfigurieren (Verhindert Drag beim reinen Klicken auf Buttons)
+    const sensors = useSensors(
+        useSensor(PointerSensor, {
+            activationConstraint: {
+                distance: 5, // Muss 5px bewegt werden bevor Drag startet
+            },
+        })
+    );
 
+    // --- Drag Start ---
     const handleDragStart = (event: DragStartEvent) => {
-        if (event.active.data.current?.task) {
+        if (event.active.data.current?.type === "Task") {
             setActiveTask(event.active.data.current.task);
         }
     };
 
-    const handleDragEnd = async (event: DragEndEvent) => {
-        setActiveTask(null);
-
+    // --- Drag Over (Bewegung zwischen Spalten simulieren) ---
+    const handleDragOver = (event: DragOverEvent) => {
         const { active, over } = event;
         if (!over) return;
 
-        const taskId = Number(active.id.toString().replace("task-", ""));
-        const newStatus = over.id as "todo" | "in_progress" | "done" | "unsuccessful";
+        const activeId = active.id;
+        const overId = over.id;
 
-        const currentTask = tasks.find((t) => t.id === taskId);
-        if (!currentTask || currentTask.status === newStatus) return;
+        // Wenn wir über dem gleichen Element sind → abbruch
+        if (activeId === overId) return;
 
-        setTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)));
+        const isActiveTask = active.data.current?.type === "Task";
+        const isOverTask = over.data.current?.type === "Task";
+        // Spalten haben als ID ihren status-string (z.B. "todo")
+        const isOverColumn = over.data.current?.type === "Column"; 
 
-        onTaskUpdate(taskId, newStatus);
+        if (!isActiveTask) return;
 
-        try {
-            // Hinweis: Typecast ggf. nötig falls api/tasks.api.ts noch den alten Typ hat
-            await updateTaskStatus(taskId, newStatus as any);
-        } catch (error) {
-            console.error("Fehler beim Verschieben:", error);
-            alert("Status konnte nicht gespeichert werden.");
+        // Szenario 1: Über einen anderen Task ziehen
+        if (isActiveTask && isOverTask) {
+            setTasks((items) => {
+                const activeIndex = items.findIndex((t) => t.id === activeId);
+                const overIndex = items.findIndex((t) => t.id === overId);
+
+                if (items[activeIndex].status !== items[overIndex].status) {
+                    // Status im Frontend sofort ändern für flüssige UI
+                    items[activeIndex].status = items[overIndex].status;
+                    return arrayMove(items, activeIndex, overIndex - 1); // Ein bisschen Hack, hilft gegen Flackern
+                }
+
+                // Nur Array neu ordnen für visuelles Feedback
+                return arrayMove(items, activeIndex, overIndex);
+            });
+        }
+
+        // Szenario 2: Über eine leere Spalte ziehen
+        if (isActiveTask && isOverColumn) {
+            setTasks((items) => {
+                const activeIndex = items.findIndex((t) => t.id === activeId);
+                const newStatus = overId as Task["status"];
+
+                if (items[activeIndex].status !== newStatus) {
+                    items[activeIndex].status = newStatus;
+                    // Move to end of array to be safe, actual order done in dragEnd
+                    return arrayMove(items, activeIndex, activeIndex); 
+                }
+                return items;
+            });
         }
     };
 
-    const todoTasks = tasks.filter((t) => t.status === "todo");
-    const inProgressTasks = tasks.filter((t) => t.status === "in_progress");
-    const doneTasks = tasks.filter((t) => t.status === "done");
-    const unsuccessfulTasks = tasks.filter((t) => t.status === "unsuccessful");
+    // --- Drag End (Finale Logik: Position berechnen & API Call) ---
+    const handleDragEnd = async (event: DragEndEvent) => {
+        const { active, over } = event;
+        setActiveTask(null);
+
+        if (!over) return;
+
+        const activeId = Number(active.id);
+        const overId = over.id;
+
+        // 1. Array kopieren (wir arbeiten auf dem aktuellen Stand von handleDragOver)
+        let newTasks = [...tasks];
+        const activeTask = newTasks.find(t => t.id === activeId);
+        if (!activeTask) return;
+
+        // 2. Ziel-Status ermitteln
+        const isOverColumn = over.data.current?.type === "Column";
+        const overTask = newTasks.find((t) => t.id === overId);
+        
+        const targetStatus = isOverColumn
+            ? (over.id as Task["status"])
+            : (overTask?.status || activeTask.status);
+
+        // Status im Objekt aktualisieren
+        activeTask.status = targetStatus;
+
+        // 3. Finale Sortierung anwenden
+        // Wenn wir auf einen Task gedroppt haben, stellen wir sicher, dass das Array-Index-Update stimmt.
+        // (handleDragOver macht das meistens schon, aber DragEnd ist der Commit)
+        const activeIndex = newTasks.findIndex(t => t.id === activeId);
+        
+        if (isOverColumn) {
+            // Drop auf Spalten-Hintergrund: Wir schieben den Task im Array ganz nach hinten in dieser Spalte
+            // Entweder wir lassen es so (falls dragOver schon griff) oder wir erzwingen es hier.
+            // Einfachheitshalber: Wir lassen die Positionierung Berechnung unten den Rest machen.
+        } else {
+             // Drop auf Task: arrayMove ausführen
+             const overIndex = newTasks.findIndex(t => t.id === overId);
+             if (activeIndex !== overIndex && overIndex !== -1) {
+                 newTasks = arrayMove(newTasks, activeIndex, overIndex);
+             }
+        }
+
+        // 4. Fractional Indexing Berechnung
+        // Wir holen uns die Tasks der Zielspalte in der REIHENFOLGE WIE SIE JETZT IM ARRAY SIND
+        const columnTasks = newTasks.filter(t => t.status === targetStatus);
+        const indexInColumn = columnTasks.findIndex(t => t.id === activeId);
+
+        let newPosition = 0;
+
+        // Logik: Wo bin ich gelandet?
+        // Fall: Drop auf Spalte (Background) -> Ans Ende
+        if (isOverColumn) {
+            const maxPos = columnTasks.reduce((max, t) => (t.id === activeId ? max : Math.max(max, t.position)), 0);
+            newPosition = maxPos + 1000;
+        } 
+        // Fall: Drop zwischen Tasks
+        else {
+            const prevTask = columnTasks[indexInColumn - 1]; // Der Task, der im Array VOR mir steht
+            const nextTask = columnTasks[indexInColumn + 1]; // Der Task, der im Array NACH mir steht
+
+            if (!prevTask && !nextTask) {
+                newPosition = 1000; // Einziger Task
+            } else if (!prevTask && nextTask) {
+                newPosition = nextTask.position / 2; // Ganz oben
+            } else if (prevTask && !nextTask) {
+                newPosition = prevTask.position + 1000; // Ganz unten (eigentlich wie max + 1000)
+            } else if (prevTask && nextTask) {
+                newPosition = (prevTask.position + nextTask.position) / 2; // Mitte
+            } else {
+                // Fallback (sollte nicht eintreten)
+                newPosition = activeTask.position;
+            }
+        }
+
+        // Runden
+        newPosition = Number(newPosition.toFixed(4));
+        console.log(`Saved: ID ${activeId} (${activeTask.title}) to Pos ${newPosition}`);
+
+        // 5. State update & API
+        const finalTasks = newTasks.map(t => 
+             t.id === activeId ? { ...t, position: newPosition } : t
+        );
+        
+        setTasks(finalTasks);
+        if(onTaskUpdate) onTaskUpdate(activeId, targetStatus);
+
+        try {
+            await moveTask(activeId, targetStatus, newPosition);
+        } catch (error) {
+            console.error("Failed to save move", error);
+        }
+    };
+
+    // Helper zum Filtern der Spalten
+    const getTasksByStatus = (status: string) => 
+        tasks
+          .filter((t) => t.status === status)
 
     return (
-        <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-            <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-auto">
-                <TaskColumn status="todo" title="Zu erledigen" tasks={todoTasks} />
-                <TaskColumn status="in_progress" title="In Bearbeitung" tasks={inProgressTasks} />
-                <TaskColumn status="done" title="Erledigt" tasks={doneTasks} />
-                <TaskColumn
-                    status="unsuccessful"
-                    title="Nicht erfolgreich"
-                    tasks={unsuccessfulTasks}
+        <DndContext
+            sensors={sensors}
+            collisionDetection={closestCorners}
+            onDragStart={handleDragStart}
+            onDragOver={handleDragOver}
+            onDragEnd={handleDragEnd}
+        >
+            <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-auto min-h-[500px]">
+                <TaskColumn 
+                    status="todo" 
+                    title="Zu erledigen" 
+                    tasks={getTasksByStatus("todo")} 
+                />
+                <TaskColumn 
+                    status="in_progress" 
+                    title="In Bearbeitung" 
+                    tasks={getTasksByStatus("in_progress")} 
+                />
+                <TaskColumn 
+                    status="done" 
+                    title="Erledigt" 
+                    tasks={getTasksByStatus("done")} 
+                />
+                <TaskColumn 
+                    status="unsuccessful" 
+                    title="Nicht erfolgreich" 
+                    tasks={getTasksByStatus("unsuccessful")} 
                 />
             </div>
 
             <DragOverlay>
-                {activeTask ? <TaskCard task={activeTask} isOverlay /> : null}
+                {activeTask ? (
+                     // Hier zeigen wir einfach die normale Karte an, aber etwas gedreht für "Lifting"-Effekt
+                    <div className="rotate-3 cursor-grabbing w-[300px]">
+                        <TaskCard task={activeTask} isOverlay /> 
+                    </div>
+                ) : null}
             </DragOverlay>
         </DndContext>
     );

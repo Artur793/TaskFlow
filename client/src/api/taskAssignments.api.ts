@@ -1,5 +1,6 @@
 // src/api/taskAssignments.api.ts
 import { apiFetch } from "./http";
+import type { Task } from "./tasks.api";
 
 /**
  * User, der einer Task zugewiesen ist
@@ -20,17 +21,6 @@ export type TaskAssignmentUser = {
         createdAt: string;
         updatedAt: string;
     };
-};
-
-export type Task = {
-    id: number;
-    title: string;
-    description?: string;
-    status: "todo" | "in_progress" | "done" | "unsuccessful";
-    priority: "low" | "medium" | "high";
-    startDate: string; // YYYY-MM-DD
-    dueDate: string; // YYYY-MM-DD
-    projectId: number;
 };
 
 /**

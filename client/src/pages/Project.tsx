@@ -77,13 +77,13 @@ export default function ProjectPage() {
 
     const handleTaskStatusChange = (
         taskId: number,
-        newStatus: "todo" | "in_progress" | "done" | "unsuccessful",
+        newStatus: string,
     ) => {
         setProject((prev) => {
             if (!prev) return null;
             return {
                 ...prev,
-                tasks: prev.tasks?.map((t) => (t.id === taskId ? { ...t, status: newStatus } : t)),
+                tasks: prev.tasks?.map((t) => (t.id === taskId ? { ...t, status: newStatus as "todo" | "in_progress" | "done" | "unsuccessful" } : t)),
             };
         });
     };
@@ -177,6 +177,7 @@ export default function ProjectPage() {
             <div className="mt-8 border-b border-gray-200 pb-12">
                 {project.tasks && (
                     <ProjectKanbanBoard
+                        key={`${project.id}-${project.tasks.length}`}
                         initialTasks={project.tasks}
                         projectId={project.id}
                         onTaskUpdate={handleTaskStatusChange}
@@ -184,7 +185,7 @@ export default function ProjectPage() {
                 )}
             </div>
 
-            {/* --- NEU: PROJECT FILES KOMPONENTE --- */}
+            {/* --- PROJECT FILES --- */}
             <ProjectFiles projectId={project.id} projectOwnerId={project.createdByUserId} />
 
             {/* --- MODALS --- */}
