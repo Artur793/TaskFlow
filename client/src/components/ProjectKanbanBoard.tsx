@@ -187,7 +187,7 @@ function TaskColumn({
     return (
         <div
             ref={setNodeRef}
-            className={`flex flex-col flex-1 min-w-70 max-w-87.5 bg-slate-50/80 rounded-xl border border-slate-200 transition-colors min-h-64 ${
+            className={`flex flex-col w-full h-full bg-slate-50/80 rounded-xl border border-slate-200 transition-colors min-h-[300px] ${
                 isOver ? "ring-2 ring-indigo-400 bg-indigo-50/50" : ""
             }`}
         >
@@ -407,7 +407,7 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: Proje
             onDragOver={handleDragOver}
             onDragEnd={handleDragEnd}
         >
-            <div className="flex flex-col md:flex-row gap-4 p-4 overflow-x-auto min-h-[500px]">
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 p-4 items-start">
                 <TaskColumn 
                     status="todo" 
                     title="Zu erledigen" 

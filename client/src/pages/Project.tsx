@@ -99,8 +99,9 @@ export default function ProjectPage() {
     return (
         <div className="space-y-8 p-6 max-w-7xl mx-auto">
             {/* Header Bereich */}
-            <div className="flex flex-col md:flex-row justify-between items-start gap-4">
-                <div>
+            {/* Header Bereich */}
+            <div className="flex flex-col xl:flex-row justify-between items-start gap-6">
+                <div className="w-full">
                     <h1 className="text-3xl font-bold text-gray-900 mb-2">{project.title}</h1>
                     <p className="text-gray-600 text-lg max-w-2xl">{project.description}</p>
 
@@ -137,10 +138,10 @@ export default function ProjectPage() {
 
                 {/* Action Buttons */}
                 {user?.id === project.createdByUserId && (
-                    <div className="flex flex-wrap gap-3">
+                    <div className="flex flex-wrap gap-3 w-full xl:w-auto shrink-0 mt-6 xl:mt-0">
                         <button
                             onClick={() => setIsAddMemberModalOpen(true)}
-                            className="cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2"
+                            className="justify-center cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2 grow sm:grow-0"
                             style={{
                                 backgroundColor: "#ffffff",
                                 border: `1px solid ${colors.border}`,
@@ -159,7 +160,7 @@ export default function ProjectPage() {
 
                         <button
                             onClick={() => setIsTaskModalOpen(true)}
-                            className="cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2"
+                            className="justify-center cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2 w-full sm:w-auto"
                             style={{ backgroundColor: colors.primary }}
                             onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
                             onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
