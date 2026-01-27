@@ -74,6 +74,7 @@ export class TaskAssignmentRepository {
                 status: tasks.status,
                 startDate: tasks.startDate,
                 dueDate: tasks.dueDate,
+                position: tasks.position,
             })
             .from(taskAssignments)
             .innerJoin(users, eq(users.id, taskAssignments.userId))

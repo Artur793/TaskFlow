@@ -62,7 +62,7 @@ export default function DeleteProjectButton({
             <button
                 onClick={handleTrashClick}
                 disabled={isDeleting}
-                className="p-2 text-red-600 hover:text-red-700 rounded-full transition-all duration-200 cursor-pointer hover:bg-red-50 hover:scale-110 hover:shadow-md"
+                className="p-2 text-red-600 hover:text-red-700 transition-all duration-200 cursor-pointer hover:scale-105"
                 title="Projekt löschen"
             >
                 <Trash2 size={20} className={isDeleting ? "opacity-50" : ""} />
@@ -72,7 +72,7 @@ export default function DeleteProjectButton({
             {showConfirmModal &&
                 createPortal(
                     <div
-                        className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-default"
+                        className="fixed inset-0 z-9999 flex items-center justify-center bg-black/50 backdrop-blur-sm cursor-default"
                         onClick={(e) => {
                             e.stopPropagation();
                             e.preventDefault();

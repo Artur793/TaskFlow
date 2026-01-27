@@ -1,3 +1,4 @@
+// src/components/TaskFormModal.tsx
 import React, { useState, useEffect } from "react";
 import { useColor } from "../providers/useColor";
 
@@ -49,9 +50,14 @@ export default function TaskFormModal({
 
     if (!isOpen) return null;
 
+    // Hilfsvariablen für Datums-Grenzen (nur YYYY-MM-DD)
+    const minProjectDate = projectStartDate ? projectStartDate.split("T")[0] : "";
+    const maxProjectDate = projectDueDate ? projectDueDate.split("T")[0] : "";
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        // Validierung zur Sicherheit (falls Browser min/max ignoriert)
         if (new Date(dueDate) < new Date(startDate)) {
             setErrorMessage("Das Enddatum darf nicht vor dem Startdatum liegen.");
             return;
@@ -179,6 +185,8 @@ export default function TaskFormModal({
                                 type="date"
                                 required
                                 value={startDate}
+                                min={minProjectDate}
+                                max={maxProjectDate}
                                 onChange={(e) => setStartDate(e.target.value)}
                                 className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
@@ -191,10 +199,17 @@ export default function TaskFormModal({
                                 type="date"
                                 required
                                 value={dueDate}
+                                min={startDate || minProjectDate}
+                                max={maxProjectDate}
                                 onChange={(e) => setDueDate(e.target.value)}
                                 className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                             />
                         </div>
+                    </div>
+                    
+                    {/* Hinweis zum Zeitraum */}
+                    <div className="text-xs text-gray-500 text-right px-1">
+                        Projektzeitraum: {new Date(projectStartDate).toLocaleDateString()} - {new Date(projectDueDate).toLocaleDateString()}
                     </div>
 
                     {/* Buttons */}

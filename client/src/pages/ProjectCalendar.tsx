@@ -1,5 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { useEffect, useMemo, useState, useContext  } from "react";
+import { useParams } from "react-router-dom";
+import { ArrowLeft } from "lucide-react";
+import { ColorContext } from "../providers/colorContext";
 
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -33,6 +35,7 @@ function statusColor(status: string) {
 export default function ProjectCalendarPage() {
     const { id } = useParams<{ id: string }>(); // Url parameter auslesen
     const projectId = Number(id); // string to number
+    const colors = useContext(ColorContext);
 
     // state für Projekt , ladetustand und Fehler
     const [project, setProject] = useState<Project | null>(null);
@@ -99,12 +102,16 @@ export default function ProjectCalendarPage() {
                     </p>
                 </div>
 
-                <Link
-                    to={`/project/${project.id}`}
-                    className="text-sm text-indigo-600 hover:underline"
-                >
-                    ← Zurück zum Projekt
-                </Link>
+                <button
+                    onClick={() => `/project/${project.id}`}
+                    className="flex items-center gap-2 text-sm transition-colors mb-3 cursor-pointer"
+                    style={{ color: colors.primary }}
+                    onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
+                    onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                    >
+                    <ArrowLeft size={16} />
+                    Zurück
+                </button>
             </div>
 
             {/*kalendar-container*/}

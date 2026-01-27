@@ -120,7 +120,7 @@ export default function Tasks() {
                     placeholder="Aufgaben suchen…"
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-[200px]"
+                    className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-50"
                     style={{ border: `1px solid ${colors.border}` }}
                 />
 
@@ -130,7 +130,7 @@ export default function Tasks() {
                     placeholder="Projekt suchen…"
                     value={filterProjectTitle}
                     onChange={(e) => setFilterProjectTitle(e.target.value)}
-                    className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-[200px]"
+                    className="flex-1 rounded-md px-4 py-2 shadow-sm focus:outline-none min-w-50"
                     style={{ border: `1px solid ${colors.border}` }}
                 />
 
@@ -182,7 +182,7 @@ export default function Tasks() {
                         return (
                             <div
                                 key={task.id}
-                                className="group rounded-lg transition-all duration-300 ease-in-out hover:-translate-y-1 hover:shadow-xl"
+                                className="group rounded-lg transition-all duration-300 ease-in-out shadow-sm hover:shadow-md"
                                 style={{
                                     border: `1px solid ${colors.border}`,
                                     borderLeftWidth: colors.accentBorderWidth,

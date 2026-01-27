@@ -20,6 +20,9 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
     const [files, setFiles] = useState<ProjectFile[]>([]);
     const [isUploading, setIsUploading] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
+    
+    // Neuer State für Drag & Drop Feedback
+    const [isDragging, setIsDragging] = useState(false);
 
     // Dateien beim Laden der Komponente abrufen
     useEffect(() => {
@@ -36,14 +39,11 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
         loadFiles();
     }, [projectId]);
 
-    // --- HANDLER ---
+    // --- LOGIC (Shared) ---
 
-    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
-        const file = event.target.files?.[0];
-        if (!file) return;
-
-        if (file.size > 50 * 1024 * 1024) {
-            alert("Datei ist zu groß (Max 50MB)");
+    const processFile = async (file: File) => {
+        if (file.size > 10 * 1024 * 1024) {
+            alert("Datei ist zu groß (Max 10MB)");
             return;
         }
 
@@ -56,7 +56,41 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
             alert("Upload fehlgeschlagen: " + (e.message || "Unbekannter Fehler"));
         } finally {
             setIsUploading(false);
-            event.target.value = "";
+        }
+    };
+
+    // --- HANDLER ---
+
+    const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+        
+        await processFile(file);
+        // Input zurücksetzen, damit die gleiche Datei nochmal gewählt werden könnte
+        event.target.value = "";
+    };
+
+    // Drag handlers
+    const handleDragOver = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (!isDragging) setIsDragging(true);
+    };
+
+    const handleDragLeave = (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+    };
+
+    const handleDrop = async (e: React.DragEvent<HTMLLabelElement>) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setIsDragging(false);
+
+        const file = e.dataTransfer.files?.[0];
+        if (file) {
+            await processFile(file);
         }
     };
 
@@ -92,6 +126,23 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
 
     if (isLoading) return <div className="text-gray-500 py-4">Lade Dateien...</div>;
 
+    // Dynamische Klassen für die Dropzone berechnen
+    let dropzoneClasses = `
+        flex flex-col items-center justify-center w-full h-64 
+        border-2 border-dashed rounded-lg cursor-pointer 
+        transition-all duration-200
+    `;
+
+    if (isUploading) {
+        dropzoneClasses += " opacity-50 pointer-events-none border-gray-300 bg-gray-50";
+    } else if (isDragging) {
+        // Style wenn Datei über dem Feld schwebt
+        dropzoneClasses += " border-indigo-500 bg-indigo-50 ring-2 ring-indigo-200 ring-opacity-50 scale-[1.02]";
+    } else {
+        // Normaler Style
+        dropzoneClasses += " border-gray-300 bg-gray-50 hover:bg-gray-100 hover:border-indigo-500";
+    }
+
     return (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Linke Spalte: Upload Zone */}
@@ -102,12 +153,10 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
                 <div className="flex items-center justify-center w-full">
                     <label
                         htmlFor="dropzone-file"
-                        className={`
-                      flex flex-col items-center justify-center w-full h-64 
-                      border-2 border-dashed rounded-lg cursor-pointer 
-                      bg-gray-50 hover:bg-gray-100 transition-colors
-                      ${isUploading ? "opacity-50 pointer-events-none" : "border-gray-300 hover:border-indigo-500"}
-                  `}
+                        className={dropzoneClasses}
+                        onDragOver={handleDragOver}
+                        onDragLeave={handleDragLeave}
+                        onDrop={handleDrop}
                     >
                         <div className="flex flex-col items-center justify-center pt-5 pb-6 text-gray-500">
                             {isUploading ? (
@@ -119,9 +168,11 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
                                 </div>
                             ) : (
                                 <>
-                                    <UploadCloud className="w-10 h-10 mb-4 text-gray-400" />
+                                    <UploadCloud 
+                                        className={`w-10 h-10 mb-4 transition-colors ${isDragging ? "text-indigo-600" : "text-gray-400"}`} 
+                                    />
                                     <p className="mb-2 text-sm text-gray-500">
-                                        <span className="font-semibold">Klicken zum Upload</span>
+                                        <span className="font-semibold">Klicken</span> oder Datei hierher ziehen
                                     </p>
                                     <p className="text-xs text-center text-gray-400 px-4">
                                         Alle Formate erlaubt (Max. 10MB)
@@ -151,7 +202,7 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
                         Dieses Projekt hat noch keine Dateien.
                     </div>
                 ) : (
-                    <div className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100 shadow-sm max-h-[500px] overflow-y-auto">
+                    <div className="bg-white rounded-lg border border-gray-200 divide-y divide-gray-100 shadow-sm max-h-125 overflow-y-auto">
                         {files.map((file) => (
                             <div
                                 key={file.id}

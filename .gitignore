@@ -76,3 +76,10 @@ server/dist/
 *.swo
 *.bak
 *.temp
+
+# =====================================================
+# Uploads & User Generated Content
+# =====================================================
+uploads/
+**/uploads/
+server/uploads/
