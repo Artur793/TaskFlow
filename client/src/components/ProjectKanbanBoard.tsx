@@ -144,7 +144,7 @@ function SortableTaskCard({ task }: { task: Task }) {
             <div
                 ref={setNodeRef}
                 style={style}
-                className="bg-gray-50 border-2 border-indigo-500 border-dashed rounded-lg h-[100px] mb-3 opacity-50"
+                className="bg-gray-50 border-2 border-indigo-500 border-dashed rounded-lg h-25 mb-3 opacity-50"
             />
         );
     }
@@ -187,7 +187,7 @@ function TaskColumn({
     return (
         <div
             ref={setNodeRef}
-            className={`flex flex-col w-full h-full bg-slate-50/80 rounded-xl border border-slate-200 transition-colors min-h-[300px] ${
+            className={`flex flex-col w-full h-full bg-slate-50/80 rounded-xl border border-slate-200 transition-colors min-h-75 ${
                 isOver ? "ring-2 ring-indigo-400 bg-indigo-50/50" : ""
             }`}
         >
@@ -433,7 +433,7 @@ export default function ProjectKanbanBoard({ initialTasks, onTaskUpdate }: Proje
             <DragOverlay>
                 {activeTask ? (
                      // Hier zeigen wir einfach die normale Karte an, aber etwas gedreht für "Lifting"-Effekt
-                    <div className="rotate-3 cursor-grabbing w-[300px]">
+                    <div className="cursor-grabbing w-75">
                         <TaskCard task={activeTask} isOverlay /> 
                     </div>
                 ) : null}

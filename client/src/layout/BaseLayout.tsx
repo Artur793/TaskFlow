@@ -69,7 +69,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     <button
                         type="button"
                         onClick={() => setIsOpen(!isOpen)}
-                        className="p-2 rounded-md transition shrink-0"
+                        className="p-2 rounded-md transition shrink-0 cursor-pointer"
                         style={{ transition: "background-color 300ms ease-in-out" }}
                         onMouseEnter={(e) =>
                             (e.currentTarget.style.backgroundColor = colors.sidebarActiveBg)
@@ -154,7 +154,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     <div className="flex flex-row justify-between">
                         <button
                             onClick={() => navigate("/profile")}
-                            className="group flex w-full items-center rounded-md p-2 cursor-pointer"
+                            className="group flex w-full items-center rounded-md p-2 cursor-pointer duration-300 transition-all"
                             style={{ transition: "all 300ms ease-in-out" }}
                             onMouseEnter={(e) =>
                                 (e.currentTarget.style.backgroundColor = colors.sidebarHoverBg)
@@ -166,7 +166,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             {avatarUrl ? (
                                 <img
                                     src={avatarUrl}
-                                    className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 shrink-0"
+                                    className="h-8 w-8 rounded-full object-cover transition-all duration-300 group-hover:scale-110 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 shrink-0"
                                     alt={displayName}
                                     style={{
                                         transform: isOpen ? "translateX(0)" : "translateX(-1px)",
@@ -175,7 +175,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                 />
                             ) : (
                                 <div
-                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-125 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 shrink-0"
+                                    className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-400 transition-all duration-300 group-hover:scale-110 group-hover:brightness-110 group-hover:shadow-xl group-hover:ring-2 group-hover:ring-white/30 shrink-0"
                                     style={{
                                         transform: isOpen ? "translateX(0)" : "translateX(-1px)",
                                         transition: "transform 300ms ease-in-out",
@@ -243,7 +243,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             }
                         >
                             <LogOut
-                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:brightness-125 shrink-0"
+                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:brightness-125 shrink-0"
                                 style={{
                                     transform: isOpen ? "translateX(0)" : "translateX(8px)",
                                     transition: "transform 300ms ease-in-out",

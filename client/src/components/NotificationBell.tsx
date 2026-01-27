@@ -41,7 +41,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
         <div className="relative" ref={dropdownRef}>
             <button
                 type="button"
-                className="group relative inline-flex items-center p-2 rounded-md transition-all duration-300"
+                className="group relative inline-flex items-center p-2 rounded-md transition-all duration-300 cursor-pointer"
                 onClick={() => setOpen((o) => !o)}
                 style={{ transition: "background-color 300ms ease-in-out" }}
                 onMouseEnter={(e) => hoverBg && (e.currentTarget.style.backgroundColor = hoverBg)}
@@ -50,7 +50,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                 }
             >
                 <Bell
-                    className="h-5 w-5 transition-all duration-300 group-hover:scale-125 group-hover:brightness-125"
+                    className="h-5 w-5 transition-all duration-300 group-hover:scale-110 group-hover:brightness-125"
                     style={{ color: textColor || "#f3f4f6" }}
                 />
                 {unreadCount > 0 && (
