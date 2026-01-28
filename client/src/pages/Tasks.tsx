@@ -57,7 +57,11 @@ export default function Tasks() {
             }
         }
 
-        loadData();
+        void loadData();
+        const intervalId = setInterval(() => {
+            void loadData();
+        }, 5000);
+        return () => clearInterval(intervalId);
     }, [user]);
 
     // -----------------------------

@@ -40,7 +40,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     useEffect(() => {
         const id = setInterval(() => {
             void fetchData();
-        }, 10000);
+        }, 5000);
         return () => clearInterval(id);
     }, [fetchData]);
 

@@ -58,7 +58,11 @@ export default function Projects() {
             }
         }
 
-        loadProjects();
+        void loadProjects();
+        const intervalId = setInterval(() => {
+            void loadProjects();
+        }, 5000);
+        return () => clearInterval(intervalId);
     }, [user, searchTerm, sortBy, sortOrder]);
 
     // ---------------------------------

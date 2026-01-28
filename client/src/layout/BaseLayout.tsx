@@ -211,7 +211,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             {/* Small bell next to profile */}
                         </button>
                         <div
-                            className="flex items-center overflow-hidden transition-all duration-300"
+                            className="flex items-center transition-all duration-300"
                             style={{
                                 width: isOpen ? "auto" : "0",
                                 opacity: isOpen ? 1 : 0,
