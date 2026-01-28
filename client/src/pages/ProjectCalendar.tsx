@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, useContext  } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import { ColorContext } from "../providers/colorContext";
 
@@ -41,6 +41,7 @@ export default function ProjectCalendarPage() {
     const [project, setProject] = useState<Project | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+    const navigate = useNavigate();
 
     //lädt das Projekt , sobald projectId sich ändert
     useEffect(() => {
@@ -103,7 +104,7 @@ export default function ProjectCalendarPage() {
                 </div>
 
                 <button
-                    onClick={() => `/project/${project.id}`}
+                    onClick={() => navigate(-1)}
                     className="flex items-center gap-2 text-sm transition-colors mb-3 cursor-pointer"
                     style={{ color: colors.primary }}
                     onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
