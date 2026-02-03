@@ -14,6 +14,8 @@ import { ProjectMembersController } from "../controller/projectMembers.controlle
 import { NotificationController } from "../controller/notification.controller";
 import { verifyAccess } from "../middleware/auth.middleware";
 import { FileController } from "../controller/file.controller";
+import { MessageController } from "../controller/message.controller";
+import { ConversationController } from "../controller/conversation.controller";
 
 export function createRoutes(
     projectController: CreateProjectController,
@@ -25,6 +27,8 @@ export function createRoutes(
     projectMembersController: ProjectMembersController,
     notificationController: NotificationController,
     fileController: FileController,
+    conversationController: ConversationController,
+    messageController: MessageController,
 ): Router {
     const router = Router();
 
@@ -179,6 +183,28 @@ export function createRoutes(
         notificationController.toggleEmailNotifications(req, res),
     );
 
+    // Conversations
+    router.get("/conversations", verifyAccess, (req, res) => 
+        conversationController.getMyConversations(req, res)
+    );
+    router.post("/conversations/direct", verifyAccess, (req, res) => 
+        conversationController.startDirectChat(req, res)
+    );
+    router.patch("/conversations/:id", verifyAccess, (req, res) => 
+        conversationController.updateConversation(req, res)
+    );
+    router.delete("/conversations/:id", verifyAccess, (req, res) => 
+        conversationController.deleteConversation(req, res)
+    );
+
+    // 2. Messages
+    router.get("/conversations/:conversationId/messages", verifyAccess, (req, res) => 
+        messageController.getMessages(req, res)
+    );
+    router.post("/messages", verifyAccess, (req, res) => 
+        messageController.createMessage(req, res)
+    );
+    
     // Health/test route
     router.get("/", (_req, res) => {
         res.send("Task_flow API is running!");
