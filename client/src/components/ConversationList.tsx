@@ -42,7 +42,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                 </h2>
                 <button
                     onClick={onAddClick}
-                    className="opacity-70 hover:opacity-100 transition"
+                    className="opacity-70 hover:opacity-100 transition cursor-pointer"
                     title="Neuen Chat starten"
                     style={{ color: colors.sidebarText }}
                 >

@@ -56,6 +56,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         );
     }
 
+    const canSend = newMessage.trim().length > 0 && isConnected;
+
     return (
         <div className="flex-1 flex flex-col" style={{ backgroundColor: colors.pageBg }}>
             {/* Header */}
@@ -63,11 +65,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 <span className="font-semibold text-lg" style={{ color: colors.contentText }}>
                     {conversation.displayName}
                 </span>
-                {!isConnected && (
-                    <span className="ml-3 text-xs text-red-500 bg-red-100 px-2 py-1 rounded">
-                        Offline
-                    </span>
-                )}
             </div>
 
             {/* Messages */}
@@ -121,7 +118,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                     placeholder="Nachricht schreiben..."
                     value={newMessage}
                     onChange={(e) => setNewMessage(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && onSendMessage()}
+                    onKeyDown={(e) => e.key === "Enter" && canSend && onSendMessage()}
                     style={{
                         backgroundColor: colors.inputBg || "white",
                         color: "black",
@@ -130,8 +127,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
                 />
                 <button
                     onClick={onSendMessage}
-                    disabled={!newMessage.trim() || !isConnected}
-                    className="bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg transition disabled:opacity-50 flex items-center justify-center w-12 shadow-sm"
+                    disabled={!canSend}
+                    className={`bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg 
+                                transition flex items-center justify-center w-12 shadow-sm
+                                ${canSend ? 'cursor-pointer' : 'opacity-50'}
+                    `}
                 >
                     <Send size={20} />
                 </button>

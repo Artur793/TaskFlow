@@ -188,7 +188,10 @@ export function createRoutes(
         conversationController.getMyConversations(req, res)
     );
     router.post("/conversations/direct", verifyAccess, (req, res) => 
-        conversationController.startDirectChat(req, res)
+        conversationController.createDirectChat(req, res)
+    );
+    router.post("/conversations/group", verifyAccess, (req, res) => 
+        conversationController.createGroupChat(req, res)
     );
     router.patch("/conversations/:id", verifyAccess, (req, res) => 
         conversationController.updateConversation(req, res)

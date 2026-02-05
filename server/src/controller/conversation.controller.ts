@@ -1,6 +1,6 @@
 import { Request, Response } from "express";
 import { ConversationRepository } from "../database/repository/conversation.repository";
-import { createDirectChatSchema, updateConversationSchema } from "../validation/conversation.validation";
+import { createDirectChatSchema, createGroupChatSchema, updateConversationSchema } from "../validation/conversation.validation";
 
 export class ConversationController {
     constructor(private readonly conversationRepository: ConversationRepository) {}
@@ -50,7 +50,7 @@ export class ConversationController {
     }
 
     // POST /conversations/direct
-    async startDirectChat(req: Request, res: Response): Promise<void> {
+    async createDirectChat(req: Request, res: Response): Promise<void> {
         const userId = req.user?.id;
         if (!userId) {
             res.status(401).json({ error: "Nicht authentifiziert" });
@@ -79,6 +79,28 @@ export class ConversationController {
             res.status(201).json({ id: newConv.id, isNew: true });
 
         } catch (error) {
+            res.status(400).json({ error: "Ungültige Anfrage" });
+        }
+    }
+
+    // NEU: POST /conversations/group
+    async createGroupChat(req: Request, res: Response): Promise<void> {
+        const userId = req.user?.id;
+        if (!userId) {
+            res.status(401).json({ error: "Nicht authentifiziert" });
+            return;
+        }
+
+        try {
+            const { name, participantIds } = createGroupChatSchema.parse(req.body);
+
+            // Gruppe erstellen
+            const newConv = await this.conversationRepository.createGroupConversation(userId, name, participantIds);
+            
+            res.status(201).json({ id: newConv.id });
+
+        } catch (error) {
+            console.error(error);
             res.status(400).json({ error: "Ungültige Anfrage" });
         }
     }

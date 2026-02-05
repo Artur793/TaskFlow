@@ -85,7 +85,7 @@ export class ConversationRepository {
              // Conversation erstellen
             const [newConv] = await tx.insert(conversations).values({
                 type: "PROJECT",
-                name: projectTitle, // Name des Projekts
+                name: projectTitle,
                 projectId: projectId
             }).returning();
 
@@ -102,7 +102,29 @@ export class ConversationRepository {
          })
     }
 
-    // 5. Conversation nach ID laden
+    // 5. Neue Gruppen-Conversation erstellen
+    async createGroupConversation(creatorId: number, name: string, participantIds: number[]) {
+        return await this.db.transaction(async (tx) => {
+            const [newConv] = await tx.insert(conversations).values({
+                type: "GROUP",
+                name: name,
+            }).returning();
+    
+            // Sicherstellen, dass der Ersteller auch Teilnehmer ist
+            const uniqueIds = Array.from(new Set([creatorId, ...participantIds]));
+    
+            const participantsData = uniqueIds.map(uid => ({
+                conversationId: newConv.id,
+                userId: uid
+            }));
+    
+            await tx.insert(conversationParticipants).values(participantsData);
+    
+            return newConv;
+        });
+    }
+
+    // 6. Conversation nach ID laden
     async getConversationById(id: number) {
         return this.db.query.conversations.findFirst({
             where: eq(conversations.id, id),
@@ -112,7 +134,7 @@ export class ConversationRepository {
         });
     }
 
-    // 6. Conversation updaten (z.B. für Gruppen-Chats)
+    // 7. Conversation updaten (z.B. für Gruppen-Chats)
     async updateConversation(id: number, name: string) {
         const [updated] = await this.db
             .update(conversations)
@@ -122,7 +144,7 @@ export class ConversationRepository {
         return updated;
     }
 
-    // 7. Conversation löschen
+    // 8. Conversation löschen
     async deleteConversation(id: number) {
         await this.db.delete(conversations).where(eq(conversations.id, id));
         return true;

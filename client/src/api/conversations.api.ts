@@ -16,6 +16,11 @@ export type CreateDirectChatInput = {
     targetUserId: number;
 };
 
+export type CreateGroupChatInput = {
+    name: string;
+    participantIds: number[];
+};
+
 export type UpdateConversationInput = {
     name: string;
 };
@@ -30,8 +35,18 @@ export function getMyConversations() {
 /**
  * POST /conversations/direct
  */
-export function startDirectChat(data: CreateDirectChatInput) {
+export function createDirectChat(data: CreateDirectChatInput) {
     return apiFetch<{ id: number; isNew: boolean }>("/conversations/direct", {
+        method: "POST",
+        body: JSON.stringify(data),
+    });
+}
+
+/**
+ * POST /conversations/group
+ */
+export function createGroupChat(data: CreateGroupChatInput) {
+    return apiFetch<{ id: number }>("/conversations/group", {
         method: "POST",
         body: JSON.stringify(data),
     });
