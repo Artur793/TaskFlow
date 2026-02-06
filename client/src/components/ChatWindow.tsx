@@ -42,7 +42,6 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     const messagesEndRef = useRef<HTMLDivElement>(null);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     
-    // Neuer State für das Lösch-Modal
     const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
     const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
@@ -50,7 +49,7 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isLoading]);
 
-    // Menu und Modal schließen, wenn sich der Chat ändert (Navigation)
+    // Menu und Modal schließen, wenn sich der Chat ändert
     useEffect(() => {
         setIsMenuOpen(false);
         setIsDeleteModalOpen(false);
@@ -60,13 +59,11 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         return new Date(dateStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     };
 
-    // Öffnet nur das Modal, löscht noch nicht
     const handleDeleteClick = () => {
         setIsMenuOpen(false);
         setIsDeleteModalOpen(true);
     };
 
-    // Wird vom Modal aufgerufen
     const confirmDelete = () => {
         if (conversation) {
             onDeleteChat(conversation.id);

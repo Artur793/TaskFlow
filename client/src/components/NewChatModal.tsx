@@ -14,7 +14,7 @@ interface NewChatModalProps {
     onClose: () => void;
     onChatCreated: (conversationId: number) => void;
     colors: {
-        pageBg: string; // Wird hier auch als Footer Background genutzt
+        pageBg: string;
         contentText: string;
         sidebarBg: string;
         sidebarText: string;
@@ -22,8 +22,8 @@ interface NewChatModalProps {
         sidebarActiveBg: string;
         inputBg: string;
         info: string;
-        disabled: string; // Neu benötigt für Footer
-        disabledText: string; // Neu benötigt für Footer
+        disabled: string;
+        disabledText: string;
         hover: string;
     };
 }
@@ -36,26 +36,22 @@ export const NewChatModal: React.FC<NewChatModalProps> = ({
     onChatCreated,
     colors,
 }) => {
-    // 1. Auth Context 
+
     const { user: currentUser } = useAuth();
 
-    // 2. UI State
     const [mode, setMode] = useState<Mode>("DIRECT");
     const [searchTerm, setSearchTerm] = useState("");
     
-    // 3. Data State
     const [results, setResults] = useState<User[]>([]);
     
-    // 4. Group State
     const [groupName, setGroupName] = useState("");
     const [selectedUserIds, setSelectedUserIds] = useState<number[]>([]);
 
-    // 5. Loading State
     const [isLoading, setIsLoading] = useState(false);
     const [isCreating, setIsCreating] = useState(false);
     const [clickedUserId, setClickedUserId] = useState<number | null>(null);
 
-    // -- Suche Logik --
+    // Suche Logik
     useEffect(() => {
         if (!isOpen) return;
 
@@ -74,7 +70,7 @@ export const NewChatModal: React.FC<NewChatModalProps> = ({
         doSearch();
     }, [searchTerm, isOpen, currentUser]);
 
-    // -- Reset bei Öffnen --
+    // Reset bei Öffnen 
     useEffect(() => {
         if (isOpen) {
             setSearchTerm("");
@@ -84,12 +80,13 @@ export const NewChatModal: React.FC<NewChatModalProps> = ({
         }
     }, [isOpen]);
 
-    // -- Handler: User Klick --
+    // Handler: User Klick
     const handleUserClick = async (user: User) => {
         if (mode === "DIRECT") {
             setIsCreating(true);
             setClickedUserId(user.id);
             try {
+                // 1. Prüfen, ob schon ein DM-Chat existiert
                 const response = await createDirectChat({ targetUserId: user.id });
                 onChatCreated(response.id);
                 onClose();
@@ -108,7 +105,7 @@ export const NewChatModal: React.FC<NewChatModalProps> = ({
         }
     };
 
-    // -- Handler: Gruppe erstellen --
+    // Handler: Gruppe erstellen 
     const handleCreateGroup = async () => {
         if (!groupName.trim() || selectedUserIds.length === 0) return;
 
@@ -165,7 +162,6 @@ export const NewChatModal: React.FC<NewChatModalProps> = ({
                                     color: colors.contentText,
                                     borderBottomWidth: "2px"
                                 }}
-                                // Kleiner Trick für Focus-Farbe via inline styles:
                                 onFocus={(e) => e.target.style.borderColor = colors.info}
                                 onBlur={(e) => e.target.style.borderColor = colors.sidebarBorder}
                             />

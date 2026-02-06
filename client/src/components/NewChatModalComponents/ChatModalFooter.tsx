@@ -25,7 +25,8 @@ export const ChatModalFooter: React.FC<ChatModalFooterProps> = ({
     onCreate,
     colors,
 }) => {
-    // Im DIRECT Modus benötigen wir keinen Footer zum Bestätigen
+    
+    // Footer nur für Gruppenchats anzeigen, da Direktnachrichten sofort erstellt werden
     if (mode === "DIRECT") return null;
 
     return (

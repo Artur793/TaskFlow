@@ -61,10 +61,14 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
     if (!isOpen) return null;
 
     const isGroup = conversation.type === "GROUP" || conversation.type === "PROJECT";
-
     const handleProfileClick = () => {
         if (!isGroup && conversation.participants && conversation.participants.length > 0) {
-            setSelectedMember(conversation.participants[0]);
+            const partner = conversation.participants.find(p => 
+                conversation.displayName.includes(p.firstName) || 
+                conversation.displayName.includes(p.lastName)
+            );
+            
+            setSelectedMember(partner || conversation.participants[0]);
         }
     };
 
@@ -138,7 +142,6 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
                                 )}
                             </div>
 
-                            {/* --- HIER WURDE DIE TEILNEHMERZAHL ENTFERNT --- */}
                             <div className="mt-2 text-sm opacity-60">
                                 {isGroup ? "Gruppe" : "Direktnachricht"}
                             </div>
