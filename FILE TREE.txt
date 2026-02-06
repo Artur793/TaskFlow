@@ -1,0 +1,256 @@
+C:.
+|   .gitignore
+|   .gitlab-ci.yml
+|   .prettierrc
+|   docker-compose.test.yml
+|   docker-compose.yml
+|   img.png
+|   package-lock.json
+|   package.json
+|   README.md
+|   TESTING.md
+|
++---client
+|   |   .dockerignore
+|   |   .gitignore
+|   |   Dockerfile
+|   |   eslint.config.js
+|   |   index.html
+|   |   package-lock.json
+|   |   package.json
+|   |   README.md
+|   |   style.css
+|   |   tsconfig.app.json
+|   |   tsconfig.json
+|   |   tsconfig.node.json
+|   |   vite.config.ts
+|   |
+|   +---public
+|   |       vite.svg
+|   |
+|   \---src
+|       |   App.tsx
+|       |   main.tsx
+|       |
+|       +---api
+|       |       comments.api.ts
+|       |       files.api.ts
+|       |       http.ts
+|       |       notifications.api.ts
+|       |       projectMembers.api.ts
+|       |       projects.api.ts
+|       |       taskAssignments.api.ts
+|       |       tasks.api.ts
+|       |       team.api.ts
+|       |       users.api.ts
+|       |
+|       +---assets
+|       |       react.svg
+|       |
+|       +---components
+|       |       AddMemberModal.tsx
+|       |       AssignUserModal.tsx
+|       |       AuthAlert.tsx
+|       |       DeleteProjectButton.tsx
+|       |       DeleteTaskButton.tsx
+|       |       dialog.tsx
+|       |       LoginForm.tsx
+|       |       MemberModal.tsx
+|       |       NotificationBell.tsx
+|       |       ProjectFiles.tsx
+|       |       ProjectKanbanBoard.tsx
+|       |       ProjectListForm.tsx
+|       |       RegisterForm.tsx
+|       |       TaskFormModal.tsx
+|       |
+|       +---hooks
+|       |       useAuth.ts
+|       |       useLocalStorage.ts
+|       |       useNotifications.ts
+|       |
+|       +---layout
+|       |       BaseLayout.tsx
+|       |
+|       +---pages
+|       |       Homepage.tsx
+|       |       LoginPage.tsx
+|       |       MessagesPage.tsx
+|       |       ProfilePage.tsx
+|       |       Project.tsx
+|       |       ProjectCalendar.tsx
+|       |       ProjectListPage.tsx
+|       |       Task.tsx
+|       |       Tasks.tsx
+|       |       Team.tsx
+|       |
+|       +---providers
+|       |       authContext.ts
+|       |       AuthProvider.tsx
+|       |       colorContext.ts
+|       |       colorProvider.tsx
+|       |       NotificationContext.tsx
+|       |       NotificationProvider.tsx
+|       |       useColor.ts
+|       |
+|       +---services
+|       |       authService.ts
+|       |
+|       \---utils
+|               jwt.ts
+|               zxcvbn-setup.ts
+|
+\---server
+    |   .dockerignore
+    |   .env
+    |   .test.env
+    |   Dockerfile
+    |   example.env
+    |   jest.config.js
+    |   package-lock.json
+    |   package.json
+    |   tsconfig.json
+    |   tsconfig.test.json
+    |
+    +---docs
+    |       taskflow-auth.postman_collection.json
+    |
+    +---drizzle
+    |   |   0000_huge_silver_surfer.sql
+    |   |   0000_slim_hammerhead.sql
+    |   |   0002_breezy_union_jack.sql
+    |   |   0003_broad_puff_adder.sql
+    |   |   0004_thick_fabian_cortez.sql
+    |   |   0005_swift_glorian.sql
+    |   |   0006_dazzling_the_anarchist.sql
+    |   |   0007_strong_amazoness.sql
+    |   |   0008_polite_madripoor.sql
+    |   |   0009_same_doctor_spectrum.sql
+    |   |
+    |   \---meta
+    |           0003_snapshot.json
+    |           0004_snapshot.json
+    |           0005_snapshot.json
+    |           0006_snapshot.json
+    |           0007_snapshot.json
+    |           0008_snapshot.json
+    |           0009_snapshot.json
+    |           _journal.json
+    |
+    +---src
+    |   |   app.ts
+    |   |   dependency-injection.ts
+    |   |   index.ts
+    |   |   server.ts
+    |   |
+    |   +---config
+    |   |       drizzle.config.ts
+    |   |       env.config.ts
+    |   |       multer.config.ts
+    |   |
+    |   +---controller
+    |   |       auth.controller.ts
+    |   |       comment.controller.ts
+    |   |       conversation.controller.ts
+    |   |       file.controller.ts
+    |   |       message.controller.ts
+    |   |       notification.controller.ts
+    |   |       project.controller.ts
+    |   |       projectMembers.controller.ts
+    |   |       task.controller.ts
+    |   |       taskAssignment.controller.ts
+    |   |       user.controller.ts
+    |   |
+    |   +---database
+    |   |   |   db.ts
+    |   |   |
+    |   |   +---repository
+    |   |   |       comment.repository.ts
+    |   |   |       conversation.repository.ts
+    |   |   |       file.repository.ts
+    |   |   |       message.repository.ts
+    |   |   |       notification.repository.ts
+    |   |   |       project.repository.ts
+    |   |   |       projectMembers.repository.ts
+    |   |   |       task.repository.ts
+    |   |   |       taskAssignment.repository.ts
+    |   |   |       user.repository.ts
+    |   |   |       userNotificationPreference.repository.ts
+    |   |   |
+    |   |   \---schema
+    |   |           comments.schema.ts
+    |   |           common.ts
+    |   |           conversationParticipants.schema.ts
+    |   |           conversations.schema.ts
+    |   |           files.schema.ts
+    |   |           index.ts
+    |   |           messages.schema.ts
+    |   |           notifications.schema.ts
+    |   |           projectMembers.schema.ts
+    |   |           projects.schema.ts
+    |   |           taskAssignments.schema.ts
+    |   |           tasks.schema.ts
+    |   |           userNotificationPreferences.schema.ts
+    |   |           users.schema.ts
+    |   |
+    |   +---listeners
+    |   |       notificationListeners.ts
+    |   |
+    |   +---middleware
+    |   |       auth.middleware.ts
+    |   |
+    |   +---routes
+    |   |       routes.ts
+    |   |
+    |   +---services
+    |   |       notification.service.ts
+    |   |
+    |   +---types
+    |   |       express.d.ts
+    |   |
+    |   +---utils
+    |   |       eventEmitter.ts
+    |   |       jwt.ts
+    |   |       password-hasher.ts
+    |   |
+    |   \---validation
+    |           comment.validation.ts
+    |           conversation.validation.ts
+    |           file.validation.ts
+    |           message.validation.ts
+    |           project.validation.ts
+    |           task.validation.ts
+    |           user.validation.ts
+    |
+    +---test
+    |   +---integration
+    |   |   |   file.repository.spec.ts
+    |   |   |   project.repository.spec.ts
+    |   |   |   task.repository.spec.ts
+    |   |   |   user.repository.spec.ts
+    |   |   |
+    |   |   \---api
+    |   |           auth.api.spec.ts
+    |   |           files.api.spec.ts
+    |   |           projects.api.spec.ts
+    |   |           tasks.api.spec.ts
+    |   |
+    |   \---unit
+    |           comment.repository.spec.ts
+    |           file.repository.spec.ts
+    |           notification.repository.spec.ts
+    |           project.repository.spec.ts
+    |           projectMember.reposity.spec.ts
+    |           task.repository.spec.ts
+    |           taskAssignment.repository.spec.ts
+    |           user.repository.spec.ts
+    |           userNotificationPreference.repository.spec.ts
+    |
+    \---uploads
+            1768923015854-205932735-Screenshot 2025-06-17 143242.png
+            1768923145944-397711503-Screenshot 2025-06-17 143315.png
+            1769368282868-423547245-Screenshot 2025-06-17 143315.png
+            1769601928920-17727619-Screenshot 2025-12-10 230646.png
+            1769616898305-811175928-Screenshot 2025-06-17 143242.png
+            1770209353724-13672944-test.txt
+            1770209353997-498783258-test.txt
+            1770209354272-510598182-test.txt

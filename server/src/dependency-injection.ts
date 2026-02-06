@@ -8,6 +8,8 @@ import { ProjectMemberRepository } from "./database/repository/projectMembers.re
 import { NotificationRepository } from "./database/repository/notification.repository";
 import { UserNotificationPreferenceRepository } from "./database/repository/userNotificationPreference.repository";
 import { FileRepository } from "./database/repository/file.repository";
+import { ConversationRepository } from "./database/repository/conversation.repository";
+import { MessageRepository } from "./database/repository/message.repository";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
@@ -18,6 +20,8 @@ import { TaskAssignmentController } from "./controller/taskAssignment.controller
 import { ProjectMembersController } from "./controller/projectMembers.controller";
 import { NotificationController } from "./controller/notification.controller";
 import { FileController } from "./controller/file.controller";
+import { ConversationController } from "./controller/conversation.controller";
+import { MessageController } from "./controller/message.controller";
 
 import { App } from "./app";
 import { Server } from "./server";
@@ -41,6 +45,8 @@ export const DI = {} as {
         file: FileRepository;
         notification: NotificationRepository;
         userNotificationPreference: UserNotificationPreferenceRepository;
+        conversation: ConversationRepository;
+        message: MessageRepository;
     };
     controllers: {
         project: CreateProjectController;
@@ -52,6 +58,8 @@ export const DI = {} as {
         projectMember: ProjectMembersController;
         notification: NotificationController;
         file: FileController;
+        conversation: ConversationController;
+        message: MessageController;
     };
     services: {
         notification: NotificationService;
@@ -86,6 +94,8 @@ export function initializeDependencyInjection() {
         notification: new NotificationRepository(DI.db),
         userNotificationPreference: new UserNotificationPreferenceRepository(DI.db),
         file: new FileRepository(DI.db),
+        conversation: new ConversationRepository(DI.db),
+        message: new MessageRepository(DI.db),
     };
 
     DI.services = {
@@ -123,6 +133,8 @@ export function initializeDependencyInjection() {
             DI.services.notification,
             DI.repositories.userNotificationPreference,
         ),
+        conversation: new ConversationController(DI.repositories.conversation),
+        message: new MessageController(DI.repositories.message),
     };
 
     DI.app = new App(
@@ -135,6 +147,8 @@ export function initializeDependencyInjection() {
         DI.controllers.projectMember,
         DI.controllers.notification,
         DI.controllers.file,
+        DI.controllers.conversation,
+        DI.controllers.message,
     );
     DI.server = new Server(DI.app, DI.env);
 }

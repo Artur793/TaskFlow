@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useColor } from "../providers/useColor";
-import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight } from "lucide-react";
+import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight, MessageSquare  } from "lucide-react";
 import { useState } from "react";
 import { NotificationBell } from "../components/NotificationBell";
 
@@ -15,6 +15,8 @@ const navigation = [
     { name: "Projekte", href: "/projects", icon: FolderOpen },
     { name: "Aufgaben", href: "/tasks", icon: CheckSquare },
     { name: "Team", href: "/team", icon: Users },
+    { name: "Nachrichten", href: "/messages", icon: MessageSquare }, 
+
 ];
 
 // Color theme
