@@ -32,7 +32,7 @@ export const ChatModalHeader: React.FC<ChatModalHeaderProps> = ({
                 <button
                     onClick={onClose}
                     style={{ color: colors.sidebarText }}
-                    className="opacity-60 hover:opacity-100 transition-opacity"
+                    className="opacity-60 hover:opacity-100 transition-opacity cursor-pointer"
                 >
                     <X size={20} />
                 </button>
@@ -42,7 +42,7 @@ export const ChatModalHeader: React.FC<ChatModalHeaderProps> = ({
             <div className="flex px-6 gap-6">
                 <button
                     onClick={() => setMode("DIRECT")}
-                    className="pb-3 text-sm font-medium border-b-2 transition-all flex items-center gap-2"
+                    className="pb-3 text-sm font-medium border-b-2 transition-all flex items-center gap-2 cursor-pointer"
                     style={{
                         color: colors.sidebarText,
                         borderColor: mode === "DIRECT" ? colors.info : "transparent",
@@ -54,7 +54,7 @@ export const ChatModalHeader: React.FC<ChatModalHeaderProps> = ({
                 </button>
                 <button
                     onClick={() => setMode("GROUP")}
-                    className="pb-3 text-sm font-medium border-b-2 transition-all flex items-center gap-2"
+                    className="pb-3 text-sm font-medium border-b-2 transition-all flex items-center gap-2 cursor-pointer"
                     style={{
                         color: colors.sidebarText,
                         borderColor: mode === "GROUP" ? colors.info : "transparent",

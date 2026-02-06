@@ -1,5 +1,14 @@
 import { apiFetch } from "./http";
 
+export type Participant = {
+    id: number;
+    firstName: string;
+    lastName: string;
+    email: string;
+    imageUrl?: string | null;
+    phoneNumber?: string | null;
+};
+
 export type Conversation = {
     id: number;
     type: "DIRECT" | "PROJECT" | "GROUP";
@@ -10,6 +19,8 @@ export type Conversation = {
         createdAt: string;
     };
     updatedAt: string;
+    createdAt?: string; 
+    participants?: Participant[];
 };
 
 export type CreateDirectChatInput = {

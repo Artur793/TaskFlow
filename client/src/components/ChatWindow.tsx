@@ -1,7 +1,9 @@
-import React, { useRef, useEffect } from "react";
-import { Send, MessageSquare, Loader2 } from "lucide-react";
+import React, { useRef, useEffect, useState } from "react";
+import { Send, MessageSquare, Loader2, MoreVertical, Trash2, Info } from "lucide-react";
 import { type Message } from "../api/messages.api";
-import { type Conversation } from "../api/conversations.api";
+import { type Conversation, updateConversation } from "../api/conversations.api";
+import { DeleteChatModal } from "./ChatWindowComponents/DeleteChatModal"; 
+import { ChatInfoModal } from "./ChatWindowComponents/ChatInfoModal";
 
 interface ChatWindowProps {
     conversation: Conversation | undefined;
@@ -10,6 +12,8 @@ interface ChatWindowProps {
     newMessage: string;
     setNewMessage: (msg: string) => void;
     onSendMessage: () => void;
+    onDeleteChat: (conversationId: number) => void;
+    onChatUpdated?: (updatedChat: Conversation) => void; 
     isLoading: boolean;
     isConnected: boolean;
     colors: {
@@ -17,6 +21,8 @@ interface ChatWindowProps {
         pageBg: string;
         sidebarBorder: string;
         inputBg?: string;
+        info?: string;
+        hover?: string; 
     };
 }
 
@@ -27,19 +33,62 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     newMessage,
     setNewMessage,
     onSendMessage,
+    onDeleteChat,
+    onChatUpdated,
     isLoading,
     isConnected,
     colors,
 }) => {
     const messagesEndRef = useRef<HTMLDivElement>(null);
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    
+    // Neuer State für das Lösch-Modal
+    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+    const [isInfoModalOpen, setIsInfoModalOpen] = useState(false);
 
-    // Auto-Scroll
     useEffect(() => {
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isLoading]);
 
+    // Menu und Modal schließen, wenn sich der Chat ändert (Navigation)
+    useEffect(() => {
+        setIsMenuOpen(false);
+        setIsDeleteModalOpen(false);
+    }, [conversation?.id]);
+
     const formatTime = (dateStr: string) => {
         return new Date(dateStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    };
+
+    // Öffnet nur das Modal, löscht noch nicht
+    const handleDeleteClick = () => {
+        setIsMenuOpen(false);
+        setIsDeleteModalOpen(true);
+    };
+
+    // Wird vom Modal aufgerufen
+    const confirmDelete = () => {
+        if (conversation) {
+            onDeleteChat(conversation.id);
+            setIsDeleteModalOpen(false);
+        }
+    };
+    const handleInfoClick = () => {
+        setIsMenuOpen(false);
+        setIsInfoModalOpen(true);
+    };
+
+    const handleUpdateName = async (newName: string) => {
+        if (!conversation) return;
+        try {
+            const updated = await updateConversation(conversation.id, { name: newName });
+            if (onChatUpdated) {
+                onChatUpdated(updated);
+            }
+        } catch (err) {
+            console.error(err);
+            alert("Fehler beim Aktualisieren des Namens.");
+        }
     };
 
     if (!conversation) {
@@ -59,12 +108,86 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
     const canSend = newMessage.trim().length > 0 && isConnected;
 
     return (
-        <div className="flex-1 flex flex-col" style={{ backgroundColor: colors.pageBg }}>
+        <div className="flex-1 flex flex-col relative" style={{ backgroundColor: colors.pageBg }}>
+            
+            {/* Das neue Lösch-Modal einbinden */}
+            <DeleteChatModal 
+                isOpen={isDeleteModalOpen}
+                chatName={conversation.displayName}
+                onClose={() => setIsDeleteModalOpen(false)}
+                onConfirm={confirmDelete}
+                colors={{
+                    pageBg: colors.pageBg,
+                    contentText: colors.contentText,
+                    sidebarBorder: colors.sidebarBorder
+                }}
+            />
+
+            {/* 2. Chat Info Modal */}
+            <ChatInfoModal 
+                isOpen={isInfoModalOpen}
+                onClose={() => setIsInfoModalOpen(false)}
+                conversation={conversation}
+                onUpdateName={handleUpdateName}
+                colors={{
+                    pageBg: colors.pageBg,
+                    contentText: colors.contentText,
+                    sidebarBorder: colors.sidebarBorder,
+                    info: colors.info || "#3B82F6",
+                    hover: colors.hover || "rgba(0,0,0,0.05)"
+                }}
+            />
+
+            {/* Backdrop für Dropdown-Menü */}
+            {isMenuOpen && (
+                <div 
+                    className="fixed inset-0 z-10 cursor-default" 
+                    onClick={() => setIsMenuOpen(false)}
+                />
+            )}
+
             {/* Header */}
-            <div className="h-16 border-b flex items-center px-6" style={{ borderColor: colors.sidebarBorder }}>
+            <div className="h-16 border-b flex items-center justify-between px-6 z-20" style={{ borderColor: colors.sidebarBorder }}>
                 <span className="font-semibold text-lg" style={{ color: colors.contentText }}>
                     {conversation.displayName}
                 </span>
+
+                <div className="relative">
+                    <button
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        className="p-2 rounded-full hover:bg-black/5 transition-colors cursor-pointer"
+                        style={{ color: colors.contentText }}
+                    >
+                        <MoreVertical size={20} />
+                    </button>
+
+                    {/* Dropdown Menü */}
+                    {isMenuOpen && (
+                        <div
+                            className="absolute right-0 top-full mt-2 w-48 rounded-lg shadow-lg border overflow-hidden py-1 z-50"
+                            style={{
+                                backgroundColor: colors.pageBg,
+                                borderColor: colors.sidebarBorder
+                            }}
+                        >
+                            <button
+                                onClick={handleInfoClick}
+                                className="w-full text-left px-4 py-3 flex items-center gap-3 rounded-xl hover:bg-black/5 transition-colors text-sm cursor-pointer"
+                                style={{ color: colors.contentText }}
+                            >
+                                <Info size={16} />
+                                Chatinfo
+                            </button>
+                            <button
+                                onClick={handleDeleteClick}
+                                className="w-full text-left px-4 py-3 flex items-center gap-3 rounded-xl hover:bg-red-100 hover:text-red-600 transition-colors text-sm text-red-500 cursor-pointer"
+                            >
+                                <Trash2 size={16} />
+                                Chat löschen
+                            </button>
+                        </div>
+                    )}
+                </div>
             </div>
 
             {/* Messages */}

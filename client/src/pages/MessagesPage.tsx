@@ -4,7 +4,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useColor } from "../providers/useColor";
 
 // API
-import { getMyConversations, type Conversation } from "../api/conversations.api";
+import { getMyConversations, deleteConversation, type Conversation } from "../api/conversations.api";
 import { getMessages, type Message } from "../api/messages.api";
 
 // Components
@@ -106,6 +106,26 @@ export default function MessagesPage() {
         setActiveConvId(newId);
     };
 
+    const handleDeleteChat = async (conversationId: number) => {
+        try {
+            await deleteConversation(conversationId);
+            
+            // 1. Chat aus der Liste links entfernen
+            // (setConversations muss den Namen deines State für die Chatliste haben)
+            setConversations((prev) => prev.filter((c) => c.id !== conversationId));
+            
+            // 2. Wenn der gelöschte Chat gerade offen war, Fenster leeren
+            // (activeConvId ist hier beispielhaft für deinen State der ausgewählten ID)
+            if (activeConvId === conversationId) {
+                setActiveConvId(null); 
+                // oder setConversation(undefined), je nachdem wie du den State nennst
+            }
+        } catch (error) {
+            console.error("Fehler beim Löschen:", error);
+            alert("Konnte Chat nicht löschen.");
+        }
+    };
+
     // ---------------------------------------------
     // RENDER
     // ---------------------------------------------
@@ -132,6 +152,7 @@ export default function MessagesPage() {
                 newMessage={newMessage}
                 setNewMessage={setNewMessage}
                 onSendMessage={handleSendMessage}
+                onDeleteChat={handleDeleteChat}
                 isLoading={isLoadingMessages}
                 isConnected={isConnected}
                 colors={colors}

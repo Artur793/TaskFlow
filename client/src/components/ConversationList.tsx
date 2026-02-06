@@ -1,5 +1,5 @@
 import React from "react";
-import { PlusCircle, Loader2 } from "lucide-react";
+import { MessageSquarePlus, Loader2 } from "lucide-react";
 import { type Conversation } from "../api/conversations.api";
 
 interface ConversationListProps {
@@ -46,7 +46,7 @@ export const ConversationList: React.FC<ConversationListProps> = ({
                     title="Neuen Chat starten"
                     style={{ color: colors.sidebarText }}
                 >
-                    <PlusCircle size={20} />
+                    <MessageSquarePlus size={20} />
                 </button>
             </div>
 

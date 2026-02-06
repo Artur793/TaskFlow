@@ -15,13 +15,11 @@ export class ConversationController {
 
         const rawConversations = await this.conversationRepository.getUserConversations(userId);
 
-        // Transformation für das Frontend:
-        // Wir berechnen den "Display-Namen" und das "Display-Bild" für jeden Chat.
         const formattedConversations = rawConversations.map((conv) => {
             let displayName = conv.name;
             let displayImage = null;
 
-            // Logik: Wenn es eine DM ist, zeige den Namen des PARTNERS an, nicht meinen eigenen.
+            // Für Direktnachrichten überschreiben wir den Namen mit dem Namen des Partners
             if (conv.type === "DIRECT") {
                 const partner = conv.participants.find((p) => p.user.id !== userId)?.user;
                 if (partner) {
@@ -30,8 +28,15 @@ export class ConversationController {
                 }
             }
             
-            // Wenn keine Nachricht da ist, ist der Chat leer
             const lastMessage = conv.messages[0] || null;
+
+            const participants = conv.participants.map(p => ({
+                id: p.user.id,
+                firstName: p.user.firstName,
+                lastName: p.user.lastName,
+                email: p.user.email,
+                imageUrl: p.user.imageUrl
+            }));
 
             return {
                 id: conv.id,
@@ -42,7 +47,9 @@ export class ConversationController {
                     content: lastMessage.content,
                     createdAt: lastMessage.createdAt
                 } : null,
-                updatedAt: conv.updatedAt
+                updatedAt: conv.updatedAt,
+                createdAt: conv.createdAt,
+                participants: participants
             };
         });
 
@@ -110,8 +117,6 @@ export class ConversationController {
         const userId = req.user?.id;
         const conversationId = Number(req.params.id);
 
-        //if (!userId) { /* ... 401 ... */ return; }
-
         try {
             const { name } = updateConversationSchema.parse(req.body);
 
@@ -151,8 +156,6 @@ export class ConversationController {
     async deleteConversation(req: Request, res: Response): Promise<void> {
         const userId = req.user?.id;
         const conversationId = Number(req.params.id);
-
-        //if (!userId) { /* ... 401 ... */ return; }
 
         // Check Berechtigung
         const conv = await this.conversationRepository.getConversationById(conversationId);

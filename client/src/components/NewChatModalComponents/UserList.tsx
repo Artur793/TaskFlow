@@ -84,7 +84,7 @@ export const UserList: React.FC<UserListProps> = ({
                             <div className="pr-2">
                                 {mode === "DIRECT" ? (
                                     <button disabled={isCreating} style={{ color: colors.info }}>
-                                        {isBusy ? <Loader2 className="animate-spin" size={20} /> : <MessageSquarePlus size={20} />}
+                                        {isBusy ? <Loader2 className="animate-spin" size={20} /> : <MessageSquarePlus className="cursor-pointer" size={20} />}
                                     </button>
                                 ) : (
                                     <div
