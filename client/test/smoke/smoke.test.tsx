@@ -1,6 +1,6 @@
 
 // Mock all API modules to avoid backend calls and provide minimal valid data
-jest.mock('../src/api/projects.api', () => ({
+jest.mock('../../src/api/projects.api', () => ({
 	getMyProjects: jest.fn(() => [
 		{
 			id: 1,
@@ -68,13 +68,13 @@ jest.mock('../src/api/projects.api', () => ({
 	})),
 	deleteProject: jest.fn(() => {}),
 }));
-jest.mock('../src/api/users.api', () => ({
+jest.mock('../../src/api/users.api', () => ({
 	searchUsers: jest.fn(() => [
 		{ id: 1, email: 'test@example.com', firstName: 'Test', lastName: 'User' },
 		{ id: 2, email: 'jane@example.com', firstName: 'Jane', lastName: 'Doe' },
 	]),
 }));
-jest.mock('../src/api/comments.api', () => ({
+jest.mock('../../src/api/comments.api', () => ({
 	getCommentsByTask: jest.fn(() => [
 		{
 			id: 1,
@@ -139,7 +139,7 @@ jest.mock('../src/api/comments.api', () => ({
 	})),
 	deleteComment: jest.fn(() => {}),
 }));
-jest.mock('../src/api/files.api', () => ({
+jest.mock('../../src/api/files.api', () => ({
 	getProjectFiles: jest.fn(() => [
 		{
 			id: 1,
@@ -165,7 +165,7 @@ jest.mock('../src/api/files.api', () => ({
 	downloadFile: jest.fn(() => {}),
 	deleteFile: jest.fn(() => {}),
 }));
-jest.mock('../src/api/notifications.api', () => ({
+jest.mock('../../src/api/notifications.api', () => ({
 	getNotifications: jest.fn(() => [
 		{
 			id: 1,
@@ -216,7 +216,7 @@ jest.mock('../src/api/notifications.api', () => ({
 	toggleAllNotifications: jest.fn(() => ({ success: true })),
 	toggleEmailNotifications: jest.fn(() => ({ success: true })),
 }));
-jest.mock('../src/api/projectMembers.api', () => ({
+jest.mock('../../src/api/projectMembers.api', () => ({
 	getProjectMembers: jest.fn(() => [
 		{
 			userId: 1,
@@ -231,7 +231,7 @@ jest.mock('../src/api/projectMembers.api', () => ({
 	addProjectMember: jest.fn(() => {}),
 	removeProjectMember: jest.fn(() => {}),
 }));
-jest.mock('../src/api/taskAssignments.api', () => ({
+jest.mock('../../src/api/taskAssignments.api', () => ({
 	getUsersForTask: jest.fn(() => [
 		{
 			taskId: 101,
@@ -271,7 +271,7 @@ jest.mock('../src/api/taskAssignments.api', () => ({
 		},
 	]),
 }));
-jest.mock('../src/api/tasks.api', () => ({
+jest.mock('../../src/api/tasks.api', () => ({
 	getTasksByProject: jest.fn(() => [
 		{
 			id: 101,
@@ -323,7 +323,7 @@ jest.mock('../src/api/tasks.api', () => ({
 	moveTask: jest.fn(() => {}),
 	deleteTask: jest.fn(() => {}),
 }));
-jest.mock('../src/api/team.api', () => ({
+jest.mock('../../src/api/team.api', () => ({
 	getProjectsWithUsers: jest.fn(() => [
 		{
 			id: 1,
@@ -356,14 +356,42 @@ jest.mock('../src/api/team.api', () => ({
 	]),
 }));
 
+// Mock problematic modules that cause ES module parsing issues
+jest.mock('@fullcalendar/react', () => ({
+	__esModule: true,
+	default: () => null,
+}));
+jest.mock('@fullcalendar/daygrid', () => ({}));
+jest.mock('@fullcalendar/interaction', () => ({}));
+jest.mock('@fullcalendar/timegrid', () => ({}));
+jest.mock('preact', () => ({
+	h: jest.fn(),
+	Component: jest.fn(),
+}));
+jest.mock('preact/hooks', () => ({}));
+
 import { render, screen } from '@testing-library/react';
+import { BrowserRouter } from 'react-router-dom';
+import { AuthProvider } from '../../src/providers/AuthProvider';
+import { SocketProvider } from '../../src/providers/SocketProvider';
+import { ColorSchemeProvider } from '../../src/providers/colorProvider';
 import '@testing-library/jest-dom';
-import App from '../src/App';
+import App from '../../src/App';
 
 describe('App Smoke Test', () => {
 	it('renders without crashing and shows main content', () => {
-		render(<App />);
-		// Adjust the text below to something always present in your App
-		expect(screen.getByText(/taskflow|projekt|team|login|register/i)).toBeInTheDocument();
+		render(
+			<BrowserRouter>
+				<AuthProvider>
+					<SocketProvider>
+						<ColorSchemeProvider>
+							<App />
+						</ColorSchemeProvider>
+					</SocketProvider>
+				</AuthProvider>
+			</BrowserRouter>
+		);
+		// Check for the login form header "Anmeldung"
+		expect(screen.getByRole('heading', { name: /anmeldung/i })).toBeInTheDocument();
 	});
 });

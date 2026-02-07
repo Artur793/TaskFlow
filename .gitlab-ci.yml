@@ -2,9 +2,11 @@ image: node:18
 
 stages:
   - install
+  - lint
   - migrate
   - build
   - test
+  - smoke
 
 services:
   - name: postgres:16
@@ -22,16 +24,34 @@ variables:
 cache:
   paths:
     - server/node_modules/
+    - client/node_modules/
 
 install_dependencies:
   stage: install
   script:
     - cd server
     - npm ci
+    - cd ../client
+    - npm ci
   artifacts:
     expire_in: 1 hour
     paths:
       - server/node_modules/
+      - client/node_modules/
+
+lint_frontend:
+  stage: lint
+  script:
+    - cd client
+    - npm run lint
+  allow_failure: true
+
+lint_backend:
+  stage: lint
+  script:
+    - cd server
+    - npm run lint
+  allow_failure: true
 
 run_migration:
   stage: migrate
@@ -51,6 +71,16 @@ build_backend:
     paths:
       - server/dist/
 
+build_frontend:
+  stage: build
+  script:
+    - cd client
+    - npm run build
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - client/dist/
+
 test_backend:
   stage: test
   services:
@@ -68,3 +98,35 @@ test_backend:
     - npm run db:migrate
     - npm run test:unit
     - npm run test:integration
+
+test_frontend:
+  stage: test
+  script:
+    - cd client
+    - npm test -- --runInBand
+  allow_failure: true
+
+smoke_test_backend:
+  stage: smoke
+  services:
+    - name: postgres:16
+      alias: db
+  variables:
+    POSTGRES_DB: taskflow_test
+    POSTGRES_USER: taskflow_test_user
+    POSTGRES_PASSWORD: taskflow_test_pass
+    DATABASE_URL: "postgresql://taskflow_test_user:taskflow_test_pass@db:5432/taskflow_test"
+    NODE_ENV: test
+    JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
+  script:
+    - cd server
+    - npm run db:migrate
+    - npm test -- test/smoke.spec.ts
+  allow_failure: true
+
+smoke_test_frontend:
+  stage: smoke
+  script:
+    - cd client
+    - npm test -- test/smoke --runInBand
+  allow_failure: true

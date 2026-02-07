@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useContext  } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 
@@ -6,6 +6,7 @@ import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import timeGridPlugin from "@fullcalendar/timegrid";
+
 /*Css (je nach FullCalendar-version kann der pfad leicht variieren)
 import "@fullcalendar/core/main.css";
 import "@fullcalendar/daygrid/main.css";  wird nicht mehr gebraucht seit fullcalendar version 6*/

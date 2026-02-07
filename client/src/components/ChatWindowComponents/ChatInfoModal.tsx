@@ -199,7 +199,14 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
                     <MemberModal
                         open={!!selectedMember}
                         onClose={() => setSelectedMember(null)}
-                        user={selectedMember}
+                        user={{
+                            userId: selectedMember.id,
+                            firstName: selectedMember.firstName,
+                            lastName: selectedMember.lastName,
+                            email: selectedMember.email,
+                            imageUrl: selectedMember.imageUrl ?? null,
+                            phoneNumber: selectedMember.phoneNumber ?? "",
+                        }}
                     />
                 )}
             </div>

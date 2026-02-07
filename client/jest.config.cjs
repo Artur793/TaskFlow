@@ -7,6 +7,15 @@ module.exports = {
   transform: {
     ...tsJestTransformCfg,
   },
+  transformIgnorePatterns: [
+    '/node_modules/(?!(@fullcalendar|preact|@dnd-kit)/)' 
+  ],
+  moduleNameMapper: {
+    '@fullcalendar/react': '<rootDir>/test/mocks/fullCalendar.js',
+    '@fullcalendar/daygrid': '<rootDir>/test/mocks/fullCalendarPlugin.js',
+    '@fullcalendar/interaction': '<rootDir>/test/mocks/fullCalendarPlugin.js',
+    '@fullcalendar/timegrid': '<rootDir>/test/mocks/fullCalendarPlugin.js',
+  },
   globals: {
     'ts-jest': {
       tsconfig: '<rootDir>/tsconfig.test.json',
