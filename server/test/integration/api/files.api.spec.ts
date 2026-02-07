@@ -77,7 +77,9 @@ describe("Files API (Integration)", () => {
             {} as any, // taskAssignmentController
             {} as any, // projectMembersController
             {} as any, // notificationController
-            fileController
+            fileController,
+            {} as any, // messageController
+            {} as any // conversationController
         );
         app.use(router);
     });

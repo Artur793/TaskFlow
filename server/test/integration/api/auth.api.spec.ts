@@ -29,6 +29,10 @@ import { NotificationService } from "../../../src/services/notification.service"
 import { NotificationRepository } from "../../../src/database/repository/notification.repository";
 import { UserNotificationPreferenceRepository } from "../../../src/database/repository/userNotificationPreference.repository";
 import { FileRepository } from "../../../src/database/repository/file.repository";
+import { MessageRepository } from "../../../src/database/repository/message.repository";
+import { MessageController } from "../../../src/controller/message.controller";
+import { ConversationRepository } from "../../../src/database/repository/conversation.repository";
+import { ConversationController } from "../../../src/controller/conversation.controller";
 import { PasswordHasher } from "../../../src/utils/password-hasher";
 import { Jwt } from "../../../src/utils/jwt";
 import request from "supertest";
@@ -70,6 +74,8 @@ describe("Auth API (Integration)", () => {
             notification: new NotificationRepository(db),
             userNotificationPreference: new UserNotificationPreferenceRepository(db),
             file: new FileRepository(db),
+            message: new MessageRepository(db),
+            conversation: new ConversationRepository(db),
         };
 
         const projectController = new CreateProjectController(repositories.project);
@@ -101,6 +107,8 @@ describe("Auth API (Integration)", () => {
             repositories.userNotificationPreference,
         );
         const fileController = new FileController(repositories.file, repositories.project);
+        const messageController = new MessageController(repositories.message);
+        const conversationController = new ConversationController(repositories.conversation);
 
         const router = createRoutes(
             projectController,
@@ -112,6 +120,8 @@ describe("Auth API (Integration)", () => {
             projectMembersController,
             notificationController,
             fileController,
+            conversationController,
+            messageController,
         );
 
         app.use(router);

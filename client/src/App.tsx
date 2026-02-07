@@ -11,6 +11,7 @@ import LoginPage from "./pages/LoginPage";
 import Team from "./pages/Team";
 import ProfilePage from "./pages/ProfilePage";
 import ProjectCalendarPage from "./pages/ProjectCalendar.tsx";
+import MessagesPage from "./pages/MessagesPage";
 import { NotificationProvider } from "./providers/NotificationProvider";
 
 // 1. Eine Komponente zum Schutz von Routen
@@ -51,7 +52,7 @@ export default function App() {
                 <Route path="/task/:id" element={<Task />} />
                 <Route path="/team" element={<Team />} />
                 <Route path="/profile" element={<ProfilePage />} />
-                {/* <Route path="/team" element={<Team />} /> */}
+                <Route path="/messages" element={<MessagesPage />} /> 
             </Route>
 
             {/* Fallback-Route: Leitet alles andere zur Startseite (wenn eingeloggt) oder Login weiter */}
