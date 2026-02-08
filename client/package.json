@@ -9,7 +9,7 @@
         "lint": "eslint .",
         "preview": "vite preview",
         "format": "prettier --write .",
-        "test": "jest --config jest.config.cjs"
+        "test": "jest --config jest.config.cjs --silent --verbose"
     },
     "dependencies": {
         "@chakra-ui/react": "^3.30.0",
