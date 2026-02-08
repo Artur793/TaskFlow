@@ -5,7 +5,7 @@ import { getZxcvbn } from "../utils/zxcvbn-setup";
 import AuthAlert from "./AuthAlert";
 import { ColorContext } from "../providers/colorContext";
 
-export default function RegisterForm() {
+export default function RegisterForm({ onSuccess }: { onSuccess?: () => void }) {
     const colors = useContext(ColorContext);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -22,6 +22,7 @@ export default function RegisterForm() {
         setError(null);
         actions.clearMessage();
 
+
         if (password !== confirmPassword) {
             setError("Passwörter stimmen nicht überein.");
             return;
@@ -35,7 +36,12 @@ export default function RegisterForm() {
                 phoneNumber: telefonnummer,
                 password: password,
             });
+            // Call success callback to switch back to login
+            if (onSuccess) {
+                onSuccess();
+            }
             // Navigation and success message are handled in AuthProvider
+            
         } catch (err) {
             if (err instanceof Error) {
                 setError(err.message);

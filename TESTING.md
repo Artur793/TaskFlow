@@ -28,6 +28,14 @@ npm test                        # Run all tests
 npm run test:watch              # All tests with watch
 ```
 
+## Frontend Testing (run from `client/` directory)
+
+```bash
+npm test                # Run frontend tests with Jest
+npm test -- --watch    # Run with file watch
+npm test -- --coverage # Run with coverage report
+```
+
 ## Database
 
 | Property              | Value                                                                           |
@@ -128,17 +136,22 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/integration/api/projects.api.spec.ts` - 10 tests 
   - `server/test/integration/api/tasks.api.spec.ts` - 10 tests 
   - `server/test/integration/api/files.api.spec.ts` - 4 tests
+  - `server/test/integration/api/conversations.api.spec.ts` - 20 tests
+  - `server/test/integration/api/messages.api.spec.ts` - 18 tests
   - `server/test/integration/project.repository.spec.ts`
   - `server/test/integration/task.repository.spec.ts`
   - `server/test/integration/user.repository.spec.ts`
+  - `server/test/integration/conversation.repository.spec.ts`
+  - `server/test/integration/message.repository.spec.ts`
   - `server/test/unit/project.repository.spec.ts`
   - `server/test/unit/task.repository.spec.ts`
   - `server/test/unit/user.repository.spec.ts`
+  - `server/test/unit/conversation.repository.spec.ts`
   - `server/test/unit/projectMember.reposity.spec.ts`
   - `server/test/unit/comment.repository.spec.ts`
   - `server/test/unit/taskAssignment.repository.spec.ts`
 
-**Total API Tests**: 30 (Auth: 6, Projects: 10, Tasks: 10, Files: 4)
+**Total API Tests**: 68 (Auth: 6, Projects: 10, Tasks: 10, Files: 4, Conversations: 20, Messages: 18)
 
 - **Test Suites**:
 
@@ -209,6 +222,39 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - DELETE /files/:fileId
     - Delete a file
 
+  **Conversations API** (20 tests)
+  - POST /conversations/direct
+    - Create direct conversation
+    - Find or create existing direct conversation
+  - POST /conversations/group
+    - Create group conversation
+  - GET /conversations
+    - Get user's conversations
+    - Require authentication
+  - GET /conversations/:conversationId/messages
+    - Get messages in conversation
+    - Return messages in chronological order
+    - Include author information
+    - Reject access for non-participants
+  - PATCH /conversations/:id
+    - Update conversation name
+  - DELETE /conversations/:id
+    - Delete conversation
+
+  **Messages API** (18 tests)
+  - POST /messages
+    - Create message in conversation
+    - Reject creation without auth
+    - Require valid conversationId
+  - GET /conversations/:conversationId/messages
+    - Return messages in chronological order
+    - Include author information
+    - Return empty array if no messages exist
+    - Reject request without auth token
+    - Reject access for non-participants
+  - Message Lifecycle
+    - Send and retrieve messages in sequence
+
   **Projects (Integration)**
   - getAllProjects (6 tests)
   - getProjectById (3 tests)
@@ -261,6 +307,36 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - createUser (1 test)
   - updateUser (1 test)
   - deleteUser (1 test)
+
+  **Conversations (Integration)**
+  - createDirectConversation (3 tests)
+  - createGroupConversation (3 tests)
+  - getUserConversations (4 tests)
+  - getConversationById (2 tests)
+  - findExistingDirectConversation (3 tests)
+  - updateConversation (2 tests)
+  - deleteConversation (3 tests)
+  - Edge Cases (5 tests)
+
+  **Conversations (Unit)**
+  - createDirectConversation (1 test)
+  - createGroupConversation (1 test)
+  - getUserConversations (1 test)
+  - getConversationById (1 test)
+  - findExistingDirectConversation (1 test)
+  - updateConversation (1 test)
+  - deleteConversation (1 test)
+
+  **Messages (Integration)**
+  - createMessage (4 tests)
+  - getMessagesByConversationId (7 tests)
+  - isUserParticipant (5 tests)
+  - Message Lifecycle (2 tests)
+
+  **Messages (Unit)**
+  - createMessage (1 test)
+  - getMessagesByConversationId (1 test)
+  - isUserParticipant (1 test)
 
   **Comments (Unit)**
   - getByTaskId (1 test)
@@ -455,4 +531,35 @@ npm test -- --testNamePattern="Auth API"
 
 # Run specific test case
 npm test -- --testNamePattern="should register a new user successfully"
+```
+
+## Frontend Testing
+
+### Frontend Test Configuration
+- **Framework**: Jest with React Testing Library
+- **Configuration**: `client/jest.config.cjs`
+- **Setup**: `client/jest.setup.js`
+
+### Frontend Test Structure
+- Unit tests for components and utilities
+- Integration tests for user interactions
+
+### Running Frontend Tests
+```bash
+cd client
+
+# Run all tests
+npm test
+
+# Run tests in watch mode
+npm test -- --watch
+
+# Run with coverage report
+npm test -- --coverage
+
+# Run specific test file
+npm test -- LoginForm.test.tsx
+
+# Run tests matching a pattern
+npm test -- --testNamePattern="should render"
 ```
