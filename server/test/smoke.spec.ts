@@ -1,9 +1,6 @@
 import { Pool } from "pg";
-import { databaseSchema } from "../src/database/schema";
-import { drizzle } from "drizzle-orm/node-postgres";
 import request from "supertest";
 import { DI, initializeDependencyInjection } from "../src/dependency-injection";
-import { ENV } from "../src/config/env.config";
 
 describe("Backend Smoke Tests", () => {
 	let pool: Pool;
