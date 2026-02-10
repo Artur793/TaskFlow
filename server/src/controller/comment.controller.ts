@@ -4,6 +4,7 @@ import { CommentRepository } from "../database/repository/comment.repository";
 import { TaskRepository } from "../database/repository/task.repository";
 import { createCommentSchema, updateCommentSchema } from "../validation/comment.validation";
 import { emitNotificationEvent } from "../utils/eventEmitter";
+import { DI } from "../dependency-injection"
 
 type TaskWithAssignments = {
     id: number;
@@ -40,6 +41,9 @@ export class CommentController {
 
         const data = createCommentSchema.parse({ ...req.body, taskId });
         const comment = await this.commentRepository.create(data);
+        // socket.io : broadcast neuen kommentare an alle in task-raum
+        const commentWithAuthor = await this.commentRepository.getById(comment.id);
+        DI.server?.io?.to(`task_${taskId}`).emit("new_comment", commentWithAuthor);
 
         const authorId = req.user!.id;
         const authorName = `${req.user!.firstName} ${req.user!.lastName}`;
@@ -76,6 +80,9 @@ export class CommentController {
         });
 
         const reply = await this.commentRepository.create(data);
+        //  SOCKET.IO: Broadcast neue Reply an alle im Task-Raum
+        const replyWithAuthor = await this.commentRepository.getById(reply.id);
+        DI.server?.io?.to(`task_${parent.taskId}`).emit("new_reply", replyWithAuthor);
 
         const task = await this.taskRepository.getTaskById(parent.taskId, true);
         if (task && req.user) {
@@ -118,6 +125,9 @@ export class CommentController {
         const data = updateCommentSchema.parse(req.body);
         const updated = await this.commentRepository.update(id, data);
 
+        //  SOCKET.IO: Broadcast Update an alle im Task-Raum
+        const updatedWithAuthor = await this.commentRepository.getById(id);
+        DI.server?.io?.to(`task_${existing.taskId}`).emit("comment_updated", updatedWithAuthor);
         res.send(updated);
     }
 
@@ -140,7 +150,10 @@ export class CommentController {
             res.status(403).json({ errors: ["Not Allowed"] });
             return;
         }
+        const taskId = existing.taskId;
         await this.commentRepository.delete(id);
+        //  SOCKET.IO: Broadcast Löschung an alle im Task-Raum
+        DI.server?.io?.to(`task_${taskId}`).emit("comment_deleted", { id });
         res.status(204).send();
     }
 }
