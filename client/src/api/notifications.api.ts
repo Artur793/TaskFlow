@@ -39,6 +39,12 @@ export function markNotificationAsRead(id: number) {
     return apiFetch<Notification>(`/notifications/${id}/read`, { method: "PATCH" });
 }
 
+export function markEntityNotificationsAsRead(id: number) {
+    return apiFetch<{ updated: Notification[] }>(`/notifications/${id}/read-all-entity`, {
+        method: "PATCH",
+    });
+}
+
 export function markAllNotificationsAsRead() {
     return apiFetch<{ success: boolean }>("/notifications/read-all", {
         method: "PATCH",
