@@ -32,6 +32,58 @@ function statusColor(status: string) {
     }
 }
 
+// erzeugt eine .ics(icalender) Datei : standardisiertes Format für Kalendareinträge
+// basierend auf den projektdaten und löst den Download aus . Dies ermöglicht den Import der Tasks in Google Calendar
+
+function generateICS (project: Project) {
+    //falls keine TAsks vorhanden sind , nutzen wir ein leeres Array
+    const tasks = project.tasks ?? [];
+    /**
+     * Der Header: Jede ICS-Datei muss mit BEGIN:VCALENDAR starten.
+     * VERSION:2.0 ist der aktuelle Standard.
+     * PRODID ist eine eindeutige Kennung für deine App.
+     */
+    let icsContent = "BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//TaskFlow//ProjectCalendar//DE\n";
+    tasks.forEach(task => {
+        // FullCalendar/DB nutzt oft YYYY-MM-DD. ICS benötigt YYYYMMDD ohne Bindestriche.
+        const start = task.startDate.replace(/-/g, "");
+        /**
+         * BEGIN:VEVENT markiert den Start eines einzelnen Kalendereintrags.
+         * UID: Eine absolut eindeutige ID (wichtig, damit Kalender-Apps Einträge nicht doppelt anlegen).
+         * DTSTAMP: Zeitstempel der Erstellung im UTC-Format (benötigt für das Protokoll).
+         * DTSTART;VALUE=DATE: Definiert ein ganztägiges Ereignis (ohne Uhrzeit).
+         * DTEND: Das Enddatum. Wichtig: Bei ganztägigen Events ist das Enddatum exklusiv (daher +1 Tag).
+         */
+        icsContent += "BEGIN:VEVENT\n";
+        icsContent += `UID:${task.id}@yourapp.com\n`;
+        icsContent += `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").split(".")[0]}Z\n`;
+        icsContent += `DTSTART;VALUE=DATE:${start}\n`;
+        icsContent += `DTEND;VALUE=DATE:${addOneday(task.dueDate).replace(/-/g, "")}\n`;
+        icsContent += `SUMMARY:${task.title}\n`; // Der Titel des Kalendereintrags
+        icsContent += `DESCRIPTION:Status: ${task.status} | Priorität: ${task.priority}\n`; // Details im Notizfeld
+        icsContent += "END:VEVENT\n";
+    })
+    // Jede ICS-Datei muss korrekt mit END:VCALENDAR geschlossen werden
+    icsContent += "END:VCALENDAR";
+    /**
+     * Browser-Download-Prozess:
+     * 1. Blob: Erstellt ein "Binary Large Object" aus dem Text-String mit dem korrekten MIME-Type.
+     * 2. URL: Erzeugt eine temporäre interne Browser-URL für diesen Blob.
+     * 3. Link-Element: Erstellt ein unsichtbares <a> Element, setzt das 'download' Attribut
+     * (bestimmt den Dateinamen) und klickt es virtuell an.
+     * 4. Cleanup: Entfernt das Element und gibt den Speicher wieder frei.
+     */
+    const blob = new Blob([icsContent], { type: "text/calendar;charset=utf-8" });
+    const link = document.createElement("a");
+    link.href = window.URL.createObjectURL(blob);
+    link.setAttribute("download", `Projekt_${project.title}.ics`);
+
+    document.body.appendChild(link);
+    link.click(); // Simuliert den Klick zum Download
+    document.body.removeChild(link); // Entfernt das temporäre Element
+    window.URL.revokeObjectURL(link.href); // Speicherbereinigung
+}
+
 export default function ProjectCalendarPage() {
     const { id } = useParams<{ id: string }>(); // Url parameter auslesen
     const projectId = Number(id); // string to number
@@ -102,17 +154,29 @@ export default function ProjectCalendarPage() {
                         Task werden von Start bis Fälligkeitsdatum angezeigt
                     </p>
                 </div>
-
-                <button
-                    onClick={() => navigate(-1)}
-                    className="flex items-center gap-2 text-sm transition-colors mb-3 cursor-pointer"
-                    style={{ color: colors.primary }}
-                    onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
-                    onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                <div className="flex items-center gap-6">
+                    <button
+                        onClick={() => generateICS(project)}
+                        className="px-4 py-2  text-white rounded-md text-sm font-medium transition-all shadow-sm"
+                        style={{ backgroundColor: colors.primary }}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                     >
-                    <ArrowLeft size={16} />
-                    Zurück
-                </button>
+                        In Kalendar exportieren (.ics)
+                    </button>
+
+                    <button
+                        onClick={() => navigate(-1)}
+                        className="flex items-center gap-2 text-sm transition-colors mb-3 cursor-pointer"
+                        style={{color: colors.primary}}
+                        onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
+                        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                    >
+                        <ArrowLeft size={16}/>
+                        Zurück
+                    </button>
+                </div>
+
             </div>
 
             {/*kalendar-container*/}
