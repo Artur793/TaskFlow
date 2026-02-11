@@ -189,7 +189,7 @@ export default function ProjectCalendarPage() {
                     headerToolbar={{
                         left: "prev,next today",
                         center: "title",
-                        right: "dayGridMonth,timeGridWeek,timeGridDay",
+                        right: "dayGridMonth", // ,timeGridWeek,timeGridDay hinzufügen für day und week ansicht.
                     }}
                     // Klick auf ein Event -> zur Task-Detailseite navigieren
                     eventClick={(info) => {
