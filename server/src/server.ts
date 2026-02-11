@@ -68,6 +68,19 @@ export class Server {
                     socket.emit("error", { message: "Nachricht konnte nicht gesendet werden." });
                 }
             });
+            //task-raum beitreten (wenn user eine Task-seite öffnet)
+            socket.on("join_task", (taskId: number) => {
+                const roomName = `task_${taskId}`;
+                socket.join(roomName);
+                console.log(`Socket ${socket.id} joined ${roomName}`);
+            });
+
+            // Task-Raum  verlassen
+            socket.on("leave_task", (taskId: number) => {
+                const roomName = `task_${taskId}`;
+                socket.leave(roomName);
+                console.log(`Socket ${socket.id} left ${roomName}`);
+            })
 
             // Disconnect
             socket.on("disconnect", () => {
