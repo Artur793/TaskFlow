@@ -11,6 +11,7 @@ import { FileRepository } from "./database/repository/file.repository";
 import { ConversationRepository } from "./database/repository/conversation.repository";
 import { MessageRepository } from "./database/repository/message.repository";
 
+
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
 import { UserController } from "./controller/user.controller";
@@ -30,6 +31,7 @@ import { ENV, EnvType } from "./config/env.config";
 import { PasswordHasher } from "./utils/password-hasher";
 import { Jwt } from "./utils/jwt";
 import { NotificationService } from "./services/notification.service";
+import { EmailService } from "./services/email.service";
 import { setupNotificationListeners } from "./listeners/notificationListeners";
 
 export const DI = {} as {
@@ -98,10 +100,14 @@ export function initializeDependencyInjection() {
         message: new MessageRepository(DI.db),
     };
 
+    const emailService = new EmailService();
+
     DI.services = {
         notification: new NotificationService(
             DI.repositories.notification,
             DI.repositories.userNotificationPreference,
+            emailService,
+            DI.repositories.user,
         ),
     };
 
