@@ -5,7 +5,9 @@ import { UserNotificationPreferenceRepository } from "../database/repository/use
 
 export type NotificationType =
     | "project_add"
+    | "project_remove"
     | "task_assign"
+    | "task_unassign"
     | "task_comment"
     | "task_due_7days"
     | "task_due_2days";
@@ -35,21 +37,6 @@ export class NotificationService {
         const prefField = this.mapTypeToPreferenceField(input.type);
         if (!prefs[prefField]) {
             return null;
-        }
-
-        // NOTE: We only create one notification per user + type + related entity.
-        // This means e.g. only one task_comment notification per user per task,
-        // to reduce noise even if many comments are written on the same task.
-        if (input.relatedEntityId != null) {
-            const exists = await this.notificationRepo.existsForEntityAndType({
-                userId: input.userId,
-                type: input.type,
-                relatedEntityId: input.relatedEntityId,
-            });
-
-            if (exists) {
-                return null;
-            }
         }
 
         const notification = await this.notificationRepo.create({
@@ -121,8 +108,10 @@ export class NotificationService {
     private mapTypeToPreferenceField(type: NotificationType): keyof UserNotificationPreference {
         switch (type) {
             case "project_add":
+            case "project_remove":
                 return "notifyOnProjectAdd";
             case "task_assign":
+            case "task_unassign":
                 return "notifyOnTaskAssign";
             case "task_comment":
                 return "notifyOnTaskComment";
