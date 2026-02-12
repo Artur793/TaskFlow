@@ -2,6 +2,8 @@ import type { Notification } from "../database/schema/notifications.schema";
 import { type UserNotificationPreference } from "../database/schema/userNotificationPreferences.schema";
 import { NotificationRepository } from "../database/repository/notification.repository";
 import { UserNotificationPreferenceRepository } from "../database/repository/userNotificationPreference.repository";
+import { EmailService } from "./email.service";
+import { UserRepository } from "../database/repository/user.repository";
 
 export type NotificationType =
     | "project_add"
@@ -23,6 +25,8 @@ export class NotificationService {
     constructor(
         private readonly notificationRepo: NotificationRepository,
         private readonly prefRepo: UserNotificationPreferenceRepository,
+        private readonly emailService: EmailService,
+        private readonly userRepo: UserRepository 
     ) {}
 
     async createNotification(input: CreateNotificationInput): Promise<Notification | null> {
@@ -60,6 +64,21 @@ export class NotificationService {
             relatedEntityType: input.relatedEntityType,
             relatedEntityId: input.relatedEntityId ?? null,
         });
+
+        // Send email if enabled
+        if (prefs.emailNotificationsEnabled) {
+            const user = await this.userRepo.getUserById(input.userId);
+            
+            if (user && user.email) {
+                await this.emailService.sendNotificationEmail(
+                    user.email,
+                    `TaskFlow: ${input.title}`,
+                    input.content,
+                    user.firstName,
+                    user.lastName
+                );
+            }
+        }
 
         return notification;
     }
