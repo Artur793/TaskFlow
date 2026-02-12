@@ -117,21 +117,31 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                                         n.isRead ? "" : "font-medium"
                                     }`}
                                     style={{
-                                        color: n.isRead ? colors.disabledText : colors.contentText,
+                                        backgroundColor: n.isRead ? colors.cardBg : colors.sidebarHoverBg,
+                                        color: n.isRead ? colors.contentText : "#ffffff",
                                         borderColor: colors.border,
                                     }}
                                     onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = colors.hover;
+                                        e.currentTarget.style.backgroundColor = n.isRead
+                                            ? colors.cardHoverBg
+                                            : colors.sidebarHoverBg;
                                     }}
                                     onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = colors.transparent;
+                                        e.currentTarget.style.backgroundColor = n.isRead
+                                            ? colors.cardBg
+                                            : colors.sidebarHoverBg;
                                     }}
                                     onClick={() => void handleNotificationClick(n)}
                                 >
-                                    <div className="font-medium">{n.title}</div>
+                                    <div
+                                        className="font-medium"
+                                        style={{color: n.isRead ? colors.contentText : "#ffffff"}}
+                                    >
+                                        {n.title}
+                                    </div>
                                     <div
                                         className="text-xs mt-1"
-                                        style={{ color: colors.disabledText }}
+                                        style={{color: colors.disabledText}}
                                     >
                                         {formatDistanceToNow(new Date(n.createdAt), {
                                             addSuffix: true,
@@ -140,7 +150,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                                     </div>
                                     <div
                                         className="text-xs line-clamp-2 mt-1"
-                                        style={{ color: colors.disabledText }}
+                                        style={{color: colors.disabledText}}
                                     >
                                         {n.content}
                                     </div>
@@ -158,7 +168,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                         <button
                             type="button"
                             className="text-xs font-medium hover:underline"
-                            style={{ color: colors.primary }}
+                            style={{color: colors.primary}}
                             onClick={() => {
                                 setOpen(false);
                                 navigate("/notifications");

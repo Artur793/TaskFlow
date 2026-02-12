@@ -144,79 +144,6 @@ export default function NotificationsPage() {
                 </button>
             </div>
 
-            {/* Notifications list */}
-            <section>
-                {isLoading && sortedNotifications.length === 0 ? (
-                    <p className="text-sm" style={{ color: colors.disabledText }}>
-                        Lädt Benachrichtigungen...
-                    </p>
-                ) : visibleNotifications.length === 0 ? (
-                    <p className="text-sm" style={{ color: colors.disabledText }}>
-                        Keine Benachrichtigungen vorhanden.
-                    </p>
-                ) : (
-                    <div className="space-y-2">
-                        {visibleNotifications.map((n) => (
-                            <button
-                                key={n.id}
-                                type="button"
-                                onClick={() => void handleNotificationClick(n)}
-                                className={`w-full text-left rounded-md border px-4 py-3 transition-all ${
-                                    n.isRead ? "" : "font-medium"
-                                }`}
-                                style={{
-                                    backgroundColor: n.isRead
-                                        ? colors.cardBg
-                                        : colors.sidebarHoverBg,
-                                    borderColor: colors.border,
-                                    color: colors.contentText,
-                                }}
-                            >
-                                <div className="flex items-center justify-between gap-2">
-                                    <span>{n.title}</span>
-                                    <span
-                                        className="text-xs"
-                                        style={{ color: colors.disabledText }}
-                                    >
-                                        {formatDistanceToNow(new Date(n.createdAt), {
-                                            addSuffix: true,
-                                            locale: de,
-                                        })}
-                                    </span>
-                                </div>
-                                {n.content && (
-                                    <p
-                                        className="mt-1 text-sm line-clamp-2"
-                                        style={{ color: colors.disabledText }}
-                                    >
-                                        {n.content}
-                                    </p>
-                                )}
-                            </button>
-                        ))}
-
-                        {hasMore && (
-                            <div className="mt-2">
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        setVisibleCount((prev) => prev + PAGE_SIZE)
-                                    }
-                                    className="rounded-md px-3 py-2 text-sm font-medium border transition-colors"
-                                    style={{
-                                        backgroundColor: colors.primary,
-                                        color: colors.buttonText,
-                                        borderColor: colors.border,
-                                    }}
-                                >
-                                    Mehr laden
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                )}
-            </section>
-
             {/* Preferences */}
             <section className="mt-8">
                 <h2 className="text-xl font-semibold mb-4">Benachrichtigungseinstellungen</h2>
@@ -330,6 +257,84 @@ export default function NotificationsPage() {
                     <p className="text-sm" style={{ color: colors.disabledText }}>
                         Lädt Einstellungen...
                     </p>
+                )}
+            </section>
+
+            {/* Notifications list */}
+            <section>
+                {isLoading && sortedNotifications.length === 0 ? (
+                    <p className="text-sm" style={{ color: colors.disabledText }}>
+                        Lädt Benachrichtigungen...
+                    </p>
+                ) : visibleNotifications.length === 0 ? (
+                    <p className="text-sm" style={{ color: colors.disabledText }}>
+                        Keine Benachrichtigungen vorhanden.
+                    </p>
+                ) : (
+                    <div className="space-y-0">
+                        {visibleNotifications.map((n) => (
+                            <button
+                                key={n.id}
+                                type="button"
+                                onClick={() => void handleNotificationClick(n)}
+                                className={`w-full text-left rounded-md border px-2 py-1 transition-all ${
+                                    n.isRead ? "" : "font-medium"
+                                }`}
+                                style={{
+                                    backgroundColor: n.isRead
+                                        ? colors.cardBg
+                                        : colors.sidebarHoverBg,
+                                    borderColor: colors.border,
+                                    color: colors.contentText,
+                                }}
+                            >
+                                <div className="flex items-center justify-between gap-2">
+                                    <span
+                                        style={{color: n.isRead ? colors.contentText : "#ffffff"}}
+                                    >
+                                        {n.title}
+                                    </span>
+
+                                    <span
+                                        className="text-xs"
+                                        style={{color: colors.disabledText}}
+                                    >
+                                        {formatDistanceToNow(new Date(n.createdAt), {
+                                            addSuffix: true,
+                                            locale: de,
+                                        })}
+                                    </span>
+                                </div>
+                                {n.content && (
+                                    <p
+                                        className="text-sm line-clamp-2"
+                                        style={{ color: colors.disabledText }}
+                                    >
+                                        {n.content}
+                                    </p>
+                                )}
+                            </button>
+                        ))}
+
+                        {hasMore && (
+                            <div className="mt-2">
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        setVisibleCount((prev) => prev + PAGE_SIZE)
+                                    }
+                                    className="rounded-md px-3 py-2 text-sm font-medium border transition-colors"
+                                    style={{
+                                        backgroundColor: colors.primary,
+                                        color: colors.buttonText,
+                                        borderColor: colors.border,
+                                    }}
+                                >
+                                    Mehr laden
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 )}
             </section>
         </div>
