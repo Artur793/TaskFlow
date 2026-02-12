@@ -26,6 +26,7 @@ import { getUsersForProject } from "../api/projects.api.ts";
 import { type User } from "../providers/AuthProvider.tsx";
 import AssignUserModal from "../components/AssignUserModal";
 import DeleteTaskButton from "../components/DeleteTaskButton";
+import { useSocket } from "../providers/SocketContext.ts";
 
 export default function TaskPage() {
     const { id } = useParams<{ id: string }>();
@@ -33,7 +34,8 @@ export default function TaskPage() {
     const taskId = Number(id);
     const { user } = useAuth();
     const colors = useContext(ColorContext);
-
+    // socket nutzen
+    const {socket , isConnected} = useSocket();
     // Core data
     const [task, setTask] = useState<Task | null>(null);
     const [project, setProject] = useState<Project | null>(null);
@@ -270,14 +272,25 @@ export default function TaskPage() {
                                     onSubmit={async (e) => {
                                         e.preventDefault();
                                         if (!replyText.trim() || !user) return;
-                                        const reply = await createComment(taskId, {
-                                            content: replyText.trim(),
-                                            authorUserId: user.id,
-                                            parentCommentId: c.id,
-                                        });
-                                        setComments((prev) => [...prev, reply]);
-                                        setReplyText("");
-                                        setReplyTo(null);
+
+                                        try {
+
+                                            const reply = await createComment(taskId, {
+                                                content: replyText.trim(),
+                                                authorUserId: user.id,
+                                                parentCommentId: c.id,
+                                            });
+                                            setComments((prev) => {
+                                                const exists = prev.some((existing) => existing.id === reply.id);
+                                                if(exists) return prev;
+                                                return [...prev, reply];
+                                            });
+                                            setReplyText("");
+                                            setReplyTo(null);
+                                        } catch (error) {
+                                            console.error("Reply failed : ", error);
+                                            alert("Antwort konnte nicht gesendet werden.");
+                                        }
                                     }}
                                 >
                                     <textarea
@@ -370,6 +383,54 @@ export default function TaskPage() {
         }
         loadData();
     }, [taskId]);
+
+    // Der obiger Effekt lädt die Daten einmalig beim Start
+    // Dieser neue Effekt hält die Daten aktuell:
+    useEffect(() => {
+        if (!socket || !isConnected || !taskId) return;
+
+        // 1. Raum beitreten (wie in server.ts definiert)
+        socket.emit("join_task", taskId);
+
+        // 2. Handler für neue Kommentare/Antworten
+        const handleNewComment = (comment: Comment) => {
+            setComments((prev) => {
+                // Verhindert doppelte Einträge, falls die API-Antwort schneller war
+                if (prev.some((c) => c.id === comment.id)) return prev;
+                return [...prev, comment];
+            });
+        };
+
+        // 3. Handler für Updates
+        const handleUpdateComment = (updated: Comment) => {
+            setComments((prev) =>
+                prev.map((c) => (c.id === updated.id ? updated : c))
+            );
+        };
+
+        // 4. Handler für Löschungen
+        const handleDeleteComment = ({ id }: { id: number }) => {
+            setComments((prev) => removeCommentWithReplies(prev, id));
+        };
+
+        // Listener aktivieren
+        socket.on("new_comment", handleNewComment);
+        socket.on("new_reply", handleNewComment);
+        socket.on("comment_updated", handleUpdateComment);
+        socket.on("comment_deleted", handleDeleteComment);
+
+        // Cleanup: Beim Verlassen der Seite oder Task-Wechsel
+        // entfernen die Zuhörer für die Ereignisse new_comment ...
+        return () => {
+            socket.emit("leave_task", taskId);
+            socket.off("new_comment", handleNewComment);
+            socket.off("new_reply", handleNewComment);
+            socket.off("comment_updated", handleUpdateComment);
+            socket.off("comment_deleted", handleDeleteComment);
+        };
+    }, [socket, isConnected, taskId]);
+
+
 
     /* -------------------- Assignment & Comment Handlers -------------------- */
     async function handleAssignUser(userId: number) {
@@ -498,7 +559,13 @@ export default function TaskPage() {
                 content: newComment.trim(),
                 authorUserId: user.id,
             });
-            setComments((prev) => [...prev, created]);
+            // Erst prüfen , ob der kommnetar schon existiert , weil kommentar gleichzeitig von socket und Api kommt
+            setComments((prev) => {
+                const exists = prev.some((c) => c.id === created.id);
+                if (exists) return prev; // Falls der socket listener schneller war
+                return [...prev, created];
+            });
+
             setNewComment("");
         } catch (e) {
             console.error(e);
