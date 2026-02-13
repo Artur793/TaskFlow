@@ -1,5 +1,6 @@
 describe('Projects Page E2E Test', () => {
   beforeEach(() => {
+    // Set up auth session first with caching
     cy.session('projects-auth', () => {
       cy.visit('/auth/login');
       cy.get('button').contains(/Registrieren/i, { timeout: 10000 }).should('be.visible').click({ force: true });
@@ -12,13 +13,13 @@ describe('Projects Page E2E Test', () => {
       cy.get('#confirmPassword').type('password', { force: true });
       cy.get('button').contains(/Registrieren/i).click({ force: true });
       cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 10000 }).should('be.visible');
-      // Now login with the registered credentials
       cy.get('input[type="email"]').type('test@example.com', { force: true });
       cy.get('input[type="password"]').type('password', { force: true });
       cy.get('button').contains(/Einloggen/i).click({ force: true });
-      // Wait for successful login
       cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
-    });
+    }, { cacheAcrossSpecs: true });
+
+    // Navigate to projects page
     cy.visit('/projects');
   });
 
@@ -58,7 +59,7 @@ describe('Projects Page E2E Test', () => {
     cy.get('h1, h2, h3').should('have.length.greaterThan', 0);
   });
 
-  it('should create a project, verify and delete if from the list', () => {
+  it('should create a project, verify and delete it from the list', () => {
     const projectName = `DeleteTest${Date.now()}`;
     const today = new Date();
     const tomorrow = new Date(today);
@@ -99,5 +100,10 @@ describe('Projects Page E2E Test', () => {
         throw error;
       }
     });
+  });
+
+  after(() => { 
+    // Clear all sessions after tests complete
+    Cypress.session.clearAllSavedSessions();
   });
 });

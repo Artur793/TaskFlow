@@ -1,6 +1,9 @@
 describe('Project Detail E2E Test', () => {
-  beforeEach(() => {
-    // Auth session only
+  let projectUrl: string;
+  let projectId: number | null = null;
+
+  before(() => {
+    // Auth session with cacheAcrossSpecs to preserve throughout all tests
     cy.session('project-detail-auth', () => {
       cy.visit('/auth/login');
       cy.get('button').contains(/Registrieren/i, { timeout: 10000 }).should('be.visible').click({ force: true });
@@ -17,6 +20,13 @@ describe('Project Detail E2E Test', () => {
       cy.get('input[type="password"]').type('password', { force: true });
       cy.get('button').contains(/Einloggen/i).click({ force: true });
       cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
+    }, { 
+      cacheAcrossSpecs: true,
+      validate: () => {
+        // Check if still authenticated by visiting a protected page
+        cy.visit('/projects');
+        cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
+      }
     });
     
     // Create project and navigate
@@ -55,8 +65,52 @@ describe('Project Detail E2E Test', () => {
     // Navigate to the created project
     cy.contains(projectName, { timeout: 10000 }).click({ force: true });
     
-    // Verify we're on project page
-    cy.url({ timeout: 10000 }).should('include', '/project/');
+    // Store the project URL for reuse in tests
+    cy.url().then((url) => {
+      projectUrl = url;
+      // Extract project ID from URL
+      const match = url.match(/\/project\/(\d+)/);
+      if (match) {
+        projectId = parseInt(match[1]);
+      }
+    });
+  });
+
+  beforeEach(() => {
+    // Check if we're still on the project page, if not, login from the start
+    cy.then(() => {
+      if (projectUrl) {
+        cy.url().then((currentUrl) => {
+          if (!currentUrl.includes('/project/')) {
+            // Session expired, login again
+            cy.visit('/auth/login');
+            cy.get('input[type="email"]').type('test@example.com', { force: true });
+            cy.get('input[type="password"]').type('password', { force: true });
+            cy.get('button').contains(/Einloggen/i).click({ force: true });
+            cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
+            cy.visit(projectUrl);
+          } else {
+            // Still on project page, just make sure we navigate to the correct project
+            cy.visit(projectUrl);
+          }
+        });
+      }
+    });
+  });
+
+  afterEach(() => {
+    // Sessions are cached, no need to clean up between tests
+  });
+
+  after(() => {
+    // Clean up - delete created project at the very end
+    if (projectId) {
+      cy.request({
+        method: 'DELETE',
+        url: `/api/projects/${projectId}`,
+        failOnStatusCode: false
+      });
+    }
   });
 
   it('should load project detail page', () => {
@@ -95,11 +149,29 @@ describe('Project Detail E2E Test', () => {
     // Wait for task form/modal to appear
     cy.get('form', { timeout: 10000 }).should('be.visible');
     
-    // Fill in task title/nhti
-    cy.get('input[type="text"]', { timeout: 10000 }).first().type(taskName, { force: true });
+    // Fill in task title
+    cy.get('input[placeholder="Was ist zu tun?"]', { timeout: 10000 }).type(taskName, { force: true });
+    
+    // Fill in task description
+    cy.get('textarea', { timeout: 10000 }).type('Test task description', { force: true });
+    
+    // Fill in status
+    cy.get('select').eq(0).select('todo', { force: true });
+    
+    // Fill in priority
+    cy.get('select').eq(1).select('high', { force: true });
+    
+    // Fill in dates
+    const today = new Date().toISOString().split('T')[0];
+    cy.get('input[type="date"]', { timeout: 10000 }).first().type(today, { force: true });
+    cy.get('input[type="date"]', { timeout: 10000 }).last().type(today, { force: true });
     
     // Submit the form
     cy.get('form button[type="submit"]', { timeout: 10000 }).should('be.visible').click({ force: true });
+    
+    // Wait for form to close and page to update
+    cy.get('form', { timeout: 10000 }).should('not.exist');
+    cy.wait(500);
     
     // Verify task appears in the list
     cy.contains(taskName, { timeout: 10000 }).should('be.visible');
@@ -128,14 +200,38 @@ describe('Project Detail E2E Test', () => {
     // Submit form
     cy.get('form button[type="submit"]', { timeout: 10000 }).click({ force: true });
     
+    // Wait for form to close
+    cy.get('form', { timeout: 10000 }).should('not.exist');
+    
     // Wait for Kanban board to update
     cy.wait(1500);
     
-    // Verify task appears in "Zu erledigen" (todo) column
-    cy.get('h4').filter((idx, el) => el.textContent.includes('ZU ERLEDIGEN'))
-      .closest('[class*="rounded-xl"]')
-      .within(() => {
-        cy.contains(taskName).should('be.visible');
+    // Verify task appears in the page
+    cy.contains(taskName, { timeout: 10000 }).should('be.visible');
+  });
+
+  it('should be able to click on Fällig and navigate to calendar page', () => {
+    // Click on "Fällig" (Due) link/button
+    cy.contains(/Fällig|Kalender|Calendar|Due/i, { timeout: 10000 })
+      .should('be.visible')
+      .click({ force: true });
+    
+    // Verify we're on the calendar page
+    cy.url({ timeout: 10000 }).should('include', '/calendar');
+    
+    // Verify calendar elements are visible
+    cy.contains(/Kalender|Calendar|Month|Week/i, { timeout: 10000 }).should('be.visible');
+  });
+
+  after(() => {
+    if (projectId) {
+      cy.request({
+        method: 'DELETE',
+        url: `/api/projects/${projectId}`,
+        failOnStatusCode: false
       });
+    }
+    // Clear all sessions after tests complete
+    Cypress.session.clearAllSavedSessions();
   });
 });

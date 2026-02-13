@@ -98,6 +98,7 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
                         to={`/task/${task.id}`}
                         className="text-indigo-600 hover:text-indigo-800 font-medium"
                         onPointerDown={(e) => e.stopPropagation()}
+                        data-testid={`task-details-link-${task.id}`}
                     >
                         Details
                     </Link>

@@ -11,6 +11,15 @@ import '@4tw/cypress-drag-drop';
 // https://on.cypress.io/custom-commands
 // ***********************************************
 
+declare global {
+  // eslint-disable-next-line @typescript-eslint/no-namespace
+  namespace Cypress {
+    interface Chainable {
+      login(): void;
+    }
+  }
+}
+
 // Login command for authenticated tests using session
 Cypress.Commands.add('login', () => {
   cy.session('login-session', () => {
@@ -21,12 +30,6 @@ Cypress.Commands.add('login', () => {
     cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
   });
 });
-
-declare global {
-  interface Chainable<Subject = any> {
-    login(): Chainable<void>;
-  }
-}
 
 export {};
 

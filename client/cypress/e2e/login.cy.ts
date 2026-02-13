@@ -24,7 +24,7 @@ describe('Login E2E Test', () => {
       cy.get('input[type="password"]').type('password', { force: true });
       cy.get('button').contains(/Anmelden|Sign In|Login|Einloggen/i, { timeout: 10000 }).click({ force: true });
       cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
-    });
+    }, { cacheAcrossSpecs: true });
     // Visit login page after session is established
     cy.visit('/auth/login');
     // Wait for login form to load
@@ -66,5 +66,10 @@ describe('Login E2E Test', () => {
     cy.get('button').contains(/Anmelden|Sign In|Login|Einloggen/i).click({ force: true });
     // Should either succeed (redirect away) or show error message
     cy.get('form, [class*="error"], [class*="alert"]', { timeout: 10000 }).should('exist');
+  });
+
+  after(() => {
+    // Clear all sessions after tests complete
+    Cypress.session.clearAllSavedSessions();
   });
 });

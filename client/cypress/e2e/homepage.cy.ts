@@ -18,7 +18,7 @@ describe('HomePage E2E Test', () => {
       cy.get('button').contains(/Einloggen/i).click({ force: true });
       // Wait for successful login
       cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
-    });
+    }, { cacheAcrossSpecs: true });
     cy.visit('/');
   });
 
@@ -55,5 +55,10 @@ describe('HomePage E2E Test', () => {
     cy.contains('a', /Team/i).click();
     cy.url().should('include', '/team');
     cy.contains(/Team/i).should('be.visible');
+  });
+
+  after(() => {
+    // Clear all sessions after tests complete
+    Cypress.session.clearAllSavedSessions();
   });
 });
