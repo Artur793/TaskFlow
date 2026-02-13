@@ -5,7 +5,11 @@ import { getZxcvbn } from "../utils/zxcvbn-setup";
 import AuthAlert from "./AuthAlert";
 import { ColorContext } from "../providers/colorContext";
 
-export default function RegisterForm() {
+interface RegisterFormProps {
+    onSuccess: () => void;
+}
+
+export default function RegisterForm({ onSuccess }: RegisterFormProps) {
     const colors = useContext(ColorContext);
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
@@ -35,7 +39,9 @@ export default function RegisterForm() {
                 phoneNumber: telefonnummer,
                 password: password,
             });
-            // Navigation and success message are handled in AuthProvider
+
+            onSuccess();
+            
         } catch (err) {
             if (err instanceof Error) {
                 setError(err.message);
