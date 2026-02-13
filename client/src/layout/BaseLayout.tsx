@@ -151,12 +151,44 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     })}
                 </nav>
 
-                {/* User */}
+                {/* User-Bereich */}
                 <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
-                    <div className="flex flex-row justify-between">
+                    {/* Benachrichtigungs-Zeile */}
+                    <div className="group flex items-center rounded-md px-3 py-2 mb-2 cursor-default transition-all duration-300 ease-in-out">
+                        <div 
+                            className="shrink-0 flex items-center justify-center w-5 h-5 transition-all duration-300"
+                            style={{
+                                transform: isOpen ? "translateX(0)" : "translateX(-1px)",
+                                transition: "transform 300ms ease-in-out",
+                            }}
+                        >
+                            <NotificationBell
+                                hoverBg={colors.sidebarHoverBg}
+                                transparent={colors.transparent}
+                                textColor={colors.sidebarText}
+                            />
+                        </div>
+
+                        <div
+                            className="overflow-hidden transition-all duration-300 text-sm whitespace-nowrap"
+                            style={{
+                                marginLeft: isOpen ? "12px" : "0",
+                                width: isOpen ? "auto" : "0",
+                                opacity: isOpen ? 1 : 0,
+                                transition: "all 300ms ease-in-out",
+                                transitionDelay: isOpen ? "150ms" : "0ms",
+                                color: colors.sidebarText
+                            }}
+                        >
+                            Benachrichtigungen
+                        </div>
+                    </div>
+
+                    {/* User-Profile-Zeile */}
+                    <div className="flex flex-col gap-2">
                         <button
                             onClick={() => navigate("/profile")}
-                            className="group flex w-full items-center rounded-md p-2 cursor-pointer duration-300 transition-all"
+                            className="group flex flex-1 items-center rounded-md p-2 cursor-pointer duration-300 transition-all"
                             style={{ transition: "all 300ms ease-in-out" }}
                             onMouseEnter={(e) =>
                                 (e.currentTarget.style.backgroundColor = colors.sidebarHoverBg)
@@ -188,7 +220,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             )}
 
                             <div
-                                className="text-left max-w-35 overflow-hidden"
+                                className="text-left max-w-30 overflow-hidden"
                                 style={{
                                     marginLeft: isOpen ? "12px" : "0",
                                     width: isOpen ? "auto" : "0",
@@ -210,29 +242,14 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                     Profil anzeigen
                                 </p>
                             </div>
-                            {/* Small bell next to profile */}
                         </button>
-                        <div
-                            className="flex items-center overflow-hidden transition-all duration-300"
-                            style={{
-                                width: isOpen ? "auto" : "0",
-                                opacity: isOpen ? 1 : 0,
-                                transition: "all 300ms ease-in-out",
-                                transitionDelay: isOpen ? "150ms" : "0ms",
-                            }}
-                        >
-                            <NotificationBell
-                                hoverBg={colors.sidebarHoverBg}
-                                transparent={colors.transparent}
-                                textColor={colors.sidebarText}
-                            />
-                        </div>
                     </div>
 
+                    {/* Logout-Zeile */}
                     {isLoggedIn && (
                         <button
                             onClick={handleLogout}
-                            className="group flex w-full items-center rounded-md p-2 cursor-pointer"
+                            className="group flex w-full items-center rounded-md px-3 py-2 text-sm cursor-pointer"
                             style={{
                                 color: colors.sidebarText,
                                 transition: "all 300ms ease-in-out",
@@ -245,9 +262,9 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             }
                         >
                             <LogOut
-                                className="h-3 w-3 transition-all duration-300 group-hover:scale-125 group-hover:brightness-125 shrink-0"
+                                className="h-4 w-4 transition-all duration-300 group-hover:scale-110 group-hover:brightness-110 shrink-0"
                                 style={{
-                                    transform: isOpen ? "translateX(0)" : "translateX(8px)",
+                                    transform: isOpen ? "translateX(0)" : "translateX(-1px)",
                                     transition: "transform 300ms ease-in-out",
                                 }}
                             />
