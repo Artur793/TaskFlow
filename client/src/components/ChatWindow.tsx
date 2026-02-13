@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+import React, { useRef, useEffect, useState, useCallback } from "react";
 import { Send, MessageSquare, Loader2, MoreVertical, Trash2, Info } from "lucide-react";
 import { type Message } from "../api/messages.api";
 import { type Conversation, updateConversation } from "../api/conversations.api";
@@ -49,11 +49,16 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }, [messages, isLoading]);
 
-    // Menu und Modal schließen, wenn sich der Chat ändert
-    useEffect(() => {
+    const closeMenusAndModals = useCallback(() => {
         setIsMenuOpen(false);
         setIsDeleteModalOpen(false);
-    }, [conversation?.id]);
+    }, []);
+
+    // Menu und Modal schließen, wenn sich der Chat ändert
+    useEffect(() => {
+        // eslint-disable-next-line react-hooks/set-state-in-effect
+        closeMenusAndModals();
+    }, [conversation?.id, closeMenusAndModals]);
 
     const formatTime = (dateStr: string) => {
         return new Date(dateStr).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });

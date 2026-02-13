@@ -1,5 +1,5 @@
 // src/pages/Project.tsx
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Users, Calendar, CheckSquare } from "lucide-react";
 
@@ -32,7 +32,7 @@ export default function ProjectPage() {
     // -----------------------------
     // Load Data
     // -----------------------------
-    const loadData = async () => {
+    const loadData = useCallback(async () => {
         if (!id) return;
         try {
             // Dateien laden hier entfernt, macht jetzt ProjectFiles selbst
@@ -49,11 +49,11 @@ export default function ProjectPage() {
         } finally {
             setIsLoading(false);
         }
-    };
+    }, [id, projectId]);
 
     useEffect(() => {
         loadData();
-    }, [id]);
+    }, [loadData]);
 
     const handleMemberChanged = async () => {
         if (!id) return;

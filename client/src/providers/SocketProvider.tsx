@@ -55,7 +55,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
             setIsConnected(false);
         };
 
-    }, [user?.id, token]);
+    }, [user, token]);
 
     return (
         <SocketContext.Provider value={{ socket, isConnected }}>
