@@ -3,6 +3,7 @@ import {
     getNotifications,
     getUnreadCount,
     markNotificationAsRead,
+    markEntityNotificationsAsRead,
     type Notification,
 } from "../api/notifications.api";
 import { NotificationContext } from "./NotificationContext.tsx";
@@ -13,6 +14,7 @@ type NotificationContextValue = {
     isLoading: boolean;
     refetch: () => Promise<void>;
     markAsRead: (id: number) => Promise<void>;
+    markEntityAsRead: (id: number) => Promise<void>;
 };
 
 export function NotificationProvider({ children }: { children: ReactNode }) {
@@ -54,12 +56,40 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         }
     };
 
+    const markEntityAsRead = async (id: number) => {
+        try {
+            const { updated } = await markEntityNotificationsAsRead(id);
+
+            const updatedIds = new Set<number>(updated.map((n: Notification) => n.id));
+
+            setNotifications((prev) =>
+                prev.map((n: Notification) =>
+                    updatedIds.has(n.id) ? { ...n, isRead: true } : n,
+                ),
+            );
+
+            // Refresh unread count in the background
+            void (async () => {
+                try {
+                    const res = await getUnreadCount();
+                    setUnreadCount(res.unreadCount);
+                } catch (err) {
+                    console.error("Failed to refresh unread count:", err);
+                }
+            })();
+        } catch (err) {
+            console.error("Failed to mark entity notifications as read:", err);
+        }
+    };
+
+
     const value: NotificationContextValue = {
         notifications,
         unreadCount,
         isLoading,
         refetch: fetchData,
         markAsRead,
+        markEntityAsRead,
     };
 
     return <NotificationContext.Provider value={value}>{children}</NotificationContext.Provider>;

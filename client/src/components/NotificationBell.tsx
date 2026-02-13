@@ -5,6 +5,7 @@ import { formatDistanceToNow } from "date-fns";
 import { de } from "date-fns/locale";
 import { Bell } from "lucide-react";
 import { useColor } from "../providers/useColor";
+import { useNavigate } from "react-router-dom";
 
 interface NotificationBellProps {
     hoverBg?: string;
@@ -13,10 +14,11 @@ interface NotificationBellProps {
 }
 
 export function NotificationBell({ hoverBg, transparent, textColor }: NotificationBellProps) {
-    const { notifications, unreadCount, markAsRead } = useNotifications();
+    const { notifications, unreadCount, markEntityAsRead } = useNotifications();
     const [open, setOpen] = useState(false);
     const dropdownRef = useRef<HTMLDivElement>(null);
     const colors = useColor();
+    const navigate = useNavigate();
 
     const recent = notifications.slice(0, 5);
 
@@ -36,6 +38,30 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
             document.removeEventListener("mousedown", handleClickOutside);
         };
     }, [open]);
+
+    const handleNotificationClick = async (n: (typeof notifications)[number]) => {
+        // First mark related notifications as read
+        await markEntityAsRead(n.id);
+
+        // Then navigate based on type / related entity
+        if (n.relatedEntityType === "project" && n.relatedEntityId != null) {
+            navigate(`/project/${n.relatedEntityId}`);
+        } else if (n.relatedEntityType === "task" && n.relatedEntityId != null) {
+            navigate(`/task/${n.relatedEntityId}`);
+        } else if (n.type === "project_add" && n.relatedEntityId != null) {
+            navigate(`/project/${n.relatedEntityId}`);
+        } else if (
+            (n.type === "task_assign" || n.type === "task_comment") &&
+            n.relatedEntityId != null
+        ) {
+            navigate(`/task/${n.relatedEntityId}`);
+        } else {
+            // No known target – keep user here; you can later hook in a toast
+            console.warn("No navigation target for notification", n);
+        }
+
+        setOpen(false);
+    };
 
     return (
         <div className="relative" ref={dropdownRef}>
@@ -91,21 +117,31 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                                         n.isRead ? "" : "font-medium"
                                     }`}
                                     style={{
-                                        color: n.isRead ? colors.disabledText : colors.contentText,
+                                        backgroundColor: n.isRead ? colors.cardBg : colors.sidebarHoverBg,
+                                        color: n.isRead ? colors.contentText : "#ffffff",
                                         borderColor: colors.border,
                                     }}
                                     onMouseEnter={(e) => {
-                                        e.currentTarget.style.backgroundColor = colors.hover;
+                                        e.currentTarget.style.backgroundColor = n.isRead
+                                            ? colors.cardHoverBg
+                                            : colors.sidebarHoverBg;
                                     }}
                                     onMouseLeave={(e) => {
-                                        e.currentTarget.style.backgroundColor = colors.transparent;
+                                        e.currentTarget.style.backgroundColor = n.isRead
+                                            ? colors.cardBg
+                                            : colors.sidebarHoverBg;
                                     }}
-                                    onClick={() => void markAsRead(n.id)}
+                                    onClick={() => void handleNotificationClick(n)}
                                 >
-                                    <div className="font-medium">{n.title}</div>
+                                    <div
+                                        className="font-medium"
+                                        style={{color: n.isRead ? colors.contentText : "#ffffff"}}
+                                    >
+                                        {n.title}
+                                    </div>
                                     <div
                                         className="text-xs mt-1"
-                                        style={{ color: colors.disabledText }}
+                                        style={{color: colors.disabledText}}
                                     >
                                         {formatDistanceToNow(new Date(n.createdAt), {
                                             addSuffix: true,
@@ -114,7 +150,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                                     </div>
                                     <div
                                         className="text-xs line-clamp-2 mt-1"
-                                        style={{ color: colors.disabledText }}
+                                        style={{color: colors.disabledText}}
                                     >
                                         {n.content}
                                     </div>
@@ -129,13 +165,17 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                             backgroundColor: colors.cardBg,
                         }}
                     >
-                        <a
-                            href="/notifications"
+                        <button
+                            type="button"
                             className="text-xs font-medium hover:underline"
-                            style={{ color: colors.primary }}
+                            style={{color: colors.primary}}
+                            onClick={() => {
+                                setOpen(false);
+                                navigate("/notifications");
+                            }}
                         >
                             Alle anzeigen
-                        </a>
+                        </button>
                     </div>
                 </div>
             )}
