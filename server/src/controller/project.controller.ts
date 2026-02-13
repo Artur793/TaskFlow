@@ -2,12 +2,7 @@ import { Request, Response } from "express";
 import { ProjectRepository, ProjectFilterOptions } from "../database/repository/project.repository";
 import {
     createProjectSchema,
-    dbCreateProject,
-    updateProjectSchema,
 } from "../validation/project.validation";
-import { projects } from "../database/schema/projects.schema";
-import { start } from "repl";
-import { db } from "../database/db";
 
 //controller class that handles HTTP requests for projects
 export class CreateProjectController {

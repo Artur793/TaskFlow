@@ -68,10 +68,10 @@ export class UserController {
             }
 
             res.send(updated);
-        } catch (err) {
+        } catch (err: unknown) {
             if (err instanceof Error && "issues" in err) {
                 res.status(400).json({
-                    error: (err as any).issues?.[0]?.message ?? "Validation error",
+                    error: (err as { issues: Array<{ message: string }> }).issues?.[0]?.message ?? "Validation error",
                 });
                 return;
             }

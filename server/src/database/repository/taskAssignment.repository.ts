@@ -6,9 +6,9 @@ import { users } from "../schema/users.schema";
 import { tasks } from "../schema/tasks.schema";
 
 export type taskAssignmemtFilter = {
-    priority?: String;
-    status?: String;
-    searchTerm?: String;
+    priority?: string;
+    status?: string;
+    searchTerm?: string;
 };
 
 export class TaskAssignmentRepository {
@@ -51,7 +51,7 @@ export class TaskAssignmentRepository {
      * @returns list of assignments including task details
      */
     async getTasksForUser(userId: number, filter: taskAssignmemtFilter) {
-        let conditions = [];
+        const conditions = [];
 
         if (filter.searchTerm) {
             conditions.push(like(sql`${tasks.title}`, `%${filter.searchTerm}%`));

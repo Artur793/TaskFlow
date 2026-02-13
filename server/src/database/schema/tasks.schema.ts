@@ -1,4 +1,4 @@
-import { pgTable, serial, text, integer, date, timestamp, doublePrecision } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, date, doublePrecision } from "drizzle-orm/pg-core";
 
 import { relations } from "drizzle-orm";
 import { primaryId, timestamps } from "./common";

@@ -53,7 +53,7 @@ export class ProjectRepository {
         }
 
         // B. ORDER BY Logik
-        let orderByClause = [];
+        const orderByClause = [];
 
         // Standardmäßig nach ID sortieren, falls nichts gewählt wurde (stabilisiert die Liste)
         // Oder nach sortBy Parametern:

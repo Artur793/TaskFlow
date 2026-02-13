@@ -1,6 +1,6 @@
 import { createInsertSchema, createSelectSchema } from "drizzle-zod";
 import type { InferInsertModel } from "drizzle-orm";
-import { Infer, z } from "zod";
+import { z } from "zod";
 import { projects } from "../database/schema/projects.schema";
 
 export const selectProjectSchema = createSelectSchema(projects);
