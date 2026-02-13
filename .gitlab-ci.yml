@@ -44,14 +44,12 @@ lint_frontend:
   script:
     - cd client
     - npm run lint
-  allow_failure: true
 
 lint_backend:
   stage: lint
   script:
     - cd server
     - npm run lint
-  allow_failure: true
 
 run_migration:
   stage: migrate
@@ -104,6 +102,21 @@ test_frontend:
   script:
     - cd client
     - npm test -- --runInBand
+  allow_failure: true
+
+test_e2e_frontend:
+  stage: test
+  needs: ["build_backend", "build_frontend"]
+  when: manual
+  script:
+    - cd server
+    - npm run build
+    - npm start &
+    - sleep 5
+    - cd ../client
+    - npm run dev &
+    - sleep 5
+    - npx cypress run
   allow_failure: true
 
 smoke_test_backend:
