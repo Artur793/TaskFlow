@@ -1,5 +1,6 @@
 import express, { Application } from "express";
 import cors from "cors";
+import path from "path";
 
 import { CreateProjectController } from "./controller/project.controller";
 import { AuthController } from "./controller/auth.controller";
@@ -44,6 +45,7 @@ export class App {
     private registerMiddlewares() {
         this.app.use(cors());
         this.app.use(express.json());
+        this.app.use("/uploads/avatars", express.static(path.join(process.cwd(), "uploads/avatars")));
         this.app.use(prepareAuthentication);
     }
 

@@ -2,7 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import fs from "fs";
 
-import { uploadMiddleware } from "../config/multer.config";
+import { uploadMiddleware, uploadAvatar } from "../config/multer.config";
 
 import { CreateProjectController } from "../controller/project.controller";
 import { AuthController } from "../controller/auth.controller";
@@ -57,14 +57,27 @@ export function createRoutes(
     );
 
     // Auth (public)
-    router.post("/auth/register", (req, res) => authController.register(req, res));
+    router.post("/auth/register", (req, res) => 
+        authController.register(req, res)
+    );
 
-    router.post("/auth/login", (req, res) => authController.login(req, res));
+    router.post("/auth/login", (req, res) => 
+        authController.login(req, res)
+    );
 
     // User (protected)
-    router.get("/users", verifyAccess, (req, res) => userController.getAllUsers(req, res));
-    router.get("/users/:id", verifyAccess, (req, res) => userController.getUser(req, res));
-    router.patch("/users/:id", verifyAccess, (req, res) => userController.updateUser(req, res));
+    router.get("/users", verifyAccess, (req, res) =>
+        userController.getAllUsers(req, res)
+    );
+
+    router.get("/users/:id", verifyAccess, (req, res) => 
+        userController.getUser(req, res)
+    );
+
+    router.patch("/users/:id", verifyAccess, uploadAvatar.single("image"), (req, res) => 
+        userController.updateUser(req, res)
+    );
+
     router.patch("/users/:id/password", verifyAccess, (req, res) =>
         userController.changePassword(req, res),
     );
