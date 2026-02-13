@@ -67,7 +67,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
         <div className="relative" ref={dropdownRef}>
             <button
                 type="button"
-                className="group relative inline-flex items-center p-2 rounded-md transition-all duration-300 cursor-pointer"
+                className="group relative inline-flex items-center justify-center w-7 h-7 rounded-md transition-all duration-300 cursor-pointer"
                 onClick={() => setOpen((o) => !o)}
                 style={{ transition: "background-color 300ms ease-in-out" }}
                 onMouseEnter={(e) => hoverBg && (e.currentTarget.style.backgroundColor = hoverBg)}
@@ -80,7 +80,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
                     style={{ color: textColor || "#f3f4f6" }}
                 />
                 {unreadCount > 0 && (
-                    <span className="absolute -top-1 -right-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-xs text-white">
+                    <span className="absolute top-0 right-0 flex h-4 min-w-4 -translate-y-1/3 translate-x-1/3 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-bold text-white shadow-sm">
                         {unreadCount > 9 ? "9+" : unreadCount}
                     </span>
                 )}
@@ -88,7 +88,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
 
             {open && (
                 <div
-                    className="fixed left-44 bottom-28 w-96 rounded-lg shadow-2xl z-[9999] overflow-hidden"
+                    className="absolute left-full ml-6 bottom-0 w-96 rounded-lg shadow-2xl z-50 overflow-hidden"
                     style={{
                         backgroundColor: colors.cardBg,
                         border: `1px solid ${colors.border}`,
