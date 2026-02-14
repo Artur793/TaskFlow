@@ -8,6 +8,8 @@ import { databaseSchema } from "../../../src/database/schema";
 import { users } from "../../../src/database/schema/users.schema";
 import { projects } from "../../../src/database/schema/projects.schema";
 import { projectMembers } from "../../../src/database/schema/projectMembers.schema";
+import { messages } from "../../../src/database/schema/messages.schema";
+import { conversations } from "../../../src/database/schema/conversations.schema";
 import { Database } from "../../../src/database/db";
 import { ProjectRepository } from "../../../src/database/repository/project.repository";
 import { TaskRepository } from "../../../src/database/repository/task.repository";

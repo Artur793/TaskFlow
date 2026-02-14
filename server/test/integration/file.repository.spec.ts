@@ -6,6 +6,10 @@ import { files } from "../../src/database/schema/files.schema";
 import { users } from "../../src/database/schema/users.schema";
 import { projects } from "../../src/database/schema/projects.schema";
 import { projectMembers } from "../../src/database/schema/projectMembers.schema";
+import { messages } from "../../src/database/schema/messages.schema";
+import { conversations } from "../../src/database/schema/conversations.schema";
+import { messages } from "../../src/database/schema/messages.schema";
+import { conversations } from "../../src/database/schema/conversations.schema";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
 
@@ -27,6 +31,8 @@ describe("FileRepository (Integration)", () => {
         repository = new FileRepository(db);
 
         await db.delete(files);
+        await db.delete(messages);
+        await db.delete(conversations);
         await db.delete(projectMembers);
         await db.delete(projects);
         await db.delete(users);
@@ -34,6 +40,8 @@ describe("FileRepository (Integration)", () => {
 
     beforeEach(async () => {
         await db.delete(files);
+        await db.delete(messages);
+        await db.delete(conversations);
         await db.delete(projectMembers);
         await db.delete(projects);
         await db.delete(users);

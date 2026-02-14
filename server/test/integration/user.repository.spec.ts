@@ -3,6 +3,8 @@ import { Pool } from "pg";
 import { UserRepository } from "../../src/database/repository/user.repository";
 import { databaseSchema } from "../../src/database/schema";
 import { users } from "../../src/database/schema/users.schema";
+import { messages } from "../../src/database/schema/messages.schema";
+import { conversations } from "../../src/database/schema/conversations.schema";
 import { eq } from "drizzle-orm";
 import * as bcrypt from "bcrypt";
 import { createUserSchema } from "../../src/validation/user.validation";
@@ -33,18 +35,20 @@ describe("UserRepository (Integration)", () => {
 
         repository = new UserRepository(db);
 
-        // Clear tables at the start (delete projectMembers, projects, then users to avoid FK violation)
-        const { projectMembers, projects } = databaseSchema;
-        await db.delete(projectMembers);
-        await db.delete(projects);
+        // Clear tables at the start (delete messages, conversations, projectMembers, projects, then users to avoid FK violation)
+        await db.delete(messages);
+        await db.delete(conversations);
+        await db.delete((databaseSchema as any).projectMembers);
+        await db.delete((databaseSchema as any).projects);
         await db.delete(users);
     });
 
     beforeEach(async () => {
-        // Clean tables before each test (delete projectMembers, projects, then users to avoid FK violation)
-        const { projectMembers, projects } = databaseSchema;
-        await db.delete(projectMembers);
-        await db.delete(projects);
+        // Clean tables before each test (delete messages, conversations, projectMembers, projects, then users to avoid FK violation)
+        await db.delete(messages);
+        await db.delete(conversations);
+        await db.delete((databaseSchema as any).projectMembers);
+        await db.delete((databaseSchema as any).projects);
         await db.delete(users);
 
         const hashedPassword = await bcrypt.hash("password123", 10);
