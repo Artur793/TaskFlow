@@ -2,6 +2,8 @@ import { Request, Response } from "express";
 import { UserRepository } from "../database/repository/user.repository";
 import { updateUserSchema } from "../validation/user.validation";
 import { PasswordHasher } from "../utils/password-hasher";
+import * as fs from "fs";
+import * as path from "path";
 
 export class UserController {
     constructor(
@@ -43,39 +45,83 @@ export class UserController {
     // PATCH /users/:id  → own profile only
     async updateUser(req: Request, res: Response): Promise<void> {
         const id = Number(req.params.id);
+        const uploadedFile = req.file;
+
+        // Hilfsfunktion zum Aufräumen bei Fehlern
+        const cleanupFile = () => {
+            if (uploadedFile && fs.existsSync(uploadedFile.path)) {
+                fs.unlinkSync(uploadedFile.path);
+            }
+        };
 
         if (!req.user) {
+            if (uploadedFile) fs.unlinkSync(uploadedFile.path);
             res.status(401).json({ error: "Not authenticated" });
             return;
         }
 
         if (req.user.id !== id) {
+            if (uploadedFile) fs.unlinkSync(uploadedFile.path);
             res.status(403).json({ error: "Can only update your own profile" });
             return;
         }
 
-        if (req.body.imageUrl === "") {
-            req.body.imageUrl = null;
+        // Sicherheitscheck: Nur erlaubte Felder aktualisieren
+        if (uploadedFile) {
+            const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+            const MAX_SIZE = 5 * 1024 * 1024; // 5 MB
+
+            if (!ALLOWED_MIME_TYPES.includes(uploadedFile.mimetype)) {
+                cleanupFile();
+                res.status(400).json({ error: "Invalid file type. Only images are allowed." });
+                return;
+            }
+
+            if (uploadedFile.size > MAX_SIZE) {
+                cleanupFile();
+                res.status(400).json({ error: "File too large. Max 5MB." });
+                return;
+            }
         }
 
         try {
-            const data = updateUserSchema.parse(req.body);
-            const updated = await this.userRepository.updateUser(id, data);
+            const updateData: any = { ...req.body };
 
-            if (!updated) {
-                res.status(404).json({ error: "User not found" });
-                return;
+            if (uploadedFile) {
+                const relativeFsPath = path.relative(process.cwd(), uploadedFile.path);
+                
+                const webPath = `/${relativeFsPath.replace(/\\/g, "/")}`;
+
+                updateData.imageUrl = webPath;
+
+                const currentUser = await this.userRepository.getUserById(id);
+
+                if (currentUser?.imageUrl) {
+
+                    const oldPath = path.join(process.cwd(), currentUser.imageUrl); 
+
+                    if (fs.existsSync(oldPath)) {
+                        try {
+                            fs.unlinkSync(oldPath);
+                        } catch (err) {
+                            console.error("Konnte altes Profilbild nicht löschen:", err);
+                        }
+                    }
+                }
+            } else if (req.body.imageUrl === "") {
+                updateData.imageUrl = null;
             }
 
-            res.send(updated);
-        } catch (err) {
-            if (err instanceof Error && "issues" in err) {
-                res.status(400).json({
-                    error: (err as any).issues?.[0]?.message ?? "Validation error",
-                });
-                return;
-            }
-            throw err;
+            const validatedData = updateUserSchema.parse(updateData); 
+            await this.userRepository.updateUser(id, validatedData);
+
+            const updatedUser = await this.userRepository.getUserById(id);
+            res.json(updatedUser);
+
+        } catch (error) {
+            console.error(error);
+            if (uploadedFile) fs.unlinkSync(uploadedFile.path);
+            res.status(500).json({ error: "Update failed" });
         }
     }
 
