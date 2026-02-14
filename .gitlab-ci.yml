@@ -1,4 +1,4 @@
-image: node:22
+image: cypress/base:22
 
 stages:
   - install
@@ -140,8 +140,7 @@ test_e2e_frontend:
       - client/node_modules/
       - /root/.cache/Cypress
   before_script:
-    # Install Cypress and xvfb dependencies for headless mode
-    - apt-get update -qq && apt-get install -y --no-install-recommends xvfb xauth
+    # No additional dependencies needed - cypress/base:22 has everything
   script:
     # Setup and start backend dev server
     - cd server
