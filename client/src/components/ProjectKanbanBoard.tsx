@@ -192,7 +192,7 @@ function TaskColumn({
             }`}
         >
             <div
-                className={`p-3 rounded-t-xl border-b ${headerColors[status]} flex justify-between items-center sticky top-0 bg-opacity-90 backdrop-blur-sm z-10 mb-2`}
+                className={`p-3 rounded-t-xl border-b ${headerColors[status]} flex justify-between items-center top-0 bg-opacity-90 backdrop-blur-sm mb-2`}
             >
                 <h4 className="text-sm font-bold uppercase tracking-wide">{title}</h4>
                 <span className="bg-white/60 px-2 py-0.5 rounded-full text-xs font-bold min-w-6 text-center">

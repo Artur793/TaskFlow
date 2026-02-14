@@ -48,7 +48,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
         >
             {/* Sidebar */}
             <aside
-                className="flex flex-col transition-all duration-300 ease-in-out"
+                className="relative z-50 flex flex-col transition-all duration-300 ease-in-out"
                 style={{
                     width: isOpen ? 256 : 80,
                     backgroundColor: colors.sidebarBg,
