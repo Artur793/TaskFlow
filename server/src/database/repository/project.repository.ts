@@ -102,6 +102,7 @@ export class ProjectRepository {
         // ----------------------------
         // FLAT → NESTED
         // ----------------------------
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const projectMap = new Map<number, any>();
 
         for (const row of rows) {
@@ -121,6 +122,7 @@ export class ProjectRepository {
 
             if (row.taskId) {
                 const project = projectMap.get(row.projectId);
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 if (project.tasks.find((t: any) => t.id === row.taskId)) {
                     continue; // Task bereits hinzugefügt
                 }
@@ -191,6 +193,7 @@ export class ProjectRepository {
         console.log(rows);
 
         // Doppelte entfernen (falls Owner auch Member ist)
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
         const uniqueUsers = new Map<number, any>();
         for (const u of rows) {
             uniqueUsers.set(u.id, u);

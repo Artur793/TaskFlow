@@ -119,6 +119,7 @@ export class CreateProjectController {
             res.status(201).send(project);
         } catch (error) {
             if (error instanceof Error && "issues" in error) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const zodError = error as any;
                 res.status(400).json({
                     error: zodError.issues?.[0]?.message || "Validation error",

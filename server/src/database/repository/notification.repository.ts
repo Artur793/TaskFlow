@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, sql, isNotNull } from "drizzle-orm";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { Database } from "../db";
 import {
     notifications,
