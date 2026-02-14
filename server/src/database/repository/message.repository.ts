@@ -1,4 +1,4 @@
-import { eq, desc, and } from "drizzle-orm";
+import { sql, eq, desc, and, ne, lt } from "drizzle-orm";
 import { messages } from "../schema/messages.schema";
 import { conversationParticipants } from "../schema/conversationParticipants.schema";
 import { Database } from "../db";
@@ -50,4 +50,42 @@ export class MessageRepository {
         });
         return !!participant;
     }
+
+    // Count unread messages for a user across all conversations
+    async getUnreadCountForUser(userId: number): Promise<number> {
+        // User must be a participant, message not authored by user, and isRead = false
+        const rows = await this.db
+            .select({ count: sql<number>`count(*)` })
+            .from(messages)
+            .innerJoin(
+                conversationParticipants,
+                and(
+                    eq(conversationParticipants.conversationId, messages.conversationId),
+                    eq(conversationParticipants.userId, userId),
+                ),
+            )
+            .where(
+                and(
+                    ne(messages.userId, userId),
+                    eq(messages.isRead, false),
+                ),
+            );
+
+        return rows[0]?.count ?? 0;
+    }
+
+    // Mark all messages in a conversation as read for a user
+    async markConversationAsRead(userId: number, conversationId: number): Promise<void> {
+        await this.db
+            .update(messages)
+            .set({ isRead: true })
+            .where(
+                and(
+                    eq(messages.conversationId, conversationId),
+                    ne(messages.userId, userId),       // don't "read" own messages
+                    eq(messages.isRead, false),
+                ),
+            );
+    }
+
 }

@@ -62,4 +62,41 @@ export class MessageController {
             res.status(400).json({ error: "Ungültige Daten" });
         }
     }
+
+    // GET /messages/unread-count
+    async getUnreadCount(req: Request, res: Response): Promise<void> {
+        const userId = req.user?.id;
+        if (!userId) {
+            res.status(401).json({ error: "Nicht authentifiziert" });
+            return;
+        }
+
+        const count = await this.messageRepository.getUnreadCountForUser(userId);
+        res.json({ unreadCount: count });
+    }
+
+    // PATCH /conversations/:conversationId/read
+    async markConversationRead(req: Request, res: Response): Promise<void> {
+        const userId = req.user?.id;
+        const conversationId = Number(req.params.conversationId);
+
+        if (!userId) {
+            res.status(401).json({ error: "Nicht authentifiziert" });
+            return;
+        }
+
+        if (Number.isNaN(conversationId)) {
+            res.status(400).json({ error: "Ungültige ID" });
+            return;
+        }
+
+        const isParticipant = await this.messageRepository.isUserParticipant(userId, conversationId);
+        if (!isParticipant) {
+            res.status(403).json({ error: "Du bist kein Mitglied dieses Chats" });
+            return;
+        }
+
+        await this.messageRepository.markConversationAsRead(userId, conversationId);
+        res.status(204).send();
+    }
 }
