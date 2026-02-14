@@ -1,4 +1,4 @@
-image: node:18
+image: node:22
 
 stages:
   - install
@@ -134,28 +134,38 @@ test_e2e_frontend:
     POSTGRES_PASSWORD: taskflow_pass
     DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
     NODE_ENV: development
+  cache:
+    paths:
+      - server/node_modules/
+      - client/node_modules/
+      - /root/.cache/Cypress
   script:
-    # Start backend server in background
+    # Setup and build server
     - cd server
-    - npm run dev > /tmp/server.log 2>&1 &
+    - npm run build
+    - npm run db:migrate
+    # Start backend server on port 5000
+    - npm start > /tmp/server.log 2>&1 &
     - SERVER_PID=$!
-    - sleep 5
-    # Start frontend dev server in background
+    - sleep 10
+    # Start frontend dev server on port 5173
     - cd ../client
     - npm run dev > /tmp/client.log 2>&1 &
     - CLIENT_PID=$!
-    - sleep 8
-    # Wait for services to be ready
-    - for i in {1..30}; do curl -f http://localhost:5000/ && break || sleep 1; done
-    - for i in {1..30}; do curl -f http://localhost:5173/ && break || sleep 1; done
+    - sleep 15
+    # Install Cypress if not cached
+    - npm run cypress:install || npx cypress install || true
+    # Wait for server and client to be ready
+    - for i in {1..60}; do curl -s http://localhost:5000/ && break || sleep 1; done
+    - for i in {1..60}; do curl -s http://localhost:5173/ && break || sleep 1; done
     # Run E2E tests
     - npm run e2e:run
     # Cleanup
     - kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
   after_script:
     # Show logs on failure
-    - if [ -f /tmp/server.log ]; then echo "=== SERVER LOGS ===" && tail -50 /tmp/server.log; fi
-    - if [ -f /tmp/client.log ]; then echo "=== CLIENT LOGS ===" && tail -50 /tmp/client.log; fi
+    - if [ -f /tmp/server.log ]; then echo "=== SERVER LOGS ===" && tail -100 /tmp/server.log; fi
+    - if [ -f /tmp/client.log ]; then echo "=== CLIENT LOGS ===" && tail -100 /tmp/client.log; fi
   allow_failure: true
 
 
