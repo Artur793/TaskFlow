@@ -140,8 +140,8 @@ test_e2e_frontend:
       - client/node_modules/
       - /root/.cache/Cypress
   before_script:
-    # Install Cypress dependencies for headless mode
-    - apt-get update -qq && apt-get install -y --no-install-recommends xvfb
+    # Install Cypress and xvfb dependencies for headless mode
+    - apt-get update -qq && apt-get install -y --no-install-recommends xvfb xauth
   script:
     # Setup and start backend dev server
     - cd server
