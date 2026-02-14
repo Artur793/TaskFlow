@@ -1,4 +1,4 @@
-image: cypress/base:22
+image: cypress/base:latest
 
 stages:
   - install
