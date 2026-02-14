@@ -35,6 +35,7 @@ import { FileRepository } from "../../../src/database/repository/file.repository
 import { NotificationRepository } from "../../../src/database/repository/notification.repository";
 import { UserNotificationPreferenceRepository } from "../../../src/database/repository/userNotificationPreference.repository";
 import { NotificationService } from "../../../src/services/notification.service";
+import { EmailService } from "../../../src/services/email.service";
 
 describe("Conversations API (Integration)", () => {
     let app: Express;
@@ -132,9 +133,12 @@ describe("Conversations API (Integration)", () => {
             repositories.project,
             repositories.projectMember,
         );
+        const emailService = new EmailService();
         const notificationService = new NotificationService(
             repositories.notification,
             repositories.userNotificationPreference,
+            emailService,
+            repositories.user,
         );
         const notificationController = new NotificationController(
             notificationService,
@@ -194,6 +198,10 @@ describe("Conversations API (Integration)", () => {
             phoneNumber: "1111111111",
         });
 
+        if (!user1Response.body.user) {
+            throw new Error(`Failed to register user1. Status: ${user1Response.status}, Body: ${JSON.stringify(user1Response.body)}`);
+        }
+
         userId = user1Response.body.user.id;
 
         const user2Response = await request(app).post("/auth/register").send({
@@ -204,6 +212,10 @@ describe("Conversations API (Integration)", () => {
             phoneNumber: "2222222222",
         });
 
+        if (!user2Response.body.user) {
+            throw new Error(`Failed to register user2. Status: ${user2Response.status}, Body: ${JSON.stringify(user2Response.body)}`);
+        }
+
         user2Id = user2Response.body.user.id;
 
         const user3Response = await request(app).post("/auth/register").send({
@@ -213,6 +225,10 @@ describe("Conversations API (Integration)", () => {
             lastName: "Three",
             phoneNumber: "3333333333",
         });
+
+        if (!user3Response.body.user) {
+            throw new Error(`Failed to register user3. Status: ${user3Response.status}, Body: ${JSON.stringify(user3Response.body)}`);
+        }
 
         user3Id = user3Response.body.user.id;
 

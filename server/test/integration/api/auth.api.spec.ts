@@ -153,7 +153,7 @@ describe("Auth API (Integration)", () => {
                 password: "SecurePassword123!",
                 firstName: "Test",
                 lastName: "User",
-                telefonnummer: "1234567890",
+                phoneNumber: "1234567890",
             });
 
             expect(response.status).toBe(201);
@@ -204,7 +204,7 @@ describe("Auth API (Integration)", () => {
                 password: "SecurePassword123!",
                 firstName: "Test",
                 lastName: "User",
-                telefonnummer: "1234567890",
+                phoneNumber: "1234567890",
             });
         });
 
