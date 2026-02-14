@@ -140,7 +140,7 @@ test_e2e_frontend:
       - client/node_modules/
       - /root/.cache/Cypress
   before_script:
-    # No additional dependencies needed - cypress/base:22 has everything
+    # No additional dependencies needed - cypress/base:latest has everything
   script:
     # Setup and start backend dev server
     - cd server
@@ -153,13 +153,8 @@ test_e2e_frontend:
     - npm run dev > /tmp/client.log 2>&1 &
     - CLIENT_PID=$!
     - sleep 15
-    # Install Cypress if not cached
-    - npx cypress install || true
-    # Wait for server and client to be ready
-    - for i in {1..60}; do curl -s http://localhost:5000/ && break || sleep 1; done
-    - for i in {1..60}; do curl -s http://localhost:5173/ && break || sleep 1; done
-    # Run E2E tests with xvfb
-    - xvfb-run -a npm run e2e:run
+    # Run E2E tests with headless mode (no xvfb needed)
+    - npm run e2e:run -- --headless
     # Cleanup
     - kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
   after_script:
