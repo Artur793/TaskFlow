@@ -51,6 +51,14 @@ export function markAllNotificationsAsRead() {
     });
 }
 
+export function deleteNotification(id: number) {
+    return apiFetch<void>(`/notifications/${id}`, { method: "DELETE" });
+}
+
+export function deleteAllNotifications() {
+    return apiFetch<void>("/notifications", { method: "DELETE" });
+}
+
 export function getUserNotificationPreferences() {
     return apiFetch<UserNotificationPreferences>("/user-notification-preferences");
 }
