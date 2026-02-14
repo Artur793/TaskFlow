@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useUnreadMessagesBadge } from "../hooks/useUnreadMessagesBadge";
 import { useColor } from "../providers/useColor";
 import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight, MessageSquare  } from "lucide-react";
 import { useState } from "react";
@@ -25,6 +26,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
     const location = useLocation();
     const navigate = useNavigate();
     const { user, actions, isLoggedIn } = useAuth();
+    const { unreadCount: unreadMessagesCount } = useUnreadMessagesBadge();
     const colors = useColor();
     const [isOpen, setIsOpen] = useState<boolean>(true);
 
@@ -92,6 +94,8 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                     {navigation.map((item) => {
                         const Icon = item.icon;
                         const isActive = location.pathname === item.href;
+                        const isMessages = item.href === "/messages";
+                        const hasUnreadMessages = isMessages && unreadMessagesCount > 0;
 
                         return (
                             <Link key={item.name} to={item.href}>
@@ -112,27 +116,31 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                                     }}
                                     onMouseEnter={(e) => {
                                         if (!isActive) {
-                                            e.currentTarget.style.backgroundColor =
-                                                colors.sidebarHoverBg;
-                                            e.currentTarget.style.borderColor =
-                                                colors.sidebarHoverBorder;
+                                            e.currentTarget.style.backgroundColor = colors.sidebarHoverBg;
+                                            e.currentTarget.style.borderColor = colors.sidebarHoverBorder;
                                         }
                                     }}
                                     onMouseLeave={(e) => {
                                         if (!isActive) {
-                                            e.currentTarget.style.backgroundColor =
-                                                colors.transparent;
+                                            e.currentTarget.style.backgroundColor = colors.transparent;
                                             e.currentTarget.style.borderColor = colors.transparent;
                                         }
                                     }}
                                 >
-                                    <Icon
-                                        className="h-4 w-4 shrink-0 transition-all duration-300 group-hover:brightness-125"
+                                    <div
+                                        className="relative flex items-center justify-center transition-transform duration-300"
                                         style={{
                                             transform: isOpen ? "translateX(0)" : "translateX(8px)",
-                                            transition: "transform 300ms ease-in-out",
                                         }}
-                                    />
+                                    >
+                                        <Icon
+                                            className="h-4 w-4 shrink-0 transition-all duration-300 group-hover:brightness-125"
+                                        />
+                                        {hasUnreadMessages && (
+                                            <span
+                                                className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-red-500"/>
+                                        )}
+                                    </div>
                                     <span
                                         className="overflow-hidden whitespace-nowrap transition-all duration-300 group-hover:brightness-110"
                                         style={{
@@ -149,13 +157,15 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
                             </Link>
                         );
                     })}
+
                 </nav>
 
                 {/* User-Bereich */}
-                <div className="border-t p-4" style={{ borderColor: colors.sidebarBorder }}>
+                <div className="border-t p-4" style={{borderColor: colors.sidebarBorder}}>
                     {/* Benachrichtigungs-Zeile */}
-                    <div className="group flex items-center rounded-md px-3 py-2 mb-2 cursor-default transition-all duration-300 ease-in-out">
-                        <div 
+                    <div
+                        className="group flex items-center rounded-md px-3 py-2 mb-2 cursor-default transition-all duration-300 ease-in-out">
+                    <div
                             className="shrink-0 flex items-center justify-center w-5 h-5 transition-all duration-300"
                             style={{
                                 transform: isOpen ? "translateX(0)" : "translateX(-1px)",

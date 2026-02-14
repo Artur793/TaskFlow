@@ -213,6 +213,12 @@ export function createRoutes(
     router.get("/conversations/:conversationId/messages", verifyAccess, (req, res) => 
         messageController.getMessages(req, res)
     );
+    router.get("/messages/unread-count", verifyAccess, (req, res) =>
+        messageController.getUnreadCount(req, res),
+    );
+    router.patch("/conversations/:conversationId/read", verifyAccess, (req, res) =>
+        messageController.markConversationRead(req, res),
+    );
     router.post("/messages", verifyAccess, (req, res) => 
         messageController.createMessage(req, res)
     );
