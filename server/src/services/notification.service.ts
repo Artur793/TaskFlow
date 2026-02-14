@@ -71,6 +71,7 @@ export class NotificationService {
     }
 
     async getNotifications(userId: number, days?: number): Promise<Notification[]> {
+        await this.notificationRepo.deleteOlderThan(14);
         return this.notificationRepo.getByUserId(userId, days);
     }
 

@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
 import { Database } from "../db";
 import {
     notifications,
@@ -129,4 +129,12 @@ export class NotificationRepository {
             .where(eq(notifications.userId, userId));
     }
 
+    async deleteOlderThan(days: number): Promise<void> {
+        const cutoff = new Date();
+        cutoff.setDate(cutoff.getDate() - days);
+
+        await this.db
+            .delete(notifications)
+            .where(lt(notifications.createdAt, cutoff));
+    }
 }

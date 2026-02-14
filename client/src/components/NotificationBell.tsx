@@ -20,7 +20,7 @@ export function NotificationBell({ hoverBg, transparent, textColor }: Notificati
     const colors = useColor();
     const navigate = useNavigate();
 
-    const recent = notifications.slice(0, 5);
+    const recent = notifications;
 
     // Close dropdown when clicking outside
     useEffect(() => {
