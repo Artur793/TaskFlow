@@ -128,6 +128,18 @@ export class ProjectMembersController {
 
             // 3. Entfernen
             await this.projectMemberRepository.removeMember(projectId, userIdToRemove);
+
+            // 4. Notification-Event auslösen (nur wenn jemand anderes dich entfernt)
+            if (userIdToRemove !== req.user!.id) {
+                const removedByName = `${req.user!.firstName} ${req.user!.lastName}`;
+                emitNotificationEvent({
+                    type: "user-removed-from-project",
+                    userId: userIdToRemove,
+                    projectId,
+                    projectTitle: project.title,
+                    removedByName,
+                });
+            }
             res.status(204).send();
         } catch (error) {
             console.error(error);

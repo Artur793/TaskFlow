@@ -84,9 +84,30 @@ export class TaskAssignmentController {
         const validatedUserId = z.coerce.number().parse(req.params.userId);
         const validatedTaskId = z.coerce.number().parse(req.params.taskId);
 
+        // Load task for title/project and check existence
+        const task = await this.taskRepository.getTaskById(validatedTaskId);
+        if (!task) {
+            return res.status(404).json({ errors: "Task not found" });
+        }
+
         await this.taskAssignmentRepository.removeUser(validatedTaskId, validatedUserId);
+
+        const unassignedById = req.user!.id;
+        if (unassignedById !== validatedUserId) {
+            const unassignedByName = `${req.user!.firstName} ${req.user!.lastName}`;
+            emitNotificationEvent({
+                type: "user-unassigned-from-task",
+                userId: validatedUserId,
+                taskId: validatedTaskId,
+                taskTitle: task.title,
+                projectId: task.projectId,
+                unassignedByName,
+            });
+        }
+
         res.status(204).send();
     }
+
 
     /**
      * GET /tasks/:taskId/users

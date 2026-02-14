@@ -34,6 +34,7 @@ import { MessageController } from "../../../src/controller/message.controller";
 import { ConversationRepository } from "../../../src/database/repository/conversation.repository";
 import { ConversationController } from "../../../src/controller/conversation.controller";
 import { PasswordHasher } from "../../../src/utils/password-hasher";
+import { EmailService } from "../../../src/services/email.service";
 import { Jwt } from "../../../src/utils/jwt";
 import request from "supertest";
 import cors from "cors";
@@ -63,6 +64,8 @@ describe("Auth API (Integration)", () => {
             expiresIn: 7 * 24 * 60 * 60,
             issuer: "taskflow-api",
         });
+
+        const emailService = new EmailService();
 
         const repositories = {
             project: new ProjectRepository(db),
@@ -101,6 +104,8 @@ describe("Auth API (Integration)", () => {
         const notificationService = new NotificationService(
             repositories.notification,
             repositories.userNotificationPreference,
+            emailService,
+            repositories.user,
         );
         const notificationController = new NotificationController(
             notificationService,

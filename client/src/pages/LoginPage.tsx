@@ -41,7 +41,7 @@ export default function LoginPage() {
                     </>
                 ) : (
                     <>
-                        <RegisterForm onSuccess={() => setIsLoginView(true)} />
+                        <RegisterForm onSuccess={() => setIsLoginView(true)}/>
                         <p
                             className="mt-4 text-center text-sm"
                             style={{ color: colors.contentText }}

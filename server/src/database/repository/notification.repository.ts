@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, sql, isNotNull } from "drizzle-orm";
 import { Database } from "../db";
 import {
     notifications,
@@ -56,6 +56,29 @@ export class NotificationRepository {
                 updatedAt: new Date(),
             })
             .where(and(eq(notifications.userId, userId), eq(notifications.isRead, false)));
+    }
+
+    async markAllForEntityAsRead(options: {
+        userId: number;
+        relatedEntityType: string;
+        relatedEntityId: number;
+    }): Promise<void> {
+        const { userId, relatedEntityType, relatedEntityId } = options;
+
+        await this.db
+            .update(notifications)
+            .set({
+                isRead: true,
+                updatedAt: new Date(),
+            })
+            .where(
+                and(
+                    eq(notifications.userId, userId),
+                    eq(notifications.relatedEntityType, relatedEntityType),
+                    eq(notifications.relatedEntityId, relatedEntityId),
+                    eq(notifications.isRead, false),
+                ),
+            );
     }
 
     async getUnreadCount(userId: number): Promise<number> {

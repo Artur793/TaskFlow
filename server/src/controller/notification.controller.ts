@@ -39,6 +39,19 @@ export class NotificationController {
         res.json(notification);
     };
 
+    // PATCH /notifications/:id/read-entity
+    markEntityNotificationsAsRead = async (req: Request, res: Response) => {
+        const userId = req.user!.id;
+        const notificationId = Number.parseInt(req.params.id, 10);
+
+        const updatedList = await this.notificationService.markEntityNotificationsAsRead({
+            notificationId,
+            userId,
+        });
+
+        res.json({ updated: updatedList });
+    };
+
     // PATCH /notifications/read-all
     markAllAsRead = async (req: Request, res: Response) => {
         const userId = req.user!.id;

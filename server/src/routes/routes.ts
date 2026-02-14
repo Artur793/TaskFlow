@@ -163,6 +163,9 @@ export function createRoutes(
     router.patch("/notifications/:id/read", verifyAccess, (req, res) =>
         notificationController.markAsRead(req, res),
     );
+    router.patch("/notifications/:id/read-all-entity", verifyAccess, (req, res) =>
+        notificationController.markEntityNotificationsAsRead(req, res),
+    );
     router.patch("/notifications/read-all", verifyAccess, (req, res) =>
         notificationController.markAllAsRead(req, res),
     );

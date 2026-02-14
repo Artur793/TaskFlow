@@ -7,6 +7,7 @@ export type NotificationContextValue = {
     isLoading: boolean;
     refetch: () => Promise<void>;
     markAsRead: (id: number) => Promise<void>;
+    markEntityAsRead: (id: number) => Promise<void>;
 };
 
 export const NotificationContext = React.createContext<NotificationContextValue | null>(null);
