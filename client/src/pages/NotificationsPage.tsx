@@ -1,10 +1,13 @@
 // src/pages/NotificationsPage.tsx
 import { useEffect, useMemo, useState } from "react";
+import { Trash2 } from "lucide-react";
 import { useNotifications } from "../hooks/useNotifications";
 import {
     getUserNotificationPreferences,
     updateUserNotificationPreferences,
     markAllNotificationsAsRead,
+    deleteNotification,
+    deleteAllNotifications,
     type UserNotificationPreferences,
 } from "../api/notifications.api";
 import { useNavigate } from "react-router-dom";
@@ -51,6 +54,7 @@ export default function NotificationsPage() {
 
     const visibleNotifications = sortedNotifications.slice(0, visibleCount);
     const hasMore = visibleCount < sortedNotifications.length;
+    const hasUnread = sortedNotifications.some((n) => !n.isRead);
 
     const handleNotificationClick = async (n: (typeof notifications)[number]) => {
         await markEntityAsRead(n.id);
@@ -79,6 +83,34 @@ export default function NotificationsPage() {
             await refetch();
         } catch (err) {
             console.error("Failed to mark all notifications as read:", err);
+        } finally {
+            setIsMarkAllLoading(false);
+        }
+    };
+
+    const handleDeleteNotification = async (id: number) => {
+        try {
+            await deleteNotification(id);
+            await refetch();
+        } catch (err) {
+            console.error("Failed to delete notification:", err);
+        }
+    };
+
+    const handleDeleteAllNotifications = async () => {
+        try {
+            if (hasUnread) {
+                const confirmed = window.confirm(
+                    "Du hast noch ungelesene Benachrichtigungen. Möchtest du wirklich alle löschen?"
+                );
+                if (!confirmed) return;
+            }
+
+            setIsMarkAllLoading(true);
+            await deleteAllNotifications();
+            await refetch();
+        } catch (err) {
+            console.error("Failed to delete all notifications:", err);
         } finally {
             setIsMarkAllLoading(false);
         }
@@ -127,21 +159,37 @@ export default function NotificationsPage() {
     return (
         <div className="space-y-8">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
                 <h1 className="text-2xl font-semibold">Benachrichtigungen</h1>
-                <button
-                    type="button"
-                    onClick={handleMarkAllAsRead}
-                    disabled={isMarkAllLoading || sortedNotifications.length === 0}
-                    className="rounded-md px-3 py-2 text-sm font-medium border transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
-                    style={{
-                        backgroundColor: colors.primary,
-                        color: colors.buttonText,
-                        borderColor: colors.border,
-                    }}
-                >
-                    {isMarkAllLoading ? "Wird aktualisiert..." : "Alle als gelesen markieren"}
-                </button>
+                <div className="flex gap-3">
+                    <button
+                        type="button"
+                        onClick={handleMarkAllAsRead}
+                        disabled={isMarkAllLoading || sortedNotifications.length === 0}
+                        className="rounded-md px-3 py-2 text-sm font-medium border transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                        style={{
+                            backgroundColor: colors.primary,
+                            color: colors.buttonText,
+                            borderColor: colors.border,
+                        }}
+                    >
+                        {isMarkAllLoading ? "Wird aktualisiert..." : "Alle als gelesen markieren"}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={handleDeleteAllNotifications}
+                        disabled={sortedNotifications.length === 0}
+                        className="rounded-md px-3 py-2 text-sm font-medium border transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                        style={{
+                            backgroundColor: "#ffffff",
+                            color: "#b91c1c", // red-700
+                            borderColor: "#fecaca", // red-200
+                        }}
+                    >
+                        Alle Benachrichtigungen löschen
+                    </button>
+                </div>
             </div>
 
             {/* Preferences */}
@@ -254,7 +302,7 @@ export default function NotificationsPage() {
                         </div>
                     </div>
                 ) : (
-                    <p className="text-sm" style={{ color: colors.disabledText }}>
+                    <p className="text-sm" style={{color: colors.disabledText}}>
                         Lädt Einstellungen...
                     </p>
                 )}
@@ -263,57 +311,68 @@ export default function NotificationsPage() {
             {/* Notifications list */}
             <section>
                 {isLoading && sortedNotifications.length === 0 ? (
-                    <p className="text-sm" style={{ color: colors.disabledText }}>
+                    <p className="text-sm" style={{color: colors.disabledText}}>
                         Lädt Benachrichtigungen...
                     </p>
                 ) : visibleNotifications.length === 0 ? (
-                    <p className="text-sm" style={{ color: colors.disabledText }}>
+                    <p className="text-sm" style={{color: colors.disabledText}}>
                         Keine Benachrichtigungen vorhanden.
                     </p>
                 ) : (
                     <div className="space-y-0">
                         {visibleNotifications.map((n) => (
-                            <button
+                            <div
                                 key={n.id}
-                                type="button"
-                                onClick={() => void handleNotificationClick(n)}
-                                className={`w-full text-left rounded-md border px-2 py-1 transition-all ${
-                                    n.isRead ? "" : "font-medium"
-                                }`}
+                                className="w-full rounded-md border transition-all"
                                 style={{
-                                    backgroundColor: n.isRead
-                                        ? colors.cardBg
-                                        : colors.sidebarHoverBg,
+                                    backgroundColor: n.isRead ? colors.cardBg : colors.sidebarHoverBg,
                                     borderColor: colors.border,
                                     color: colors.contentText,
                                 }}
                             >
-                                <div className="flex items-center justify-between gap-2">
-                                    <span
-                                        style={{color: n.isRead ? colors.contentText : "#ffffff"}}
+                                <div className="flex items-start justify-between gap-2 px-2 py-1 text-sm">
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleNotificationClick(n)}
+                                        className={`flex-1 text-left ${n.isRead ? "" : "font-medium"}`}
                                     >
-                                        {n.title}
-                                    </span>
+                                        <div className="flex items-center justify-between gap-2">
+                    <span
+                        style={{ color: n.isRead ? colors.contentText : "#ffffff" }}
+                    >
+                        {n.title}
+                    </span>
 
-                                    <span
-                                        className="text-xs"
-                                        style={{color: colors.disabledText}}
+                                            <span
+                                                className="text-xs"
+                                                style={{ color: colors.disabledText }}
+                                            >
+                        {formatDistanceToNow(new Date(n.createdAt), {
+                            addSuffix: true,
+                            locale: de,
+                        })}
+                    </span>
+                                        </div>
+                                        {n.content && (
+                                            <p
+                                                className="text-xs line-clamp-2"
+                                                style={{ color: colors.disabledText }}
+                                            >
+                                                {n.content}
+                                            </p>
+                                        )}
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleDeleteNotification(n.id)}
+                                        className="p-1 text-red-600 hover:text-red-700 transition-all duration-200 cursor-pointer hover:scale-105"
+                                        title="Benachrichtigung löschen"
                                     >
-                                        {formatDistanceToNow(new Date(n.createdAt), {
-                                            addSuffix: true,
-                                            locale: de,
-                                        })}
-                                    </span>
+                                        <Trash2 size={16} />
+                                    </button>
                                 </div>
-                                {n.content && (
-                                    <p
-                                        className="text-sm line-clamp-2"
-                                        style={{ color: colors.disabledText }}
-                                    >
-                                        {n.content}
-                                    </p>
-                                )}
-                            </button>
+                            </div>
                         ))}
 
                         {hasMore && (

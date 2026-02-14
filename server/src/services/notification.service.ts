@@ -124,6 +124,14 @@ export class NotificationService {
         );
     }
 
+    async deleteNotification(notificationId: number, userId: number): Promise<void> {
+        await this.notificationRepo.deleteByIdForUser(notificationId, userId);
+    }
+
+    async deleteAllNotifications(userId: number): Promise<void> {
+        await this.notificationRepo.deleteAllForUser(userId);
+    }
+
     private mapTypeToPreferenceField(type: NotificationType): keyof UserNotificationPreference {
         switch (type) {
             case "project_add":

@@ -171,6 +171,12 @@ export function createRoutes(
     router.patch("/notifications/read-all", verifyAccess, (req, res) =>
         notificationController.markAllAsRead(req, res),
     );
+    router.delete("/notifications/:id", verifyAccess, (req, res) =>
+        notificationController.deleteNotification(req, res),
+    );
+    router.delete("/notifications", verifyAccess, (req, res) =>
+        notificationController.deleteAllNotifications(req, res),
+    );
 
     // Notification preferences
     router.get("/user-notification-preferences", verifyAccess, (req, res) =>
