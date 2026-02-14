@@ -88,9 +88,11 @@ export class UserController {
             const updateData: any = { ...req.body };
 
             if (uploadedFile) {
-                const relativePath = `/${uploadedFile.path.replace(/\\/g, "/")}`;
+                const relativeFsPath = path.relative(process.cwd(), uploadedFile.path);
                 
-                updateData.imageUrl = relativePath;
+                const webPath = `/${relativeFsPath.replace(/\\/g, "/")}`;
+
+                updateData.imageUrl = webPath;
 
                 const currentUser = await this.userRepository.getUserById(id);
 
