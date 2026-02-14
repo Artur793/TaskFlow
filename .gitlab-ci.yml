@@ -5,8 +5,8 @@ stages:
   - lint
   - migrate
   - build
-  - smoke
   - test
+  - smoke
 
 services:
   - name: postgres:16

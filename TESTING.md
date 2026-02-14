@@ -136,8 +136,8 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/integration/api/projects.api.spec.ts` - 10 tests 
   - `server/test/integration/api/tasks.api.spec.ts` - 10 tests 
   - `server/test/integration/api/files.api.spec.ts` - 4 tests
-  - `server/test/integration/api/conversations.api.spec.ts` - 20 tests
-  - `server/test/integration/api/messages.api.spec.ts` - 18 tests
+  - `server/test/integration/api/conversations.api.spec.ts` - 30 tests
+  - `server/test/integration/api/messages.api.spec.ts` - 16 tests
   - `server/test/integration/project.repository.spec.ts`
   - `server/test/integration/task.repository.spec.ts`
   - `server/test/integration/user.repository.spec.ts`
@@ -151,7 +151,7 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/unit/comment.repository.spec.ts`
   - `server/test/unit/taskAssignment.repository.spec.ts`
 
-**Total API Tests**: 68 (Auth: 6, Projects: 10, Tasks: 10, Files: 4, Conversations: 20, Messages: 18)
+**Total Backend API Tests**: 76 (Auth: 6, Projects: 10, Tasks: 10, Files: 4, Conversations: 30, Messages: 16)
 
 - **Test Suites**:
 
@@ -222,38 +222,64 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - DELETE /files/:fileId
     - Delete a file
 
-  **Conversations API** (20 tests)
-  - POST /conversations/direct
-    - Create direct conversation
-    - Find or create existing direct conversation
-  - POST /conversations/group
-    - Create group conversation
-  - GET /conversations
-    - Get user's conversations
-    - Require authentication
-  - GET /conversations/:conversationId/messages
-    - Get messages in conversation
-    - Return messages in chronological order
-    - Include author information
-    - Reject access for non-participants
-  - PATCH /conversations/:id
-    - Update conversation name
-  - DELETE /conversations/:id
-    - Delete conversation
+  **Conversations API** (30 tests)
+  - POST /conversations/direct (5 tests)
+    - Create direct conversation successfully
+    - Reject creation without auth token
+    - Reject if user tries to chat with themselves
+    - Return existing conversation if already exists
+    - Reject with invalid target user ID
+  - POST /conversations/group (6 tests)
+    - Create group conversation successfully
+    - Reject group creation without auth token
+    - Automatically include creator as a participant
+    - Include multiple participants
+    - Reject group with missing name
+    - Reject group with empty participant list
+  - GET /conversations (7 tests)
+    - Return empty list for new user
+    - Reject without auth token
+    - Return user's direct conversations
+    - Return user's group conversations
+    - Format direct chat with partner name
+    - Include participants information
+    - Show last message in conversation
+  - PATCH /conversations/:id (5 tests)
+    - Update group chat name successfully
+    - Reject update without auth token
+    - Reject if user is not a participant
+    - Reject if trying to rename direct chat
+    - Reject if conversation not found
+  - DELETE /conversations/:id (5 tests)
+    - Delete conversation successfully
+    - Reject deletion without auth token
+    - Reject if user is not a participant
+    - Reject if conversation not found
+    - Delete associated messages when conversation is deleted
+  - Conversation Management Flow (2 tests)
+    - Complete conversation lifecycle
+    - Handle multiple conversations per user
 
-  **Messages API** (18 tests)
-  - POST /messages
-    - Create message in conversation
-    - Reject creation without auth
-    - Require valid conversationId
-  - GET /conversations/:conversationId/messages
-    - Return messages in chronological order
-    - Include author information
-    - Return empty array if no messages exist
-    - Reject request without auth token
-    - Reject access for non-participants
-  - Message Lifecycle
-    - Send and retrieve messages in sequence
+  **Messages API** (16 tests)
+  - POST /messages (7 tests)
+    - Create message successfully
+    - Reject message creation without auth token
+    - Reject if user is not a conversation participant
+    - Reject message with missing content
+    - Reject message with invalid conversation ID
+    - Store message with default isRead as false
+    - Allow both conversation participants to send messages
+  - GET /conversations/:conversationId/messages (8 tests)
+    - Retrieve messages from a conversation
+    - Return messages in ascending order (oldest first)
+    - Reject message retrieval without auth token
+    - Reject message retrieval if user is not a participant
+    - Reject message retrieval with invalid conversation ID
+    - Return empty array for conversation with no messages
+    - Include author information in messages
+    - Limit messages to 50 by default
+  - Message Flow (1 test)
+    - Complete message exchange between two users
 
   **Projects (Integration)**
   - getAllProjects (6 tests)
@@ -501,9 +527,10 @@ docker volume rm fwe-ws-25-26-50-50_pgdata_test
 
 ---
 
-**Setup Status**: - Complete and Ready
+**Setup Status**: ✅ Complete and Ready
 **Test Database Port**: 5434 (isolated from development)
-**API Integration Tests**: 26 tests (Auth: 6, Projects: 10, Tasks: 10) 
+**Backend API Integration Tests**: 76 tests across 6 endpoints
+**Frontend E2E Tests**: 9 Cypress tests
 **Repository Tests**: Unit and integration tests for all repository methods
 **Cross-Platform**: Windows PowerShell, Linux, Mac, WSL supported
 
@@ -531,6 +558,131 @@ npm test -- --testNamePattern="Auth API"
 
 # Run specific test case
 npm test -- --testNamePattern="should register a new user successfully"
+```
+
+## E2E Testing (Frontend)
+
+### E2E Test Framework
+- **Framework**: Cypress
+- **Configuration**: `client/cypress.config.ts`
+- **Tests Location**: `client/cypress/e2e/`
+- **Language**: TypeScript
+
+### E2E Test Coverage
+
+**E2E Tests** (9 Cypress tests)
+
+**Login E2E**
+- Load login page
+- Display login form
+- Show error messages for invalid credentials
+- Navigate to registration
+- Clear form on page load
+
+**Registration E2E**
+- Load registration page
+- Display registration form
+- Show validation errors
+- Navigate to login
+- Clear form on page load
+
+**Homepage E2E**
+- Load homepage
+- Display page title
+- Show user profile section
+- Display quick action buttons
+- Navigate to different sections
+
+**Projects E2E**
+- Load projects listing page
+- Display projects list
+- Show project cards with details
+- Navigate to project creation
+- Filter/search projects
+
+**Project Details E2E**
+- Load individual project page
+- Display project information
+- Show team members
+- Navigate to tasks
+- Edit project details
+
+**Tasks E2E**
+- Load tasks page
+- Display task list
+- Filter tasks by status
+- Create new task
+- Navigate to task details
+
+**Task Details E2E**
+- Load individual task page
+- Display task information
+- Show assigned users
+- Edit task details
+- Add comments
+
+**Team E2E**
+- Load team collaboration page
+- Display team members
+- Show member roles
+- Invite new members
+- Manage member permissions
+
+**Messages E2E**
+- Load messages page
+- Display messaging interface
+- Show conversations list
+- Send and receive messages
+- Create direct chats
+
+### Running E2E Tests
+
+```bash
+# Start the development server first (in another terminal)
+npm run dev
+
+# Then run E2E tests from client directory
+cd client
+
+# Run all E2E tests
+npm run e2e
+
+# Run E2E tests in headed mode (shows browser)
+npm run e2e:headed
+
+# Run specific E2E test
+npm run e2e -- --spec cypress/e2e/messages.cy.ts
+
+# Run E2E tests in watch mode
+npm run e2e:watch
+```
+
+### E2E Test Structure
+- **Sessions**: Uses Cypress sessions for efficient login/registration reuse
+- **Data Isolation**: Each test has fresh state or cached authentication
+- **Selectors**: Uses semantic selectors (role, text, data-testid)
+- **Accessibility**: Includes checks for visibility and interactivity
+
+## Test Pyramid
+
+```
+                    ▲
+                   /│\      E2E Tests
+                  / │ \     (9 Cypress)
+                 /  │  \    Slow, Expensive
+                /───┼───\   User-focused
+               /    │    \  
+              ╱     │     ╲
+             ╱  Integration ╲  API Integration Tests
+            ╱    Tests       ╲ (76 tests)
+           ╱   (76 tests)     ╲ Medium speed
+          ╱                     ╲ Database-driven
+         ╱─────────────┬──────────╲
+        ╱            │            ╲
+       ╱  Unit Tests │ Repos       ╲ Unit Tests
+      ╱   (Fast)     │ (Mocked)     ╲ (Fast)
+     ╱_______________┼________________╲ 
+    ▼                ▼                ▼
 ```
 
 ## Frontend Testing
