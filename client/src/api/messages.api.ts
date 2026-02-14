@@ -35,3 +35,12 @@ export function createMessage(data: CreateMessageInput) {
         body: JSON.stringify(data),
     });
 }
+export function getUnreadMessagesCount() {
+    return apiFetch<{ unreadCount: number }>("/messages/unread-count");
+}
+
+export function markConversationRead(conversationId: number) {
+    return apiFetch<void>(`/conversations/${conversationId}/read`, {
+        method: "PATCH",
+    });
+}

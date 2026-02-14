@@ -4,7 +4,8 @@ import { useAuth } from "../hooks/useAuth";
 import { useColor } from "../providers/useColor";
 
 import { getMyConversations, deleteConversation, type Conversation } from "../api/conversations.api";
-import { getMessages, type Message } from "../api/messages.api";
+import {getMessages, markConversationRead, type Message} from "../api/messages.api";
+import { useUnreadMessagesBadge } from "../hooks/useUnreadMessagesBadge";
 
 import { ConversationList } from "../components/ConversationList";
 import { ChatWindow } from "../components/ChatWindow";
@@ -13,6 +14,7 @@ import { NewChatModal } from "../components/NewChatModal";
 export default function MessagesPage() {
     const { socket, isConnected } = useSocket();
     const { user } = useAuth();
+    const { refetchUnread } = useUnreadMessagesBadge();
     const colors = useColor();
 
     const [conversations, setConversations] = useState<Conversation[]>([]);
@@ -54,11 +56,17 @@ export default function MessagesPage() {
                 if(socket && isConnected) socket.emit("join_conversation", activeConvId);
                 const data = await getMessages(activeConvId);
                 setMessages(data);
-            } catch (e) { console.error(e) } 
-            finally { setIsLoadingMessages(false); }
+                await markConversationRead(activeConvId);
+                void refetchUnread();
+            } catch (e) {
+                console.error(e);
+            } finally {
+                setIsLoadingMessages(false);
+            }
         };
-        load();
-    }, [activeConvId, socket, isConnected]);
+        void load();
+    }, [activeConvId, socket, isConnected, refetchUnread]);
+
 
     // Socket Listener
     useEffect(() => {
