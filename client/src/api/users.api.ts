@@ -6,6 +6,7 @@ export type User = {
     email: string;
     firstName: string;
     lastName: string;
+    imageUrl?: string | null;
 };
 
 /**

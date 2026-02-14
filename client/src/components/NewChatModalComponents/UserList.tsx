@@ -56,7 +56,6 @@ export const UserList: React.FC<UserListProps> = ({
                                 borderColor: colors.sidebarBorder,
                                 color: isSelected ? colors.sidebarText : colors.contentText,
                             }}
-                            // Einfacher JS-Hover
                             onMouseEnter={(e) => {
                                 if (!isSelected) e.currentTarget.style.backgroundColor = colors.hover;
                             }}
@@ -66,12 +65,21 @@ export const UserList: React.FC<UserListProps> = ({
                         >
                             <div className="flex items-center gap-3">
                                 {/* Avatar */}
-                                <div
-                                    className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0 text-white"
-                                    style={{ backgroundColor: colors.info }}
-                                >
-                                    {user.firstName[0]}
-                                </div>
+                                {user.imageUrl ? (
+                                    <img
+                                        src={user.imageUrl}
+                                        alt={`${user.firstName} ${user.lastName}`}
+                                        className="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-200"
+                                    />
+                                ) : (
+                                    <div
+                                        className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0 text-white"
+                                        style={{ backgroundColor: colors.info }}
+                                    >
+                                        {user.firstName?.[0]}
+                                    </div>
+                                )}
+                                
                                 <div className="flex flex-col">
                                     <span className="font-medium">
                                         {user.firstName} {user.lastName}
