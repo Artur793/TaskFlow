@@ -125,23 +125,37 @@ test_e2e_frontend:
   stage: test
   needs: ["install_dependencies"]
   when: manual
+  services:
+    - name: postgres:16
+      alias: db
+  variables:
+    POSTGRES_DB: taskflow_dev
+    POSTGRES_USER: taskflow_user
+    POSTGRES_PASSWORD: taskflow_pass
+    DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
+    NODE_ENV: development
   script:
-    # Start live docker-compose environment
-    - docker-compose up -d
-    - sleep 15
-    # Wait for server to be healthy
+    # Start backend server in background
+    - cd server
+    - npm run dev > /tmp/server.log 2>&1 &
+    - SERVER_PID=$!
+    - sleep 5
+    # Start frontend dev server in background
+    - cd ../client
+    - npm run dev > /tmp/client.log 2>&1 &
+    - CLIENT_PID=$!
+    - sleep 8
+    # Wait for services to be ready
     - for i in {1..30}; do curl -f http://localhost:5000/ && break || sleep 1; done
-    # Wait for client to be ready
     - for i in {1..30}; do curl -f http://localhost:5173/ && break || sleep 1; done
-    # Run E2E tests from host
-    - cd client
+    # Run E2E tests
     - npm run e2e:run
+    # Cleanup
+    - kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
   after_script:
     # Show logs on failure
-    - docker-compose logs server || true
-    - docker-compose logs client || true
-    # Cleanup containers
-    - docker-compose down -v || true
+    - if [ -f /tmp/server.log ]; then echo "=== SERVER LOGS ===" && tail -50 /tmp/server.log; fi
+    - if [ -f /tmp/client.log ]; then echo "=== CLIENT LOGS ===" && tail -50 /tmp/client.log; fi
   allow_failure: true
 
 
