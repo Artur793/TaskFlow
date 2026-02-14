@@ -60,6 +60,23 @@ export class NotificationController {
         res.json({ success: true });
     };
 
+    // DELETE /notifications/:id
+    deleteNotification = async (req: Request, res: Response) => {
+        const userId = req.user!.id;
+        const notificationId = Number.parseInt(req.params.id, 10);
+
+        await this.notificationService.deleteNotification(notificationId, userId);
+        res.status(204).send();
+    };
+
+    // DELETE /notifications
+    deleteAllNotifications = async (req: Request, res: Response) => {
+        const userId = req.user!.id;
+
+        await this.notificationService.deleteAllNotifications(userId);
+        res.status(204).send();
+    };
+
     // GET /user-notification-preferences
     getPreferences = async (req: Request, res: Response) => {
         const userId = req.user!.id;

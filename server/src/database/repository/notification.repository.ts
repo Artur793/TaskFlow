@@ -1,4 +1,4 @@
-import { and, desc, eq, gt, sql, isNotNull } from "drizzle-orm";
+import { and, desc, eq, gt, sql } from "drizzle-orm";
 import { Database } from "../db";
 import {
     notifications,
@@ -111,4 +111,22 @@ export class NotificationRepository {
 
         return rows.length > 0;
     }
+
+    async deleteByIdForUser(notificationId: number, userId: number): Promise<void> {
+        await this.db
+            .delete(notifications)
+            .where(
+                and(
+                    eq(notifications.id, notificationId),
+                    eq(notifications.userId, userId),
+                ),
+            );
+    }
+
+    async deleteAllForUser(userId: number): Promise<void> {
+        await this.db
+            .delete(notifications)
+            .where(eq(notifications.userId, userId));
+    }
+
 }
