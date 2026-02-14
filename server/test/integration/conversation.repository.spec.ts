@@ -6,6 +6,7 @@ import { conversations } from "../../src/database/schema/conversations.schema";
 import { conversationParticipants } from "../../src/database/schema/conversationParticipants.schema";
 import { users } from "../../src/database/schema/users.schema";
 import { messages } from "../../src/database/schema/messages.schema";
+import { projectMembers } from "../../src/database/schema/projectMembers.schema";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
 import { User } from "../../src/database/schema/users.schema";
@@ -38,6 +39,7 @@ describe("ConversationRepository (Integration)", () => {
         await db.delete(messages);
         await db.delete(conversationParticipants);
         await db.delete(conversations);
+        await db.delete(projectMembers);
         await db.delete(users);
     });
 
@@ -46,6 +48,7 @@ describe("ConversationRepository (Integration)", () => {
         await db.delete(messages);
         await db.delete(conversationParticipants);
         await db.delete(conversations);
+        await db.delete(projectMembers);
         await db.delete(users);
 
         const hashedPassword = await bcrypt.hash("password123", 10);
@@ -87,6 +90,7 @@ describe("ConversationRepository (Integration)", () => {
         await db.delete(messages);
         await db.delete(conversationParticipants);
         await db.delete(conversations);
+        await db.delete(projectMembers);
         await db.delete(users);
         await pool.end();
     });

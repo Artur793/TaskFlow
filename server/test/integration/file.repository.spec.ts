@@ -5,7 +5,7 @@ import { databaseSchema } from "../../src/database/schema";
 import { files } from "../../src/database/schema/files.schema";
 import { users } from "../../src/database/schema/users.schema";
 import { projects } from "../../src/database/schema/projects.schema";
-import { eq } from "drizzle-orm";
+import { projectMembers } from "../../src/database/schema/projectMembers.schema";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
 
@@ -27,12 +27,14 @@ describe("FileRepository (Integration)", () => {
         repository = new FileRepository(db);
 
         await db.delete(files);
+        await db.delete(projectMembers);
         await db.delete(projects);
         await db.delete(users);
     });
 
     beforeEach(async () => {
         await db.delete(files);
+        await db.delete(projectMembers);
         await db.delete(projects);
         await db.delete(users);
 
@@ -69,6 +71,7 @@ describe("FileRepository (Integration)", () => {
 
     afterAll(async () => {
         await db.delete(files);
+        await db.delete(projectMembers);
         await db.delete(projects);
         await db.delete(users);
         await pool.end();

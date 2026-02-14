@@ -41,9 +41,12 @@ if ($attempt -eq $maxAttempts) {
 # Run migrations
 Write-Host "Running database migrations..." -ForegroundColor Cyan
 $env:DATABASE_URL = "postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test"
+Push-Location server
 npm run db:migrate
+$migrationExitCode = $LASTEXITCODE
+Pop-Location
 
-if ($LASTEXITCODE -ne 0) {
+if ($migrationExitCode -ne 0) {
     Write-Host "Migrations failed" -ForegroundColor Red
     exit 1
 }
