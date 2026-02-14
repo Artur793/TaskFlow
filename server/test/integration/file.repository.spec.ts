@@ -8,8 +8,6 @@ import { projects } from "../../src/database/schema/projects.schema";
 import { projectMembers } from "../../src/database/schema/projectMembers.schema";
 import { messages } from "../../src/database/schema/messages.schema";
 import { conversations } from "../../src/database/schema/conversations.schema";
-import { messages } from "../../src/database/schema/messages.schema";
-import { conversations } from "../../src/database/schema/conversations.schema";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
 
