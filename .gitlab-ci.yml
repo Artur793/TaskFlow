@@ -139,27 +139,28 @@ test_e2e_frontend:
       - server/node_modules/
       - client/node_modules/
       - /root/.cache/Cypress
+  before_script:
+    # Install Cypress dependencies for headless mode
+    - apt-get update -qq && apt-get install -y --no-install-recommends xvfb
   script:
-    # Setup and build server
+    # Setup and start backend dev server
     - cd server
-    - npm run build
     - npm run db:migrate
-    # Start backend server on port 5000
-    - npm start > /tmp/server.log 2>&1 &
+    - npm run dev > /tmp/server.log 2>&1 &
     - SERVER_PID=$!
     - sleep 10
-    # Start frontend dev server on port 5173
+    # Start frontend dev server
     - cd ../client
     - npm run dev > /tmp/client.log 2>&1 &
     - CLIENT_PID=$!
     - sleep 15
     # Install Cypress if not cached
-    - npm run cypress:install || npx cypress install || true
+    - npx cypress install || true
     # Wait for server and client to be ready
     - for i in {1..60}; do curl -s http://localhost:5000/ && break || sleep 1; done
     - for i in {1..60}; do curl -s http://localhost:5173/ && break || sleep 1; done
-    # Run E2E tests
-    - npm run e2e:run
+    # Run E2E tests with xvfb
+    - xvfb-run -a npm run e2e:run
     # Cleanup
     - kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
   after_script:
