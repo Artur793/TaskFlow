@@ -6,13 +6,29 @@
 
 ###  Vision
 
+---
+
+## Tech-Stack
+
+**Backend**: Node.js (v20), Express, TypeScript
+
+**Frontend**: React, TypeScript, Vite, Tailwind CSS
+
+**Datenbank**: PostgreSQL
+
+**ORM / Migrations**: Drizzle ORM
+
+**Testing**: Jest/Vitest (Backend), React Testing Library, Cypress (E2E)
+
+---
+
 Wir glauben, dass Projektmanagement nicht kompliziert sein muss. TaskFlow macht es Teams einfach, den Überblick zu behalten, effektiv zu kommunizieren und gemeinsam Ziele zu erreichen – ohne sich in komplexen Tools zu verlieren.
-#  TaskFlow – Lokales Setup
+##  TaskFlow – Lokales Setup
 
 Willkommen im TaskFlow-Projekt!  
 Diese Anleitung zeigt dir Schritt für Schritt, wie du das Projekt lokal starten kannst – komplett mit Frontend, Backend und PostgreSQL über Docker Compose.
 
-##  Voraussetzungen
+###  Voraussetzungen
 
 - **Docker** & **Docker Compose** installiert
 - **Node.js** (v20+) und **npm** (optional, für lokale Entwicklung ohne Docker)
@@ -20,16 +36,16 @@ Diese Anleitung zeigt dir Schritt für Schritt, wie du das Projekt lokal starten
 
 ---
 
-##  Schnellstart mit Docker Compose
+###  Schnellstart mit Docker Compose
 
-### Repository klonen
+#### Repository klonen
 
 ```bash
 git clone <REPO_URL>
 cd taskflow
 ```
 
-### Umgebungsvariablen konfigurieren
+#### Umgebungsvariablen konfigurieren
 
 Erstelle eine `.env`-Datei im `server`-Ordner:
 
@@ -60,7 +76,7 @@ EMAIL_PASS=dein_app_passwort
 > - Für Docker-Entwicklung: `@db:5432` verwenden (Container-Netzwerk)
 > - Für lokale Entwicklung ohne Docker: `@localhost:5433` verwenden
 
-### Docker Container starten
+#### Docker Container starten
 
 Aus dem **Projekt-Wurzelverzeichnis**:
 
@@ -81,7 +97,7 @@ Docker erstellt und startet automatisch:
 - ✅ `taskflow-server` - Server is running on port 5000
 - ✅ `taskflow-client` - Local: http://localhost:5173
 
-###  Datenbank-Migrationen
+####  Datenbank-Migrationen
 
 Die Migrationen werden automatisch beim Server-Start ausgeführt. Falls du sie manuell ausführen möchtest:
 
@@ -90,7 +106,7 @@ Die Migrationen werden automatisch beim Server-Start ausgeführt. Falls du sie m
 docker exec -it taskflow-server npm run db:migrate
 ```
 
-### Testen der Backend-Verbindung
+#### Testen der Backend-Verbindung
 
 Teste die Datenbankverbindung:
 
@@ -107,7 +123,7 @@ Erwartete Antwort:
 
 ---
 
-## 🔧 Lokale Entwicklung (ohne Docker)
+## Lokale Entwicklung (ohne Docker)
 
 ###  Datenbank starten
 
@@ -126,7 +142,7 @@ DATABASE_URL=postgresql://taskflow_user:taskflow_pass@localhost:5433/taskflow_de
 JWT_SECRET=geheimer_schluessel_fuer_jwt_mindestens_32_zeichen
 ```
 
-> **📌 Beachte:** Port `5433` (vom Host erreichbar), nicht `5432`
+> **Beachte:** Port `5433` (vom Host erreichbar), nicht `5432`
 
 ###  Dependencies installieren
 
@@ -167,7 +183,7 @@ Die Anwendung ist nun erreichbar unter:
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ### Unit & Integration Tests
 
@@ -219,7 +235,7 @@ npm run e2e:headless
 
 ---
 
-## 🛠️ Nützliche Befehle
+## Nützliche Befehle
 
 ### Docker
 
@@ -282,54 +298,55 @@ Wenn alles funktioniert, bekommst du ein JSON mit einem Zeitstempel:
 "dbTime": "2025-01-01T12:34:56.789Z"
 }
 ```
+---
 
-# 🧩 Datenmodell & UML-Diagramm
-
+## Datenmodell & UML-Diagramm
+Das vollständige UML-Diagramm des Datenmodells ist als PDF im Repository unter `docs/UML_Diagram.pdf` enthalten.
+Da können Sie die vollständige Struktur mit allen Entitäten, Attributen und Beziehungen grafisch sehen.
 TaskFlow arbeitet mit einem umfassenden Datenmodell, das folgende Hauptbereiche abdeckt:
 
-## 📊 Zentrale Entitäten
+### Zentrale Entitäten
 
-### Projektverwaltung
+#### Projektverwaltung
 - **User** – Benutzer des Systems
 - **Project** – Container für Aufgaben (z. B. „Kampagne Winter", „Release 1.0")
 - **Task** – Einzelne Aufgaben innerhalb eines Projekts
 - **ProjectMembers** – Zuordnungstabelle für Projekt-Mitgliedschaften (M:N)
 - **TaskAssignment** – Zuordnungstabelle für Task-Zuweisungen an User (M:N)
 
-### Kommunikation
+#### Kommunikation
 - **Comment** – Kommentare zu Aufgaben (mit verschachtelten Antworten)
 - **Conversation** – Chat-Konversationen zwischen Benutzern
 - **ConversationParticipants** – Teilnehmer einer Konversation (M:N)
 - **Message** – Nachrichten innerhalb von Konversationen
 
-### Dateiverwaltung & Benachrichtigungen
+#### Dateiverwaltung & Benachrichtigungen
 - **Files** – Hochgeladene Dateien zu Projekten
 - **Notification** – System-Benachrichtigungen für Benutzer
 - **UserNotificationPreferences** – Individuelle Benachrichtigungs-Einstellungen
 
----
 
-## 🔗 Wichtigste Beziehungen
+### Wichtigste Beziehungen
 
-### Projektverwaltung
+#### Projektverwaltung
 - Ein **Project** hat **viele Tasks** (1:N)
 - Ein **Task** gehört zu **genau einem Project** (N:1)
 - Ein **Task** kann **mehreren Usern** zugewiesen sein (M:N über TaskAssignment)
 - Ein **User** kann **in mehreren Projekten Mitglied** sein (M:N über ProjectMembers)
 - Ein **Project** hat **einen Owner** (createdByUserId → User)
 
-### Aufgaben & Kommentare
+#### Aufgaben & Kommentare
 - Ein **Task** kann **viele Comments** haben (1:N)
 - Jeder **Comment** hat genau **einen Author** (User)
 - **Comments** können **verschachtelt** sein (parent-child Beziehung)
 - Ein **Comment** kann **viele Antworten** (replies) haben (selbstreferenzierend)
 
-### Kommunikation
+#### Kommunikation
 - Ein **User** kann an **mehreren Conversations** teilnehmen (M:N über ConversationParticipants)
 - Eine **Conversation** hat **viele Messages** (1:N)
 - Jede **Message** hat genau **einen Author** (User)
 
-### Dateien & Benachrichtigungen
+#### Dateien & Benachrichtigungen
 - Ein **Project** kann **viele Files** haben (1:N)
 - Jede **File** wurde von genau **einem User hochgeladen**
 - Ein **User** kann **viele Notifications** haben (1:N)
@@ -337,14 +354,7 @@ TaskFlow arbeitet mit einem umfassenden Datenmodell, das folgende Hauptbereiche 
 
 ---
 
-### 🎨 UML-Diagramm
-
-Das vollständige UML-Diagramm des Datenmodells ist als PDF im Repository unter `docs/UML_Diagram.pdf` enthalten.
-Da können Sie die vollständige Struktur mit allen Entitäten, Attributen und Beziehungen grafisch sehen.
-
----
-
-## 🔑 Wichtige Designentscheidungen
+## Wichtige Designentscheidungen
 
 1. **CASCADE DELETE**: Bei Löschung eines Projects/Tasks werden zugehörige Tasks/Comments automatisch gelöscht
 2. **Verschachtelte Kommentare**: `parent_comment_id` ermöglicht Thread-Diskussionen
