@@ -93,7 +93,7 @@ kannst – komplett mit Frontend, Backend und PostgreSQL über Docker Compose.
 #### Repository klonen
 
 ```bash
-git clone <REPO_URL>
+git clone https://code.fbi.h-da.de/junior.dongmonguemo/fwe-ws-25-26-50-50.git
 cd fwe-ws-25-26-50-50
 ```
 
@@ -123,10 +123,6 @@ EMAIL_PORT=587
 EMAIL_USER=deine_email@gmail.com
 EMAIL_PASS=dein_app_passwort
 ```
-
-> **⚠️ Wichtig:**
-> - Für Docker-Entwicklung: `@db:5432` verwenden (Container-Netzwerk)
-> - Für lokale Entwicklung ohne Docker: `@localhost:5433` verwenden
 
 #### Packages installieren
 
