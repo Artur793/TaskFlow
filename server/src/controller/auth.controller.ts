@@ -34,10 +34,10 @@ export class AuthController {
             });
 
             res.status(201).json({ user: createdUser });
-        } catch (err) {
+        } catch (err: unknown) {
             if (err instanceof Error && "issues" in err) {
                 res.status(400).json({
-                    error: (err as any).issues?.[0]?.message ?? "Validation error",
+                    error: (err as { issues: Array<{ message: string }> }).issues?.[0]?.message ?? "Validation error",
                 });
                 return;
             }
@@ -72,10 +72,10 @@ export class AuthController {
             });
 
             res.status(200).json({ accessToken: token });
-        } catch (err) {
+        } catch (err: unknown) {
             if (err instanceof Error && "issues" in err) {
                 res.status(400).json({
-                    error: (err as any).issues?.[0]?.message ?? "Validation error",
+                    error: (err as { issues: Array<{ message: string }> }).issues?.[0]?.message ?? "Validation error",
                 });
                 return;
             }

@@ -203,6 +203,7 @@ export default function Team() {
                                             e.stopPropagation();
                                             toggleMembers(project.id);
                                         }}
+                                        data-testid={`toggle-members-${project.id}`}
                                         className="p-2 rounded transition-all duration-300 hover:scale-110 hover:shadow-md"
                                         style={{
                                             backgroundColor: colors.transparent,

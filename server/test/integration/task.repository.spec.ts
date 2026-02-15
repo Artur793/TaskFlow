@@ -6,6 +6,8 @@ import { tasks } from "../../src/database/schema/tasks.schema";
 import { projects } from "../../src/database/schema/projects.schema";
 import { users } from "../../src/database/schema/users.schema";
 import { taskAssignments } from "../../src/database/schema/taskAssignments.schema";
+import { messages } from "../../src/database/schema/messages.schema";
+import { conversations } from "../../src/database/schema/conversations.schema";
 import { eq } from "drizzle-orm";
 import * as bcrypt from "bcrypt";
 import { Database } from "../../src/database/db";
@@ -35,6 +37,8 @@ describe("TaskRepository (Integration)", () => {
         // Clear all test data at the start to ensure clean slate
         // Delete in reverse order of foreign key dependencies
         await db.delete(taskAssignments);
+        await db.delete(messages);
+        await db.delete(conversations);
         await db.delete(tasks);
         await db.delete(projects);
         await db.delete(users);
@@ -43,6 +47,8 @@ describe("TaskRepository (Integration)", () => {
     beforeEach(async () => {
         // Clean up test data (delete in reverse order of foreign key dependencies)
         await db.delete(taskAssignments);
+        await db.delete(messages);
+        await db.delete(conversations);
         await db.delete(tasks);
         await db.delete(projects);
         await db.delete(users);

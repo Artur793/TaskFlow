@@ -25,14 +25,18 @@ import { Modal } from "./MemberModal";
 
 // --- 1. Reine UI-Komponente (Das Aussehen der Karte) ---
 function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean }) {
-    const [assignedUser, setAssignedUser] = useState<TaskAssignmentUser["user"] | null>(null);
+    const [assignedUser, setAssignedUser] = useState<(TaskAssignmentUser["user"] & { userId: number }) | null>(null);
     const [showMemberModal, setShowMemberModal] = useState(false);
 
     useEffect(() => {
         getUsersForTask(task.id)
             .then((assignments) => {
                 if (assignments && assignments.length > 0) {
-                    setAssignedUser(assignments[0].user);
+                    const assignment = assignments[0];
+                    setAssignedUser({
+                        ...assignment.user,
+                        userId: assignment.userId,
+                    });
                 } else {
                     setAssignedUser(null);
                 }
@@ -94,6 +98,7 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
                         to={`/task/${task.id}`}
                         className="text-indigo-600 hover:text-indigo-800 font-medium"
                         onPointerDown={(e) => e.stopPropagation()}
+                        data-testid={`task-details-link-${task.id}`}
                     >
                         Details
                     </Link>
@@ -108,7 +113,14 @@ function TaskCard({ task, isOverlay = false }: { task: Task; isOverlay?: boolean
                     <Modal
                         open={showMemberModal}
                         onClose={() => setShowMemberModal(false)}
-                        user={assignedUser}
+                        user={{
+                            userId: assignedUser.id,
+                            firstName: assignedUser.firstName,
+                            lastName: assignedUser.lastName,
+                            email: assignedUser.email,
+                            imageUrl: assignedUser.imageUrl ?? null,
+                            phoneNumber: assignedUser.phoneNumber ?? "",
+                        }}
                     />
                 </div>
             )}

@@ -8,6 +8,7 @@ module.exports = {
     transform: {
         ...tsJestTransformCfg,
     },
+    setupFilesAfterEnv: ["./jest.setup.js"],
     globals: {
         "ts-jest": {
             tsconfig: "tsconfig.test.json",

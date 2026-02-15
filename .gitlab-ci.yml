@@ -1,9 +1,11 @@
-image: node:18
+image: cypress/base:latest
 
 stages:
   - install
+  - lint
   - migrate
   - build
+  - smoke
   - test
 
 services:
@@ -22,16 +24,32 @@ variables:
 cache:
   paths:
     - server/node_modules/
+    - client/node_modules/
 
 install_dependencies:
   stage: install
   script:
     - cd server
     - npm ci
+    - cd ../client
+    - npm ci
   artifacts:
     expire_in: 1 hour
     paths:
       - server/node_modules/
+      - client/node_modules/
+
+lint_frontend:
+  stage: lint
+  script:
+    - cd client
+    - npm run lint
+
+lint_backend:
+  stage: lint
+  script:
+    - cd server
+    - npm run lint
 
 run_migration:
   stage: migrate
@@ -41,8 +59,6 @@ run_migration:
 
 build_backend:
   stage: build
-  variables:
-
   script:
     - cd server
     - npm run build
@@ -51,16 +67,52 @@ build_backend:
     paths:
       - server/dist/
 
-test_backend:
-  stage: test
+build_frontend:
+  stage: build
+  script:
+    - cd client
+    - npm run build
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - client/dist/
+
+smoke_test_backend:
+  stage: smoke
   services:
     - name: postgres:16
-      alias: test-db
+      alias: db
   variables:
     POSTGRES_DB: taskflow_test
     POSTGRES_USER: taskflow_test_user
     POSTGRES_PASSWORD: taskflow_test_pass
-    DATABASE_URL: "postgresql://taskflow_test_user:taskflow_test_pass@test-db:5432/taskflow_test"
+    DATABASE_URL: "postgresql://taskflow_test_user:taskflow_test_pass@db:5432/taskflow_test"
+    NODE_ENV: test
+    JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
+  script:
+    - cd server
+    - npm run db:migrate
+    - npm test -- test/smoke.spec.ts
+  allow_failure: true
+
+smoke_test_frontend:
+  stage: smoke
+  script:
+    - cd client
+    - npm test -- test/smoke --runInBand
+  allow_failure: true
+
+test_backend:
+  stage: test
+  needs: ["install_dependencies"]
+  services:
+    - name: postgres:16
+      alias: db
+  variables:
+    POSTGRES_DB: taskflow_test
+    POSTGRES_USER: taskflow_test_user
+    POSTGRES_PASSWORD: taskflow_test_pass
+    DATABASE_URL: "postgresql://taskflow_test_user:taskflow_test_pass@db:5432/taskflow_test"
     NODE_ENV: test
     JWT_SECRET: "ci-test-secret-should-be-at-least-32-characters"
   script:
@@ -68,3 +120,40 @@ test_backend:
     - npm run db:migrate
     - npm run test:unit
     - npm run test:integration
+
+test_e2e_frontend:
+  stage: test
+  needs: ["install_dependencies"]
+  when: manual
+  services:
+    - name: postgres:16
+      alias: db
+  variables:
+    POSTGRES_DB: taskflow_dev
+    POSTGRES_USER: taskflow_user
+    POSTGRES_PASSWORD: taskflow_pass
+    DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
+    NODE_ENV: development
+  script:
+    - cd server
+    - npm run db:migrate
+    - PORT=5000 npm run dev > /dev/null 2>&1 &
+    - echo "Backend starting..."
+    - sleep 10
+    - cd ../client
+    - npm run dev > /dev/null 2>&1 &
+    - echo "Frontend starting..."
+    - sleep 20
+    - npx cypress install
+    - npx cypress run --headless --config requestTimeout=15000,responseTimeout=15000,pageLoadTimeout=15000
+  artifacts:
+    when: always
+    paths:
+      - client/cypress/screenshots/
+      - client/cypress/videos/
+    expire_in: 7 days
+  allow_failure: true
+
+
+
+

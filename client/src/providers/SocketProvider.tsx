@@ -32,6 +32,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
         socketInstance.on("connect", () => {
             console.log("Connected to Socket.IO, ID:", socketInstance.id);
             setIsConnected(true);
+            setSocket(socketInstance);
         });
 
         socketInstance.on("connect_error", (err) => {
@@ -41,10 +42,8 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
         socketInstance.on("disconnect", () => {
             console.log("Disconnected from Socket.IO");
             setIsConnected(false);
+            setSocket(null);
         });
-
-        // 4. State setzen
-        setSocket(socketInstance);
 
         // 5. Cleanup-Funktion
         return () => {
@@ -56,7 +55,7 @@ export const SocketProvider = ({ children }: { children: React.ReactNode }) => {
             setIsConnected(false);
         };
 
-    }, [user?.id, token]);
+    }, [user, token]);
 
     return (
         <SocketContext.Provider value={{ socket, isConnected }}>

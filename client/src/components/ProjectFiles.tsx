@@ -51,9 +51,9 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
         try {
             const newFile = await uploadProjectFile(projectId, file);
             setFiles((prev) => [newFile, ...prev]);
-        } catch (e: any) {
-            console.error(e);
-            alert("Upload fehlgeschlagen: " + (e.message || "Unbekannter Fehler"));
+        } catch (_e) {
+            console.error(_e);
+            alert("Upload fehlgeschlagen: " + (_e instanceof Error && _e.message ? _e.message : "Unbekannter Fehler"));
         } finally {
             setIsUploading(false);
         }
@@ -108,7 +108,7 @@ export default function ProjectFiles({ projectId, projectOwnerId }: ProjectFiles
         try {
             await deleteFile(fileId);
             setFiles((prev) => prev.filter((f) => f.id !== fileId));
-        } catch (e) {
+        } catch (_e) {
             alert("Konnte Datei nicht löschen");
         }
     };

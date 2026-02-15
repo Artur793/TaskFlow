@@ -188,11 +188,7 @@ export default function ProjectPage() {
                             <span>Aufgabe erstellen</span>
                         </button>
 
-                        <DeleteProjectButton 
-                            projectId={project.id} 
-                            projectName={project.title} 
-                            redirectAfterDelete={true} 
-                        />
+                        <DeleteProjectButton projectId={project.id} projectName={project.title} redirectAfterDelete/>
                     </div>
                 )}
             </div>
