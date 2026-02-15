@@ -34,36 +34,36 @@ effektiv zu kommunizieren und gemeinsam Ziele zu erreichen – ohne sich in komp
 TaskFlow bietet eine Reihe von Funktionen, die den gesamten Lebenszyklus von 
 Projekten und Aufgaben abdecken:
 
-### Projekt- & Aufgabenverwaltung
+- ### Projekt- & Aufgabenverwaltung
 Erstellen und verwalten von Projekten mit Start- und Fälligkeitsdatum, Beschreibung und Owner, 
 inklusive Aufgaben mit Status, Priorität, Fälligkeitsdatum und flexibler 
 Drag-&-Drop-Sortierung über das position-Feld.
 
-### Team- und Rollenstruktur
+- ### Team- und Rollenstruktur
 Projekte können mehreren Benutzern zugeordnet werden (Projektmitglieder), 
 Aufgaben können direkt beim Erstellen oder nachträglich einem oder mehreren 
 Teammitgliedern zugewiesen werden.
 
-### Kommentarsystem mit Threads
+- ### Kommentarsystem mit Threads
 Aufgaben besitzen ein Kommentarsystem mit verschachtelten Antworten über 
 parent_comment_id, sodass Diskussions-Threads und Rückfragen entlang einer 
 Aufgabe nachvollziehbar bleiben.
 
-### Benachrichtigungen & Präferenzen
+- ### Benachrichtigungen & Präferenzen
 Nutzer erhalten systemweite Benachrichtigungen zu relevanten Ereignissen 
 (z.B. Projektbeitritt, Task-Zuweisung, Kommentare, Fälligkeiten) und können 
 über UserNotificationPreferences granular steuern, welche Benachrichtigungen 
 (inklusive E-Mail) aktiv sind.
 
-### Chat & Konversationen
+- ### Chat & Konversationen
 Eigenes Chat-System mit Conversations (z.B. Direkt- oder Gruppen-Chats, 
 projektbezogene Konversationen) und Messages, inkl. Teilnehmerverwaltung über ConversationParticipants.
 
-### Datei-Uploads pro Projekt
+- ### Datei-Uploads pro Projekt
 Projekte unterstützen Datei-Uploads mit Metadaten wie Dateiname, 
 Pfad, Größe und MIME-Typ, verknüpft mit dem hochladenden Benutzer.
 
-### Getrennte Frontend-/Backend-Architektur mit Tests
+- ### Getrennte Frontend-/Backend-Architektur mit Tests
 Klar getrenntes React-Frontend und Node/Express-Backend mit automatisierten Unit-, 
 Integrations- und E2E-Tests zur Absicherung von API, Datenbanklogik und UI-Flows.
 
@@ -348,7 +348,7 @@ Wenn alles funktioniert, bekommst du ein JSON mit einem Zeitstempel:
 ---
 
 ## Datenmodell & UML-Diagramm
-Das vollständige UML-Diagramm des Datenmodells ist als PDF im Repository unter `docs/UML_Diagram.pdf` enthalten.
+Das vollständige UML-Diagramm des Datenmodells ist als PDF im Repository unter [docs/UML_Diagram.pdf](docs/UML_Diagram.pdf) enthalten.
 Da können Sie die vollständige Struktur mit allen Entitäten, Attributen und Beziehungen grafisch sehen.
 TaskFlow arbeitet mit einem umfassenden Datenmodell, das folgende Hauptbereiche abdeckt:
 

@@ -140,12 +140,7 @@ export default function ProjectPage() {
                         </div>
                         <div className="flex items-center gap-1">
                             <Calendar size={16} />
-                            <Link
-                                to={`/project/${project.id}/calendar`}
-                                className="hover:text-indigo-800 font-medium"
-                            >
-                                Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}
-                            </Link>
+                            <span> Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <CheckSquare size={16} />
