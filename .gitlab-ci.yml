@@ -137,13 +137,13 @@ test_e2e_frontend:
   script:
     - cd server
     - npm run db:migrate
-    - PORT=5000 npm run dev
+    - PORT=5000 npm run dev &
     - echo "Backend starting..."
     - sleep 10
     - cd ../client
-    - npm run dev
+    - npm run dev &
     - echo "Frontend starting..."
-    - sleep 10
+    - sleep 20
     - npx cypress install
     - npx cypress run --headless --config requestTimeout=15000,responseTimeout=15000,pageLoadTimeout=15000
   artifacts:
