@@ -17,7 +17,8 @@ please start Docker before
 chmod +x scripts/run-tests
 ```
 
-## NPM Commands (run from `server/` directory)
+
+## NPM Commands (run from `server/` directory, run setup-test-db before)
 
 ```bash
 npm run test:integration          # Run integration tests
@@ -26,6 +27,14 @@ npm run test:unit                # Run unit tests
 npm run test:unit:watch         # Run with file watch
 npm test                        # Run all tests
 npm run test:watch              # All tests with watch
+```
+
+## Frontend Testing (run from `client/` directory)
+
+```bash
+npm test                # Run frontend tests with Jest
+npm test -- --watch    # Run with file watch
+npm test -- --coverage # Run with coverage report
 ```
 
 ## Database
@@ -128,17 +137,22 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - `server/test/integration/api/projects.api.spec.ts` - 10 tests 
   - `server/test/integration/api/tasks.api.spec.ts` - 10 tests 
   - `server/test/integration/api/files.api.spec.ts` - 4 tests
+  - `server/test/integration/api/conversations.api.spec.ts` - 30 tests
+  - `server/test/integration/api/messages.api.spec.ts` - 16 tests
   - `server/test/integration/project.repository.spec.ts`
   - `server/test/integration/task.repository.spec.ts`
   - `server/test/integration/user.repository.spec.ts`
+  - `server/test/integration/conversation.repository.spec.ts`
+  - `server/test/integration/message.repository.spec.ts`
   - `server/test/unit/project.repository.spec.ts`
   - `server/test/unit/task.repository.spec.ts`
   - `server/test/unit/user.repository.spec.ts`
+  - `server/test/unit/conversation.repository.spec.ts`
   - `server/test/unit/projectMember.reposity.spec.ts`
   - `server/test/unit/comment.repository.spec.ts`
   - `server/test/unit/taskAssignment.repository.spec.ts`
 
-**Total API Tests**: 30 (Auth: 6, Projects: 10, Tasks: 10, Files: 4)
+**Total Backend API Tests**: 76 (Auth: 6, Projects: 10, Tasks: 10, Files: 4, Conversations: 30, Messages: 16)
 
 - **Test Suites**:
 
@@ -209,6 +223,65 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - DELETE /files/:fileId
     - Delete a file
 
+  **Conversations API** (30 tests)
+  - POST /conversations/direct (5 tests)
+    - Create direct conversation successfully
+    - Reject creation without auth token
+    - Reject if user tries to chat with themselves
+    - Return existing conversation if already exists
+    - Reject with invalid target user ID
+  - POST /conversations/group (6 tests)
+    - Create group conversation successfully
+    - Reject group creation without auth token
+    - Automatically include creator as a participant
+    - Include multiple participants
+    - Reject group with missing name
+    - Reject group with empty participant list
+  - GET /conversations (7 tests)
+    - Return empty list for new user
+    - Reject without auth token
+    - Return user's direct conversations
+    - Return user's group conversations
+    - Format direct chat with partner name
+    - Include participants information
+    - Show last message in conversation
+  - PATCH /conversations/:id (5 tests)
+    - Update group chat name successfully
+    - Reject update without auth token
+    - Reject if user is not a participant
+    - Reject if trying to rename direct chat
+    - Reject if conversation not found
+  - DELETE /conversations/:id (5 tests)
+    - Delete conversation successfully
+    - Reject deletion without auth token
+    - Reject if user is not a participant
+    - Reject if conversation not found
+    - Delete associated messages when conversation is deleted
+  - Conversation Management Flow (2 tests)
+    - Complete conversation lifecycle
+    - Handle multiple conversations per user
+
+  **Messages API** (16 tests)
+  - POST /messages (7 tests)
+    - Create message successfully
+    - Reject message creation without auth token
+    - Reject if user is not a conversation participant
+    - Reject message with missing content
+    - Reject message with invalid conversation ID
+    - Store message with default isRead as false
+    - Allow both conversation participants to send messages
+  - GET /conversations/:conversationId/messages (8 tests)
+    - Retrieve messages from a conversation
+    - Return messages in ascending order (oldest first)
+    - Reject message retrieval without auth token
+    - Reject message retrieval if user is not a participant
+    - Reject message retrieval with invalid conversation ID
+    - Return empty array for conversation with no messages
+    - Include author information in messages
+    - Limit messages to 50 by default
+  - Message Flow (1 test)
+    - Complete message exchange between two users
+
   **Projects (Integration)**
   - getAllProjects (6 tests)
   - getProjectById (3 tests)
@@ -261,6 +334,36 @@ docker-compose -f docker-compose.test.yml exec test-db psql -U taskflow_test_use
   - createUser (1 test)
   - updateUser (1 test)
   - deleteUser (1 test)
+
+  **Conversations (Integration)**
+  - createDirectConversation (3 tests)
+  - createGroupConversation (3 tests)
+  - getUserConversations (4 tests)
+  - getConversationById (2 tests)
+  - findExistingDirectConversation (3 tests)
+  - updateConversation (2 tests)
+  - deleteConversation (3 tests)
+  - Edge Cases (5 tests)
+
+  **Conversations (Unit)**
+  - createDirectConversation (1 test)
+  - createGroupConversation (1 test)
+  - getUserConversations (1 test)
+  - getConversationById (1 test)
+  - findExistingDirectConversation (1 test)
+  - updateConversation (1 test)
+  - deleteConversation (1 test)
+
+  **Messages (Integration)**
+  - createMessage (4 tests)
+  - getMessagesByConversationId (7 tests)
+  - isUserParticipant (5 tests)
+  - Message Lifecycle (2 tests)
+
+  **Messages (Unit)**
+  - createMessage (1 test)
+  - getMessagesByConversationId (1 test)
+  - isUserParticipant (1 test)
 
   **Comments (Unit)**
   - getByTaskId (1 test)
@@ -425,34 +528,152 @@ docker volume rm fwe-ws-25-26-50-50_pgdata_test
 
 ---
 
-**Setup Status**: - Complete and Ready
+**Setup Status**: ✅ Complete and Ready
 **Test Database Port**: 5434 (isolated from development)
-**API Integration Tests**: 26 tests (Auth: 6, Projects: 10, Tasks: 10) 
+**Backend API Integration Tests**: 76 tests across 6 endpoints
+**Frontend E2E Tests**: 9 Cypress tests
 **Repository Tests**: Unit and integration tests for all repository methods
 **Cross-Platform**: Windows PowerShell, Linux, Mac, WSL supported
 
 ## Key Test Features
 
 ### API Integration Tests
-- **Authentication**: Custom middleware for test environment (bypasses dependency injection)
-- **Database Cleanup**: Proper foreign key order (taskAssignments → comments → tasks → projectMembers → projects → users)
-- **Error Handling**: Tests for validation errors, authentication failures, and edge cases
-- **TypeScript**: Type-safe request/response handling with Express type extensions
+- Custom test middleware for auth
+- Database cleanup with proper foreign key order
+- TypeScript type-safe handling
+- Validation, auth, and error case tests
 
 ### Test Database
-- Isolated PostgreSQL instance on port 5434
-- Separate from development database (port 5433)
-- Clean state before each test
-- Docker-managed for consistency
+- Port: 5434 (separate from dev: 5433)
+- Isolated instance per test run
+- Docker-managed
 
 ### Running Individual Tests
 ```bash
-# Run specific test file
 npm test -- auth.api.spec.ts
-
-# Run specific test suite
 npm test -- --testNamePattern="Auth API"
+npm test -- --testNamePattern="should register new user"
+```
 
-# Run specific test case
-npm test -- --testNamePattern="should register a new user successfully"
+## E2E Testing (Frontend)
+
+### Configuration
+
+| Setting | Value |
+|---------|-------|
+| Framework | Cypress 15.10.0 |
+| Tests | `client/cypress/e2e/` |
+| Config | `client/cypress.config.ts` |
+| Language | TypeScript |
+
+### Backend Proxy
+
+`client/vite.config.ts`:
+```typescript
+target: process.env.VITE_DOCKER === "true" ? "http://server:5000" : "http://localhost:5000"
+```
+
+| Environment | VITE_DOCKER | Backend |
+|-------------|------------|---------|
+| Local       | (not set)  | localhost:5000 |
+| Docker      | true       | server:5000 |
+| CI          | (not set)  | localhost:5000 |
+
+### E2E Tests
+
+- `login.cy.ts`
+- `register.cy.ts`
+- `homepage.cy.ts`
+- `projects.cy.ts`
+- `project.cy.ts`
+- `tasks.cy.ts`
+- `task.cy.ts`
+- `team.cy.ts`
+- `messages.cy.ts`
+
+### Running Tests
+
+**Local Development**
+```bash
+# Terminal 1
+cd server && npm run dev
+
+# Terminal 2
+cd client && npm run dev
+
+# Terminal 3
+cd client && npm run e2e
+```
+
+**Docker Compose**
+```bash
+docker-compose up
+# In another terminal
+cd client && npm run e2e
+```
+
+**GitLab CI**
+```bash
+# Manually trigger test_e2e_frontend job
+# Points: CI/CD → Pipelines → Play button
+```
+
+### Test Features
+
+- Sessions cached with `cacheAcrossSpecs: true`
+- Each test file has unique session identifier
+- URL verification before running tests
+- Form `.clear()` before `.type()`
+- Input delay: `{ delay: 50 }`
+- Timeout: 15 seconds
+
+
+## Test Pyramid
+
+```
+                    ▲
+                   /│\      E2E Tests
+                  / │ \     (9 tests)
+                 /  │  \    
+                /───┼───\   
+               /    │    \  
+              ╱     │     ╲
+             ╱  Integration ╲  API Integration Tests
+            ╱    Tests       ╲ (76 tests)
+           ╱   (76 tests)     ╲ 
+          ╱                     ╲
+         ╱─────────────┬──────────╲
+        ╱            │            ╲
+       ╱  Unit Tests │ Repos       ╲ Unit Tests
+      ╱             │              ╲
+     ╱_______________┼________________╲ 
+    ▼                ▼                ▼
+```
+
+## Frontend Testing
+
+### Configuration
+- **Framework**: Jest with React Testing Library
+- **Config**: `client/jest.config.cjs`
+- **Setup**: `client/jest.setup.js`
+
+### Commands
+
+```bash
+cd client
+
+# Run all tests
+npm test
+
+# Watch mode
+npm test -- --watch
+
+# Coverage
+npm test -- --coverage
+
+# Specific file
+npm test -- LoginForm.test.tsx
+
+# Pattern
+npm test -- --testNamePattern="should render"
 ```

@@ -58,7 +58,7 @@ export class MessageController {
             // z.B. io.to(`conversation_${input.conversationId}`).emit("new_message", newMessage);
 
             res.status(201).json(newMessage);
-        } catch (error) {
+        } catch (_error: unknown) {
             res.status(400).json({ error: "Ungültige Daten" });
         }
     }

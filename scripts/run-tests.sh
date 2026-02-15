@@ -22,6 +22,12 @@ npm run test:unit
 
 cd ..
 
+echo "Running frontend tests..."
+cd client
+npm run test
+
+cd ..
+
 echo "Cleaning up test database..."
 docker-compose -f docker-compose.test.yml down -v --remove-orphans
 

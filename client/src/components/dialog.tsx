@@ -5,7 +5,7 @@ export default function Dialog() {
 
     // Close on ESC
     useEffect(() => {
-        const onKeyDown = (e) => {
+        const onKeyDown = (e: KeyboardEvent) => {
             if (e.key === "Escape") setOpen(false);
         };
         window.addEventListener("keydown", onKeyDown);

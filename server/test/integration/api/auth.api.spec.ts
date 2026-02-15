@@ -9,6 +9,8 @@ import { projectMembers } from "../../../src/database/schema/projectMembers.sche
 import { tasks } from "../../../src/database/schema/tasks.schema";
 import { taskAssignments } from "../../../src/database/schema/taskAssignments.schema";
 import { comments } from "../../../src/database/schema/comments.schema";
+import { messages } from "../../../src/database/schema/messages.schema";
+import { conversations } from "../../../src/database/schema/conversations.schema";
 import { Database } from "../../../src/database/db";
 import { ProjectRepository } from "../../../src/database/repository/project.repository";
 import { TaskRepository } from "../../../src/database/repository/task.repository";
@@ -136,6 +138,8 @@ describe("Auth API (Integration)", () => {
         // Clean database (delete in order to avoid foreign key constraint violations)
         await db.delete(taskAssignments);
         await db.delete(comments);
+        await db.delete(messages);
+        await db.delete(conversations);
         await db.delete(tasks);
         await db.delete(projectMembers);
         await db.delete(projects);
@@ -153,7 +157,7 @@ describe("Auth API (Integration)", () => {
                 password: "SecurePassword123!",
                 firstName: "Test",
                 lastName: "User",
-                telefonnummer: "1234567890",
+                phoneNumber: "1234567890",
             });
 
             expect(response.status).toBe(201);
@@ -204,7 +208,7 @@ describe("Auth API (Integration)", () => {
                 password: "SecurePassword123!",
                 firstName: "Test",
                 lastName: "User",
-                telefonnummer: "1234567890",
+                phoneNumber: "1234567890",
             });
         });
 

@@ -40,12 +40,14 @@ fi
 # Run migrations
 echo -e "${BLUE}Running database migrations...${NC}"
 export DATABASE_URL="postgresql://taskflow_test_user:taskflow_test_pass@localhost:5434/taskflow_test"
+cd server
 npm run db:migrate
 
 if [ $? -ne 0 ]; then
     echo -e "${RED}Migrations failed${NC}"
     exit 1
 fi
+cd ..
 
 echo -e "${GREEN}=== Test Database Setup Complete ===${NC}"
 echo -e "${GREEN}Test database is running on localhost:5434${NC}"

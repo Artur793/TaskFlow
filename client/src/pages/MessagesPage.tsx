@@ -43,7 +43,10 @@ export default function MessagesPage() {
     };
 
     useEffect(() => {
-        if (user) refreshConversations();
+        if (user) {
+            refreshConversations();
+            setInterval(refreshConversations, 5000);
+        }
     }, [user]);
 
     // Laden der Messages bei Klick

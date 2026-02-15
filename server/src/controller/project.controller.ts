@@ -2,12 +2,7 @@ import { Request, Response } from "express";
 import { ProjectRepository, ProjectFilterOptions } from "../database/repository/project.repository";
 import {
     createProjectSchema,
-    dbCreateProject,
-    updateProjectSchema,
 } from "../validation/project.validation";
-import { projects } from "../database/schema/projects.schema";
-import { start } from "repl";
-import { db } from "../database/db";
 
 //controller class that handles HTTP requests for projects
 export class CreateProjectController {
@@ -124,6 +119,7 @@ export class CreateProjectController {
             res.status(201).send(project);
         } catch (error) {
             if (error instanceof Error && "issues" in error) {
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
                 const zodError = error as any;
                 res.status(400).json({
                     error: zodError.issues?.[0]?.message || "Validation error",

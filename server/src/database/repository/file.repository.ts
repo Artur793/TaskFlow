@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { Database } from "../db";
 import { files } from "../schema/files.schema";
 import { CreateFile } from "../../validation/file.validation";
