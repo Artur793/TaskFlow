@@ -72,11 +72,8 @@ export const UserList: React.FC<UserListProps> = ({
                                         className="w-10 h-10 rounded-full object-cover shrink-0 border border-gray-200"
                                     />
                                 ) : (
-                                    <div
-                                        className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0 text-white"
-                                        style={{ backgroundColor: colors.info }}
-                                    >
-                                        {user.firstName?.[0]}
+                                    <div className="w-10 h-10 rounded-full flex items-center justify-center font-bold shrink-0 bg-blue-200 text-blue-600">
+                                        {user.firstName.charAt(0).toUpperCase()}
                                     </div>
                                 )}
                                 

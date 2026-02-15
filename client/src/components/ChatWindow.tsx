@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
-import { Send, MessageSquare, Loader2, MoreVertical, Trash2, Info } from "lucide-react";
+import { Send, MessageSquare, Loader2, MoreVertical, Trash2, Info, Users } from "lucide-react";
 import { type Message } from "../api/messages.api";
 import { type Conversation, updateConversation } from "../api/conversations.api";
 import { DeleteChatModal } from "./ChatWindowComponents/DeleteChatModal"; 
@@ -107,6 +107,9 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
         );
     }
 
+    const isGroup = conversation.type === "GROUP";
+    const displayName = conversation.displayName;
+
     const canSend = newMessage.trim().length > 0 && isConnected;
 
     return (
@@ -149,10 +152,31 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             )}
 
             {/* Header */}
-            <div className="h-16 border-b flex items-center justify-between px-6 z-20" style={{ borderColor: colors.sidebarBorder }}>
-                <span className="font-semibold text-lg" style={{ color: colors.contentText }}>
-                    {conversation.displayName}
-                </span>
+            <div className="h-16 shadow-[0_8px_6px_-6px_rgba(0,0,0,0.1)] flex items-center justify-between px-6 z-20 bg-white">
+                <div className="flex items-center gap-3">
+                    {/* Avatar im Header */}
+                    <div className="shrink-0">
+                         {isGroup ? (
+                            <div className="w-10 h-10 rounded-full  flex items-center justify-center bg-blue-200 text-blue-600">
+                                <Users size={20} />
+                            </div>
+                        ) : conversation.displayImage ? (
+                            <img 
+                                src={conversation.displayImage} 
+                                alt={displayName}
+                                className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                            />
+                        ) : (
+                            <div className="w-10 h-10 rounded-full bg-blue-200 text-blue-600 flex items-center justify-center  font-bold text-lg">
+                                {displayName.charAt(0).toUpperCase()}
+                            </div>
+                        )}
+                    </div>
+                    
+                    <span className="font-semibold text-lg" style={{ color: colors.contentText }}>
+                        {displayName}
+                    </span>
+                </div>
 
                 <div className="relative">
                     <button
@@ -193,7 +217,8 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+            <div className="flex-1 overflow-y-auto p-6 space-y-4"
+                 style={{backgroundColor: "#efeae2"}}>
                 {isLoading ? (
                     <div className="flex justify-center items-center h-full">
                         <Loader2 className="animate-spin w-8 h-8 opacity-30" style={{ color: colors.contentText }} />
@@ -236,30 +261,37 @@ export const ChatWindow: React.FC<ChatWindowProps> = ({
             </div>
 
             {/* Input */}
-            <div className="p-4 border-t flex gap-3" style={{ borderColor: colors.sidebarBorder }}>
-                <input
-                    type="text"
-                    className="flex-1 border rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all shadow-sm"
-                    placeholder="Nachricht schreiben..."
-                    value={newMessage}
-                    onChange={(e) => setNewMessage(e.target.value)}
-                    onKeyDown={(e) => e.key === "Enter" && canSend && onSendMessage()}
-                    style={{
-                        backgroundColor: colors.inputBg || "white",
-                        color: "black",
-                        borderColor: colors.sidebarBorder,
-                    }}
-                />
-                <button
-                    onClick={onSendMessage}
-                    disabled={!canSend}
-                    className={`bg-blue-600 hover:bg-blue-700 text-white p-2 rounded-lg 
-                                transition flex items-center justify-center w-12 shadow-sm
-                                ${canSend ? 'cursor-pointer' : 'opacity-50'}
-                    `}
-                >
-                    <Send size={20} />
-                </button>
+            <div 
+                className="p-4" 
+                style={{ backgroundColor: "#efeae2" }}
+            >
+                <div className="relative flex items-center">
+                    <input
+                        type="text"
+                        className="w-full rounded-lg px-4 py-3 pr-12 focus:outline-none shadow-sm transition-all"
+                        placeholder="Nachricht schreiben..."
+                        value={newMessage}
+                        onChange={(e) => setNewMessage(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && canSend && onSendMessage()}
+                        style={{
+                            backgroundColor: "white",
+                            color: "black",
+                            border: "none"
+                        }}
+                    />
+                    <button
+                        onClick={onSendMessage}
+                        disabled={!canSend}
+                        className={`absolute right-2 p-2 rounded-full transition-colors flex items-center justify-center
+                                    ${canSend 
+                                        ? 'text-gray-500 hover:bg-gray-100 cursor-pointer' 
+                                        : 'text-gray-300 cursor-default'
+                                    }
+                        `}
+                    >
+                        <Send size={20} />
+                    </button>
+                </div>
             </div>
         </div>
     );

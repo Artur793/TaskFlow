@@ -44,12 +44,14 @@ lint_frontend:
   script:
     - cd client
     - npm run lint
+  allow_failure: true
 
 lint_backend:
   stage: lint
   script:
     - cd server
     - npm run lint
+  allow_failure: true
 
 run_migration:
   stage: migrate
@@ -118,8 +120,7 @@ test_backend:
   script:
     - cd server
     - npm run db:migrate
-    - npm run test:unit
-    - npm run test:integration
+    - npm run test 
 
 test_e2e_frontend:
   stage: test

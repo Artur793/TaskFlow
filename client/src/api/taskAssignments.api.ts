@@ -72,3 +72,19 @@ export function unassignUserFromTask(taskId: number, userId: number) {
 export function getTasksForUser(userId: number) {
     return apiFetch<Task[]>(`/users/${userId}/tasks`);
 }
+
+/**
+ * GET /users/:userId/tasks/stats/open
+ * → Zählt alle offenen Aufgaben, die dem User zugewiesen sind
+ */
+export function getOpenTasksCount(userId: number) {
+    return apiFetch<{ count: number }>(`/users/${userId}/tasks/stats/open`);
+}
+
+/**
+ * GET /users/:userId/tasks/stats/upcoming
+ * → Zählt Aufgaben mit Deadline in den nächsten 7 Tagen
+ */
+export function getUpcomingDeadlinesCount(userId: number) {
+    return apiFetch<{ count: number }>(`/users/${userId}/tasks/stats/upcoming`);
+}

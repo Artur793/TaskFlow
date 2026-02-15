@@ -28,6 +28,8 @@ describe("Files API (Integration)", () => {
     let authToken: string;
     let userId: number;
     let projectId: number;
+    let anotherUserToken: string;
+    let anotherUserId: number;
 
     beforeAll(async () => {
         const testDbUrl = process.env.TEST_DATABASE_URL || process.env.DATABASE_URL;
@@ -114,6 +116,26 @@ describe("Files API (Integration)", () => {
             });
         authToken = loginResponse.body.accessToken;
 
+        // Register and login another user for authorization tests
+        const anotherRegisterResponse = await request(app)
+            .post("/auth/register")
+            .send({
+                email: "another@example.com",
+                password: "SecurePassword123!",
+                firstName: "Another",
+                lastName: "User",
+                telefonnummer: "9876543210",
+            });
+        anotherUserId = anotherRegisterResponse.body.user.id;
+
+        const anotherLoginResponse = await request(app)
+            .post("/auth/login")
+            .send({
+                email: "another@example.com",
+                password: "SecurePassword123!",
+            });
+        anotherUserToken = anotherLoginResponse.body.accessToken;
+
         // Create a project
         const projectResponse = await request(app)
             .post("/projects")
@@ -140,6 +162,33 @@ describe("Files API (Integration)", () => {
             expect(response.status).toBe(201);
             expect(response.body.fileName).toBe("test.txt");
         });
+
+        it("should return 400 when file is too large", async () => {
+            const largeBuffer = Buffer.alloc(11 * 1024 * 1024); // 11MB > 10MB limit
+            const response = await request(app)
+                .post(`/projects/${projectId}/files`)
+                .set("Authorization", `Bearer ${authToken}`)
+                .attach("file", largeBuffer, "large.txt");
+            expect(response.status).toBe(400);
+            expect(response.body.errors).toContain("too large");
+        });
+
+        it("should return 400 when file has forbidden extension", async () => {
+            const response = await request(app)
+                .post(`/projects/${projectId}/files`)
+                .set("Authorization", `Bearer ${authToken}`)
+                .attach("file", Buffer.from("malware"), "malware.exe");
+            expect(response.status).toBe(400);
+            expect(response.body.errors).toContain("not allowed");
+        });
+
+        it("should return 403 when user is not a project member", async () => {
+            const response = await request(app)
+                .post(`/projects/${projectId}/files`)
+                .set("Authorization", `Bearer ${anotherUserToken}`)
+                .attach("file", Buffer.from("Hello world!"), "test.txt");
+            expect(response.status).toBe(403);
+        });
     });
 
     describe("GET /projects/:projectId/files", () => {
@@ -155,6 +204,19 @@ describe("Files API (Integration)", () => {
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
             expect(response.body[0].fileName).toBe("test.txt");
+        });
+
+        it("should return 401 when user is not authenticated", async () => {
+            const response = await request(app)
+                .get(`/projects/${projectId}/files`);
+            expect(response.status).toBe(401);
+        });
+
+        it("should return 403 when user is not a project member", async () => {
+            const response = await request(app)
+                .get(`/projects/${projectId}/files`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+            expect(response.status).toBe(403);
         });
     });
 
@@ -172,6 +234,27 @@ describe("Files API (Integration)", () => {
             expect(response.status).toBe(200);
             expect(response.header["content-disposition"]).toContain("test.txt");
         });
+
+        it("should return 404 when file does not exist", async () => {
+            const response = await request(app)
+                .get(`/files/99999/download`)
+                .set("Authorization", `Bearer ${authToken}`);
+            expect(response.status).toBe(404);
+            expect(response.body.errors).toContain("not found");
+        });
+
+        it("should return 403 when user is not a project member", async () => {
+            // Upload a file first
+            const uploadRes = await request(app)
+                .post(`/projects/${projectId}/files`)
+                .set("Authorization", `Bearer ${authToken}`)
+                .attach("file", Buffer.from("Hello world!"), "test.txt");
+            const fileId = uploadRes.body.id;
+            const response = await request(app)
+                .get(`/files/${fileId}/download`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+            expect(response.status).toBe(403);
+        });
     });
 
     describe("DELETE /files/:fileId", () => {
@@ -186,6 +269,29 @@ describe("Files API (Integration)", () => {
                 .delete(`/files/${fileId}`)
                 .set("Authorization", `Bearer ${authToken}`);
             expect(response.status).toBe(204);
+        });
+
+        it("should return 404 when file does not exist", async () => {
+            const response = await request(app)
+                .delete(`/files/99999`)
+                .set("Authorization", `Bearer ${authToken}`);
+            expect(response.status).toBe(404);
+        });
+
+        it("should return 403 when user is not the uploader or project owner", async () => {
+            // Upload a file as first user
+            const uploadRes = await request(app)
+                .post(`/projects/${projectId}/files`)
+                .set("Authorization", `Bearer ${authToken}`)
+                .attach("file", Buffer.from("Hello world!"), "test.txt");
+            const fileId = uploadRes.body.id;
+
+            // Try to delete as another user (not in project)
+            const response = await request(app)
+                .delete(`/files/${fileId}`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+            expect(response.status).toBe(403);
+            expect(response.body.errors).toContain("Forbidden");
         });
     });
 });
