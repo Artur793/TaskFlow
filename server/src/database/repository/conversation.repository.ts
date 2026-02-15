@@ -1,4 +1,4 @@
-import { eq, and, sql, desc, inArray } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 import { conversations } from "../schema/conversations.schema";
 import { conversationParticipants } from "../schema/conversationParticipants.schema";
 import { Database } from "../db";

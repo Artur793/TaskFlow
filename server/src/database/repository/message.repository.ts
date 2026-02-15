@@ -1,4 +1,4 @@
-import { sql, eq, desc, and, ne, lt } from "drizzle-orm";
+import { sql, eq, desc, and, ne } from "drizzle-orm";
 import { messages } from "../schema/messages.schema";
 import { conversationParticipants } from "../schema/conversationParticipants.schema";
 import { Database } from "../db";

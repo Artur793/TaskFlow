@@ -85,7 +85,7 @@ export class ConversationController {
             const newConv = await this.conversationRepository.createDirectConversation(userId, targetUserId);
             res.status(201).json({ id: newConv.id, isNew: true });
 
-        } catch (error) {
+        } catch (_error: unknown) {
             res.status(400).json({ error: "Ungültige Anfrage" });
         }
     }
@@ -106,8 +106,7 @@ export class ConversationController {
             
             res.status(201).json({ id: newConv.id });
 
-        } catch (error) {
-            console.error(error);
+        } catch (_error: unknown) {
             res.status(400).json({ error: "Ungültige Anfrage" });
         }
     }
@@ -147,7 +146,7 @@ export class ConversationController {
                 res.json(conv);
             }
 
-        } catch (error) {
+        } catch (_error: unknown) {
             res.status(400).json({ error: "Ungültige Eingabe" });
         }
     }

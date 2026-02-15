@@ -11,7 +11,7 @@ export function useLocalStorage<Type>(keyName: string, defaultValue: Type) {
                 window.localStorage.setItem(keyName, JSON.stringify(defaultValue));
                 return defaultValue;
             }
-        } catch (err) {
+        } catch (_err) {
             return defaultValue;
         }
     });
@@ -19,7 +19,9 @@ export function useLocalStorage<Type>(keyName: string, defaultValue: Type) {
     const setValue = (newValue: Type) => {
         try {
             window.localStorage.setItem(keyName, JSON.stringify(newValue));
-        } catch (err) {}
+        } catch (_err) {
+            // localStorage error, silently fail
+        }
         setStoredValue(newValue);
     };
 

@@ -8,6 +8,8 @@ import { databaseSchema } from "../../../src/database/schema";
 import { users } from "../../../src/database/schema/users.schema";
 import { projects } from "../../../src/database/schema/projects.schema";
 import { files } from "../../../src/database/schema/files.schema";
+import { messages } from "../../../src/database/schema/messages.schema";
+import { conversations } from "../../../src/database/schema/conversations.schema";
 import { Database } from "../../../src/database/db";
 import { FileRepository } from "../../../src/database/repository/file.repository";
 import { ProjectRepository } from "../../../src/database/repository/project.repository";
@@ -86,6 +88,8 @@ describe("Files API (Integration)", () => {
 
     beforeEach(async () => {
         await db.delete(files);
+        await db.delete(messages);
+        await db.delete(conversations);
         await db.delete(projects);
         await db.delete(users);
 

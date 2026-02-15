@@ -46,7 +46,7 @@ export function uploadProjectFile(projectId: number, file: File) {
             try {
                 const err = await res.json();
                 errorMsg = err.errors || errorMsg;
-            } catch (e) {
+            } catch (_e) {
                 /* ignore json parse error */
             }
             throw new Error(errorMsg);
@@ -71,7 +71,9 @@ export async function downloadFile(fileId: number, fileName: string) {
             // Versuche Fehlertext zu lesen
             const errJson = await response.json();
             errMsg = errJson.errors || errMsg;
-        } catch (e) {}
+        } catch (_e) {
+            // ignore parse error
+        }
         throw new Error(errMsg);
     }
 

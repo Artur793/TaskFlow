@@ -21,6 +21,12 @@ npm run test:unit
 
 Set-Location $workspaceRoot
 
+Write-Host "Running frontend tests..." -ForegroundColor Green
+Set-Location "$workspaceRoot\client"
+npm run test
+
+Set-Location $workspaceRoot
+
 Write-Host "Cleaning up test database..." -ForegroundColor Cyan
 docker-compose -f "$workspaceRoot\docker-compose.test.yml" down -v --remove-orphans
 

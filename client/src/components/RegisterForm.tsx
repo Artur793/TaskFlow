@@ -26,6 +26,7 @@ export default function RegisterForm({ onSuccess }: RegisterFormProps) {
         setError(null);
         actions.clearMessage();
 
+
         if (password !== confirmPassword) {
             setError("Passwörter stimmen nicht überein.");
             return;

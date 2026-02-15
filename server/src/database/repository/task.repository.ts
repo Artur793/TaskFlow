@@ -1,7 +1,5 @@
-import { eq, and } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { tasks } from "../schema/tasks.schema";
-import { comments } from "../schema/comments.schema";
-import { taskAssignments } from "../schema/taskAssignments.schema";
 import { Database } from "../db";
 import { CreateTask, UpdateTask } from "../../validation/task.validation";
 

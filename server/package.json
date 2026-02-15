@@ -7,14 +7,18 @@
         "build": "tsc",
         "start": "node dist/index.js",
         "format": "prettier --write .",
+        "lint": "eslint . --ext .ts",
         "db:generate": "drizzle-kit generate --config=src/config/drizzle.config.ts",
         "db:migrate": "drizzle-kit migrate --config=src/config/drizzle.config.ts",
         "test": "jest --silent",
         "test:watch": "jest --watch",
-        "test:integration": "jest --silent test/integration",
-        "test:integration:watch": "jest test/integration --watch",
         "test:unit": "jest --silent test/unit",
         "test:unit:watch": "jest test/unit --watch",
+        "test:integration": "jest --silent test/integration",
+        "test:integration:watch": "jest test/integration --watch",
+        "test:integration:container": "node ../scripts/test-integration.ps1",
+        "test:integration:container:watch": "node ../scripts/test-integration.ps1 -Watch",
+        "test:all": "npm run test:unit && npm run test",
         "test:db:setup": "node ../scripts/setup-test-db.ps1",
         "test:db:teardown": "node ../scripts/teardown-test-db.ps1"
     },
@@ -41,6 +45,7 @@
         "zod": "^4.1.13"
     },
     "devDependencies": {
+        "@eslint/js": "^9.0.0",
         "@types/bcrypt": "^6.0.0",
         "@types/cors": "^2.8.19",
         "@types/express": "^5.0.5",
@@ -52,6 +57,8 @@
         "@types/pg": "^8.15.6",
         "@types/supertest": "^6.0.2",
         "drizzle-kit": "^0.31.7",
+        "eslint": "^9.0.0",
+        "globals": "^17.3.0",
         "install": "^0.13.0",
         "jest": "^30.2.0",
         "npm": "^11.10.0",
@@ -59,6 +66,7 @@
         "ts-jest": "^29.4.6",
         "ts-node-dev": "^2.0.0",
         "tsx": "^4.21.0",
-        "typescript": "^5.9.3"
+        "typescript": "^5.9.3",
+        "typescript-eslint": "^8.55.0"
     }
 }

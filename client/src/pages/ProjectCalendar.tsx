@@ -1,17 +1,18 @@
-import { useEffect, useMemo, useState, useContext  } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
-import { ColorContext } from "../providers/colorContext";
 
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
 import interactionPlugin from "@fullcalendar/interaction";
 import timeGridPlugin from "@fullcalendar/timegrid";
+
 /*Css (je nach FullCalendar-version kann der pfad leicht variieren)
 import "@fullcalendar/core/main.css";
 import "@fullcalendar/daygrid/main.css";  wird nicht mehr gebraucht seit fullcalendar version 6*/
 
 import { getProjectById, type Project } from "../api/projects.api.ts";
+import { useColor } from '../providers/useColor';
 
 function addOneday(dateStr: string) {
     const date = new Date(dateStr);
@@ -19,16 +20,20 @@ function addOneday(dateStr: string) {
     return date.toISOString().slice(0, 10);
 }
 
-function statusColor(status: string) {
+
+function statusColor(status: string, colors: ReturnType<typeof useColor>) {
     switch (status) {
         case "todo":
-            return "#9CA3AF"; // grau
+            return "#1A73E8"; // grau
         case "in_progress":
-            return "#F59E0B"; // orange
+            return colors.warning; // orange
         case "done":
             return "#10B981"; // grün
+
+        case "unsuccessful":
+            return "#9CA3AF";
         default:
-            return "#6366F1"; // fallback (indigo)
+            return colors.secondary; // fallback (indigo/secondary)
     }
 }
 
@@ -85,10 +90,10 @@ function generateICS (project: Project) {
 }
 
 export default function ProjectCalendarPage() {
+    const colors = useColor();
     const { id } = useParams<{ id: string }>(); // Url parameter auslesen
     const projectId = Number(id); // string to number
-    const colors = useContext(ColorContext);
-
+    const [showUnsuccessful, setShowUnsuccessful] = useState<boolean>(true); //standarmässig an
     // state für Projekt , ladetustand und Fehler
     const [project, setProject] = useState<Project | null>(null);
     const [loading, setLoading] = useState(true);
@@ -118,11 +123,13 @@ export default function ProjectCalendarPage() {
     // Events für Fullcalendar vorbereiteen
     // useMemo verhindert unnötige Neuberechnungen
     const events = useMemo(() => {
-        const tasks = project?.tasks ?? [];
-
+        let tasks = project?.tasks ?? [];
+        // Filterlogik : wenn showUnsuccessfull false ist , entferne diese Tasks
+        if(!showUnsuccessful) {
+            tasks = tasks.filter(task => task.status !== "unsuccessful");
+        }
         return tasks.map((task) => {
-            const color = statusColor(task.status);
-
+            const color = statusColor(task.status, colors);
             return {
                 id: String(task.id),
                 title: task.title,
@@ -131,26 +138,26 @@ export default function ProjectCalendarPage() {
                 allDay: true,
                 backgroundColor: color,
                 borderColor: color,
-                textColor: "#ffffff",
+                textColor: colors.buttonText,
                 extendedProps: {
                     status: task.status,
                     priority: task.priority,
                 },
             };
         });
-    }, [project]);
+    }, [project, showUnsuccessful, colors]);
 
     // lade oder fehlerzustände anzeigen
     if (loading) return <div className="p-8">Lade Kalendar ...</div>;
     if (error || !project) return <div className="p-8 text-red-600">{error}</div>;
 
     return (
-        <div className=" p-6 max-w-6xl mx-auto space-y-4">
+        <div className="p-6 max-w-6xl mx-auto space-y-4" style={{ background: colors.pageBg }}>
             {/* Kopfbereich mit Title und Zurück-Link */}
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-900">Kalendar : {project.title}</h1>
-                    <p className="text-sm text-gray-500">
+                    <h1 className="text-2xl font-bold" style={{ color: colors.contentText }}>Kalendar : {project.title}</h1>
+                    <p className="text-sm" style={{ color: colors.disabledText }}>
                         Task werden von Start bis Fälligkeitsdatum angezeigt
                     </p>
                 </div>
@@ -180,7 +187,7 @@ export default function ProjectCalendarPage() {
             </div>
 
             {/*kalendar-container*/}
-            <div className="bg-white rounded-lg shadow p-4">
+            <div className="rounded-lg shadow p-4" style={{ background: colors.cardBg }}>
                 <FullCalendar
                     plugins={[dayGridPlugin, interactionPlugin, timeGridPlugin]} //aktivierte Plugins
                     initialView="dayGridMonth" // startansicht
@@ -203,15 +210,36 @@ export default function ProjectCalendarPage() {
                         info.el.title = `Status: ${status}\nPriorität: ${priority}`;
                     }}
                 />
-                <div className="flex gap-4 text-sm mt-2">
-                    <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded bg-gray-400"></span>To-Do
+                <div
+                    className="flex items-center justify-between bg-gray-50 p-3 rounded-lg border border-gray-200 mb-4">
+                    <div className="flex items-center gap-4 text-sm">
+                        <span className="font-medium text-gray-700">Ansicht anpassen:</span>
+                        <label className="flex items-center cursor-pointer gap-2">
+                            <input
+                                type="checkbox"
+                                className="w-4 h-4 rounded border-gray-300 accent-indigo-600"
+                                checked={showUnsuccessful}
+                                onChange={(e) => setShowUnsuccessful(e.target.checked)}
+                            />
+                            <span className="text-gray-600">Erfolglose Aufgaben anzeigen</span>
+                        </label>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded bg-orange-500"></span>In Progress
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <span className="w-3 h-3 rounded bg-green-500"></span>Done
+
+                    <div className="flex gap-4 text-sm mt-2">
+                        <div className="flex items-center gap-2">
+                            <span className="w-3 h-3 rounded bg-[#1A73E8]"></span>To-Do
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="w-3 h-3 rounded bg-orange-500"></span>In Progress
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <span className="w-3 h-3 rounded bg-green-500"></span>Done
+                        </div>
+                        {showUnsuccessful && (
+                            <div className="flex items-center gap-1">
+                                <span className="w-3 h-3 rounded bg-gray-400"></span> Unsuccessful
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
