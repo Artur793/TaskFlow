@@ -153,7 +153,7 @@ test_e2e_frontend:
     # Install Cypress binary (important for CI)
     - npx cypress install
     # Run E2E tests with headless mode
-    - npx cypress run --headless
+    - npx cypress run
     # Cleanup
     - kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
   after_script:
