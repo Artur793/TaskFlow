@@ -128,7 +128,7 @@ export default function MessagesPage() {
 
     return (
         <div 
-            className="flex h-[calc(100vh-100px)] rounded-lg border overflow-hidden shadow-sm"
+            className="flex h-full w-full border-l overflow-hidden"
             style={{ borderColor: colors.sidebarBorder }}
         >
             <ConversationList 

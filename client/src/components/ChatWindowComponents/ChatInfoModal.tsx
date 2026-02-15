@@ -60,7 +60,7 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
 
     if (!isOpen) return null;
 
-    const isGroup = conversation.type === "GROUP" || conversation.type === "PROJECT";
+    const isGroup = conversation.type === "GROUP";
     const handleProfileClick = () => {
         if (!isGroup && conversation.participants && conversation.participants.length > 0) {
             const partner = conversation.participants.find(p => 
@@ -92,12 +92,13 @@ export const ChatInfoModal: React.FC<ChatInfoModalProps> = ({
                         {/* Top Section: Profil & Name */}
                         <div className="flex flex-col items-center p-8 pb-6 border-b" style={{ borderColor: colors.sidebarBorder }}>
                             <div 
-                                className="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold mb-4 shadow-sm text-white cursor-pointer"
-                                style={{ backgroundColor: colors.info }}
+                                className="w-24 h-24 rounded-full flex items-center justify-center text-3xl font-bold mb-4 shadow-sm cursor-pointer bg-blue-200 text-blue-600"
                                 onClick={handleProfileClick}
                             >
-                                {conversation.displayImage ? (
-                                    <img src={conversation.displayImage} alt="" className="w-full h-full rounded-full object-cover" />
+                                {isGroup ? (
+                                    <Users size={48} />
+                                ) : conversation.displayImage ? (
+                                    <img src={conversation.displayImage} alt="" className="w-full h-full rounded-full object-cover border border-gray-200" />
                                 ) : (
                                     conversation.displayName.charAt(0).toUpperCase()
                                 )}

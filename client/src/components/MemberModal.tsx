@@ -49,7 +49,7 @@ export function Modal({ open, onClose, user }: ModalProps) {
                                 className="h-20 w-20 rounded-full object-cover"
                             />
                         ) : (
-                            <div className="flex h-20 w-20 items-center justify-center rounded-full bg-gray-300 text-2xl font-semibold text-gray-700">
+                            <div className="flex h-20 w-20 items-center justify-center rounded-full text-2xl font-semibold bg-blue-200 text-blue-600">
                                 {user.firstName?.[0] ?? ""}
                             </div>
                         )}

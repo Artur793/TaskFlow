@@ -32,6 +32,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
 
     const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
     const avatarUrl = user?.imageUrl ?? null;
+    const isMessagesPage = location.pathname === "/messages";
 
     const handleLogout = async () => {
         try {
@@ -299,7 +300,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
             <main className="flex-1 flex flex-col">
                 {/* Content */}
                 <div
-                    className="flex-1 overflow-y-auto px-8 py-6"
+                    className={`flex-1 ${isMessagesPage ? "p-0 overflow-hidden" : "overflow-y-auto px-8 py-6"}`}
                     style={{ color: colors.contentText }}
                 >
                     {children}
