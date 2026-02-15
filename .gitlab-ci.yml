@@ -135,76 +135,25 @@ test_e2e_frontend:
     DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
     NODE_ENV: development
   script:
-    # Database setup
     - cd server
     - npm run db:migrate
-    
-    # Start backend server on default port 5000
     - npm run dev > /tmp/backend.log 2>&1 &
     - BACKEND_PID=$!
-    - echo "Backend started with PID: $BACKEND_PID"
-    
-    # Wait for backend to be healthy
-    - echo "Waiting for backend to be ready..."
-    - |
-      for attempt in {1..40}; do
-        if curl -sf http://localhost:5000/api/health > /dev/null 2>&1; then
-          echo "Backend is healthy!"
-          break
-        fi
-        if [ $attempt -eq 40 ]; then
-          echo "Backend failed to start!"
-          cat /tmp/backend.log
-          exit 1
-        fi
-        echo "Attempt $attempt/40 - waiting..."
-        sleep 1
-      done
-    
-    # Start frontend server (Vite defaults to localhost:5000 when VITE_DOCKER not set)
+    - echo "Backend started with PID $BACKEND_PID"
     - cd ../client
+    - npm install wait-on --save-dev
+    - npx wait-on http://localhost:5000/api/health --timeout 30000 || (cat /tmp/backend.log && exit 1)
     - npm run dev > /tmp/frontend.log 2>&1 &
     - FRONTEND_PID=$!
-    - echo "Frontend started with PID: $FRONTEND_PID"
-    
-    # Wait for frontend to be ready
-    - echo "Waiting for frontend to be ready..."
-    - |
-      for attempt in {1..40}; do
-        if curl -sf http://localhost:5173 > /dev/null 2>&1; then
-          echo "Frontend is healthy!"
-          break
-        fi
-        if [ $attempt -eq 40 ]; then
-          echo "Frontend failed to start!"
-          cat /tmp/frontend.log
-          exit 1
-        fi
-        echo "Attempt $attempt/40 - waiting..."
-        sleep 1
-      done
-    
-    # Install Cypress and run E2E tests
+    - echo "Frontend started with PID $FRONTEND_PID"
+    - npx wait-on http://localhost:5173 --timeout 30000 || (cat /tmp/frontend.log && exit 1)
     - npx cypress install
-    - echo "Running E2E tests..."
     - npx cypress run --headless --config requestTimeout=15000,responseTimeout=15000,pageLoadTimeout=15000
-    
   after_script:
-    # Cleanup processes
-    - kill $BACKEND_PID $FRONTEND_PID 2>/dev/null || true
+    - pkill -f "npm run dev" || true
     - sleep 2
-    
-    # Show logs on failure
-    - |
-      if [ -f /tmp/backend.log ]; then
-        echo "=== BACKEND LOGS ==="
-        tail -50 /tmp/backend.log
-      fi
-    - |
-      if [ -f /tmp/frontend.log ]; then
-        echo "=== FRONTEND LOGS ==="
-        tail -50 /tmp/frontend.log
-      fi
+    - cat /tmp/backend.log || true
+    - cat /tmp/frontend.log || true
   artifacts:
     when: always
     paths:
