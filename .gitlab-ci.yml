@@ -137,23 +137,15 @@ test_e2e_frontend:
   script:
     - cd server
     - npm run db:migrate
-    - PORT=5000 npm run dev > /tmp/backend.log 2>&1 &
-    - BACKEND_PID=$!
-    - echo "Backend started with PID $BACKEND_PID"
+    - PORT=5000 npm run dev
+    - echo "Backend starting..."
+    - sleep 10
     - cd ../client
-    - npm install wait-on --save-dev
-    - npx wait-on http://localhost:5000/api/health --timeout 30000 || (cat /tmp/backend.log && exit 1)
-    - npm run dev > /tmp/frontend.log 2>&1 &
-    - FRONTEND_PID=$!
-    - echo "Frontend started with PID $FRONTEND_PID"
-    - npx wait-on http://localhost:5173 --timeout 30000 || (cat /tmp/frontend.log && exit 1)
+    - npm run dev
+    - echo "Frontend starting..."
+    - sleep 10
     - npx cypress install
     - npx cypress run --headless --config requestTimeout=15000,responseTimeout=15000,pageLoadTimeout=15000
-  after_script:
-    - pkill -f "npm run dev" || true
-    - sleep 2
-    - cat /tmp/backend.log || true
-    - cat /tmp/frontend.log || true
   artifacts:
     when: always
     paths:
