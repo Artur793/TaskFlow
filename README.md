@@ -112,7 +112,7 @@ Inhalt der `.env`-Datei:
 PORT=5000
 
 # Datenbank-Verbindung (für Docker-Container)
-DATABASE_URL=postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev
+DATABASE_URL=postgresql://taskflow_user:taskflow_pass@localhost:5433/taskflow_dev
 
 # JWT Secret (mindestens 32 Zeichen für Produktion!)
 JWT_SECRET=geheimer_schluessel_fuer_jwt_mindestens_32_zeichen
@@ -187,65 +187,10 @@ Erwartete Antwort:
 }
 ```
 
----
+#### Applikation öffnen
 
-## Lokale Entwicklung (ohne Docker)
-
-###  Datenbank starten
-
-Nur die PostgreSQL-Datenbank im Container:
-
-```bash
-docker compose up db
-```
-
-### Umgebungsvariablen für lokale Entwicklung
-
-**server/.env:**
-```bash
-PORT=5000
-DATABASE_URL=postgresql://taskflow_user:taskflow_pass@localhost:5433/taskflow_dev
-JWT_SECRET=geheimer_schluessel_fuer_jwt_mindestens_32_zeichen
-```
-
-> **Beachte:** Port `5433` (vom Host erreichbar), nicht `5432`
-
-###  Dependencies installieren
-
-```bash
-# Backend
-cd server
-npm install
-
-# Frontend
-cd ../client
-npm install
-```
-
-###  Datenbank-Migrationen ausführen
-
-```bash
-cd server
-npm run db:migrate
-```
-
-###  Server starten
-
-**Terminal 1 - Backend:**
-```bash
-cd server
-npm run dev
-```
-
-**Terminal 2 - Frontend:**
-```bash
-cd client
-npm run dev
-```
-
-Die Anwendung ist nun erreichbar unter:
-- Frontend: http://localhost:5173
-- Backend: http://localhost:5000
+Um die Applikation zu öffnen geben sie in ihrem Webbrowser http://localhost:5173 ein
+oder klicken Sie auf den Link im taskflow-client Dockercontainer
 
 ---
 
