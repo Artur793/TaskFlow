@@ -367,8 +367,8 @@ Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
      │    │    │ • notify_on_project_add   │         │
      │    │    │ • notify_on_task_assign   │  (1:1)  │
      │    │    │ • all_notifications_enabled│        │
-     │    │    └───────────────────────────┘         │
-     │    │                                           │
+     │    │    └─────────────────────────────────────│     
+     │    │                                          │
      │    │    ┌─────────────────────┐               │
      │    │    │   notifications     │               │
      │    │    │ ─────────────────── │               │
@@ -403,7 +403,7 @@ Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
                     │          │                     │
                     │          └─────────────┐       │
                     │                        │       │
-                    ▼                        ▼       │
+                    ▼                        ▼       ▼
           ┌─────────────────────┐  ┌─────────────────────┐
           │       tasks         │  │       files         │
           │ ─────────────────── │  │ ─────────────────── │
@@ -414,11 +414,11 @@ Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
           │ • priority          │  │ • mime_type         │
           │ • start_date        │  │ • project_id (FK)   │
           │ • due_date          │  └─• uploaded_by_user_id (FK)
-          │ • position          │            │
-          │ • description       │            │
-          └─────────────────────┘            │
-               │         │                   │
-               │         │                   └───────────┘
+          │ • position          │            
+          │ • description       │            
+          └─────────────────────┘            
+               │         │                   
+               │         │                   
                │         │
                │         └───────────────┐
                │                         │
@@ -427,11 +427,11 @@ Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
     │     comments        │   │  task_assignments   │
     │ ─────────────────── │   │ ─────────────────── │
     │ • id (PK)           │   │ • task_id (PK,FK) ──┤
-    │ • task_id (FK)      │   │ • user_id (PK,FK) ──┼──┐
-    │ • author_user_id(FK)│   │ • assigned_at       │  │
-    │ • parent_comment_id │   └─────────────────────┘  │
-    │ • content           │            (M:N)           │
-    └──────────┬──────────┘                            │
+    │ • task_id (FK)      │   │ • user_id (PK,FK) ──┼──-┐
+    │ • author_user_id(FK)│   │ • assigned_at       │   │
+    │ • parent_comment_id │   └─────────────────────┘   │
+    │ • content           │            (M:N)            │
+    └──────────┬──────────┘                             │
                │                                        │
                │ (selbstreferenzierend)                 │
                │                                        │
@@ -447,8 +447,8 @@ Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
                    │          │                         │
                    │          └───────────────┐         │
                    │                          │         │
-                   ▼                          ▼         │
-       ┌─────────────────────────┐  ┌────────────────────────┐
+                   ▼                          ▼         ▼
+       ┌─────────────────────────┐   ┌────────────────────────┐
        │ conversation_participants│  │      messages          │
        │ ───────────────────────  │  │ ────────────────────── │
        │ • id (PK)                │  │ • id (PK)              │
@@ -456,7 +456,7 @@ Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
        │ • user_id (FK) ──────────┼──┼─• user_id (FK)         │
        │ • created_at             │  │ • content              │
        └──────────────────────────┘  │ • is_read              │
-                (M:N)                 └────────────────────────┘
+                (M:N)                 └───────────────────────┘
 ```
 
 ---
