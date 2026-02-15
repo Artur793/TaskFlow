@@ -34,6 +34,11 @@ effektiv zu kommunizieren und gemeinsam Ziele zu erreichen – ohne sich in komp
 TaskFlow bietet eine Reihe von Funktionen, die den gesamten Lebenszyklus von 
 Projekten und Aufgaben abdecken:
 
+- ### Benutzerverwaltung
+Benutzer können sich mit per E-Mail registrieren und später über die Verwaltung
+des Nutzerprofils die eigenen Daten anpassen. Profilinformationen über den Benutzer
+können von anderen eingesehen werden. 
+
 - ### Projekt- & Aufgabenverwaltung
 Erstellen und verwalten von Projekten mit Start- und Fälligkeitsdatum, Beschreibung und Owner, 
 inklusive Aufgaben mit Status, Priorität, Fälligkeitsdatum und flexibler 
