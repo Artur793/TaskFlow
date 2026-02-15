@@ -234,17 +234,23 @@ Die Anwendung ist nun erreichbar unter:
 
 ### Unit & Integration Tests
 
+
 ```bash
+# Schnell Tests
+./scripts/run-tests
+
 # Backend Tests
-cd server
-npm run test:unit              # Unit Tests
-npm run test:integration       # Integration Tests
-npm run test:all              # Alle Tests
+.\scripts\setup-test-db.ps1     # Start DB, run migrations
+cd server && npm test && cd ..  # Run tests
+.\scripts\teardown-test-db.ps1  # Stop DB (optional)
 
 # Frontend Tests
-cd client
-npm test
-```
+    - cd server
+    - npm run db:migrate
+    - npm run dev > /dev/null 2>&1 &
+    - cd ../client
+    - npm run dev > /dev/null 2>&1 &
+    - npx cypress install
 
 ### Test-Datenbank Setup
 
