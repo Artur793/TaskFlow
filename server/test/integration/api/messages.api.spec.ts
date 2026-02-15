@@ -211,7 +211,7 @@ describe("Messages API (Integration)", () => {
         // Create a direct conversation between user1 and user2
         const conversationResponse = await request(app)
             .post("/conversations/direct")
-            .set("Authorization", `Bearer ${authToken1}`)
+            .set("Authorization", `${authToken1}`)
             .send({
                 targetUserId: userId2,
             });
@@ -227,7 +227,7 @@ describe("Messages API (Integration)", () => {
         it("should create a new message successfully", async () => {
             const response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Hello, this is a test message!",
@@ -275,7 +275,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken3}`)
+                .set("Authorization", `${authToken3}`)
                 .send({
                     conversationId: conversationId,
                     content: "I should not be able to send this!",
@@ -288,7 +288,7 @@ describe("Messages API (Integration)", () => {
         it("should reject message with missing content", async () => {
             const response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                 });
@@ -299,7 +299,7 @@ describe("Messages API (Integration)", () => {
         it("should reject message with invalid conversation ID", async () => {
             const response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: 99999,
                     content: "Test message",
@@ -311,7 +311,7 @@ describe("Messages API (Integration)", () => {
         it("should store message with default isRead as false", async () => {
             const response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Test message",
@@ -325,7 +325,7 @@ describe("Messages API (Integration)", () => {
             // User 1 sends message
             const response1 = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Message from user 1",
@@ -336,7 +336,7 @@ describe("Messages API (Integration)", () => {
             // User 2 sends message
             const response2 = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken2}`)
+                .set("Authorization", `${authToken2}`)
                 .send({
                     conversationId: conversationId,
                     content: "Message from user 2",
@@ -351,7 +351,7 @@ describe("Messages API (Integration)", () => {
             // Create some messages
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "First message",
@@ -359,7 +359,7 @@ describe("Messages API (Integration)", () => {
 
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken2}`)
+                .set("Authorization", `${authToken2}`)
                 .send({
                     conversationId: conversationId,
                     content: "Second message",
@@ -367,7 +367,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -378,7 +378,7 @@ describe("Messages API (Integration)", () => {
             // Create messages with slight delays
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Message 1",
@@ -388,7 +388,7 @@ describe("Messages API (Integration)", () => {
 
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Message 2",
@@ -396,7 +396,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             // Messages are reversed by controller, so oldest should be first
@@ -429,7 +429,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken3}`);
+                .set("Authorization", `${authToken3}`);
 
             expect(response.status).toBe(403);
             expect(response.body.error).toBeDefined();
@@ -438,7 +438,7 @@ describe("Messages API (Integration)", () => {
         it("should reject message retrieval with invalid conversation ID", async () => {
             const response = await request(app)
                 .get("/conversations/invalid/messages")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(400);
         });
@@ -446,7 +446,7 @@ describe("Messages API (Integration)", () => {
         it("should return empty array for conversation with no messages", async () => {
             const response = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -456,7 +456,7 @@ describe("Messages API (Integration)", () => {
         it("should include author information in messages", async () => {
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Test message",
@@ -464,7 +464,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body[0].author).toBeDefined();
@@ -478,7 +478,7 @@ describe("Messages API (Integration)", () => {
             for (let i = 1; i <= 60; i++) {
                 await request(app)
                     .post("/messages")
-                    .set("Authorization", `Bearer ${authToken1}`)
+                    .set("Authorization", `${authToken1}`)
                     .send({
                         conversationId: conversationId,
                         content: `Message ${i}`,
@@ -487,7 +487,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body.length).toBeLessThanOrEqual(50);
@@ -499,7 +499,7 @@ describe("Messages API (Integration)", () => {
             // User 1 sends first message
             const msg1Response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Hi User 2!",
@@ -511,7 +511,7 @@ describe("Messages API (Integration)", () => {
             // User 2 sends reply
             const msg2Response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken2}`)
+                .set("Authorization", `${authToken2}`)
                 .send({
                     conversationId: conversationId,
                     content: "Hi User 1! How are you?",
@@ -523,7 +523,7 @@ describe("Messages API (Integration)", () => {
             // User 1 sends another message
             const msg3Response = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "I'm doing great, thanks!",
@@ -534,7 +534,7 @@ describe("Messages API (Integration)", () => {
             // Retrieve all messages
             const messagesResponse = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(messagesResponse.status).toBe(200);
             expect(messagesResponse.body.length).toBe(3);
@@ -548,7 +548,7 @@ describe("Messages API (Integration)", () => {
         it("should return unread count for user", async () => {
             const response = await request(app)
                 .get("/messages/unread-count")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
             expect(response.status).toBe(200);
             expect(response.body.unreadCount).toBeDefined();
             expect(response.body.unreadCount >= 0).toBe(true);
@@ -565,7 +565,7 @@ describe("Messages API (Integration)", () => {
         it("should mark conversation as read", async () => {
             const response = await request(app)
                 .patch(`/conversations/${conversationId}/read`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
             expect(response.status).toBe(204);
         });
 
@@ -578,7 +578,7 @@ describe("Messages API (Integration)", () => {
         it("should return 400 when conversation ID is invalid", async () => {
             const response = await request(app)
                 .patch(`/conversations/invalid/read`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
             expect(response.status).toBe(400);
         });
 
@@ -605,7 +605,7 @@ describe("Messages API (Integration)", () => {
 
             const response = await request(app)
                 .patch(`/conversations/${conversationId}/read`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
             expect(response.status).toBe(403);
         });
 
@@ -613,7 +613,7 @@ describe("Messages API (Integration)", () => {
             // Send a message first
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Test message for read status",
@@ -622,7 +622,7 @@ describe("Messages API (Integration)", () => {
             // Mark as read
             const response = await request(app)
                 .patch(`/conversations/${conversationId}/read`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
             
             expect(response.status).toBe(204);
         });

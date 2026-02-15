@@ -188,7 +188,7 @@ describe("Tasks API (Integration)", () => {
         // Create a test project
         const projectResponse = await request(app)
             .post("/projects")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "Test Project",
                 description: "Test Description",
@@ -207,7 +207,7 @@ describe("Tasks API (Integration)", () => {
         it("should create a new task successfully", async () => {
             const response = await request(app)
                 .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Task",
                     description: "Test Description",
@@ -245,7 +245,7 @@ describe("Tasks API (Integration)", () => {
         it("should reject task with invalid date range", async () => {
             const response = await request(app)
                 .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Task",
                     description: "Test Description",
@@ -262,7 +262,7 @@ describe("Tasks API (Integration)", () => {
         it("should reject task with dates outside project date range", async () => {
             const response = await request(app)
                 .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Task",
                     description: "Test Description",
@@ -281,7 +281,7 @@ describe("Tasks API (Integration)", () => {
     describe("GET /tasks", () => {
         it("should get all tasks", async () => {
             // Create test tasks
-            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/tasks").set("Authorization", `${authToken}`).send({
                 title: "Task 1",
                 description: "Description 1",
                 priority: "high",
@@ -291,7 +291,7 @@ describe("Tasks API (Integration)", () => {
                 dueDate: "2026-03-30",
             });
 
-            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/tasks").set("Authorization", `${authToken}`).send({
                 title: "Task 2",
                 description: "Description 2",
                 priority: "low",
@@ -303,7 +303,7 @@ describe("Tasks API (Integration)", () => {
 
             const response = await request(app)
                 .get("/tasks")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -314,7 +314,7 @@ describe("Tasks API (Integration)", () => {
             // Create another project
             const project2Response = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Project 2",
                     description: "Description",
@@ -325,7 +325,7 @@ describe("Tasks API (Integration)", () => {
             const project2Id = project2Response.body.id;
 
             // Create tasks for both projects
-            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/tasks").set("Authorization", `${authToken}`).send({
                 title: "Task for Project 1",
                 description: "Description",
                 priority: "medium",
@@ -335,7 +335,7 @@ describe("Tasks API (Integration)", () => {
                 dueDate: "2026-03-30",
             });
 
-            await request(app).post("/tasks").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/tasks").set("Authorization", `${authToken}`).send({
                 title: "Task for Project 2",
                 description: "Description",
                 priority: "medium",
@@ -347,7 +347,7 @@ describe("Tasks API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/tasks?projectId=${projectId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body.length).toBe(1);
@@ -359,7 +359,7 @@ describe("Tasks API (Integration)", () => {
         it("should get a specific task by ID", async () => {
             const createResponse = await request(app)
                 .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Task",
                     description: "Test Description",
@@ -374,7 +374,7 @@ describe("Tasks API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/tasks/${taskId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body).toMatchObject({
@@ -386,7 +386,7 @@ describe("Tasks API (Integration)", () => {
         it("should return 404 for non-existent task", async () => {
             const response = await request(app)
                 .get("/tasks/99999")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });
@@ -396,7 +396,7 @@ describe("Tasks API (Integration)", () => {
         it("should update a task successfully", async () => {
             const createResponse = await request(app)
                 .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Original Title",
                     description: "Original Description",
@@ -411,7 +411,7 @@ describe("Tasks API (Integration)", () => {
 
             const response = await request(app)
                 .patch(`/tasks/${taskId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Updated Title",
                     status: "in_progress",
@@ -426,7 +426,7 @@ describe("Tasks API (Integration)", () => {
         it("should delete a task successfully", async () => {
             const createResponse = await request(app)
                 .post("/tasks")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "To Be Deleted",
                     description: "Will be deleted",
@@ -441,14 +441,14 @@ describe("Tasks API (Integration)", () => {
 
             const deleteResponse = await request(app)
                 .delete(`/tasks/${taskId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(deleteResponse.status).toBe(204);
 
             // Verify task is deleted
             const getResponse = await request(app)
                 .get(`/tasks/${taskId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(getResponse.status).toBe(404);
         });

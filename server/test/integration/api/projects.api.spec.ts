@@ -193,7 +193,7 @@ describe("Projects API (Integration)", () => {
         it("should create a new project successfully", async () => {
             const response = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -223,7 +223,7 @@ describe("Projects API (Integration)", () => {
         it("should reject project with invalid date range", async () => {
             const response = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -238,14 +238,14 @@ describe("Projects API (Integration)", () => {
     describe("GET /projects", () => {
         it("should get all projects", async () => {
             // Create test projects
-            await request(app).post("/projects").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/projects").set("Authorization", `${authToken}`).send({
                 title: "Project 1",
                 description: "Description 1",
                 startDate: "2026-01-01",
                 dueDate: "2026-06-30",
             });
 
-            await request(app).post("/projects").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/projects").set("Authorization", `${authToken}`).send({
                 title: "Project 2",
                 description: "Description 2",
                 startDate: "2026-07-01",
@@ -254,7 +254,7 @@ describe("Projects API (Integration)", () => {
 
             const response = await request(app)
                 .get("/projects")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -272,7 +272,7 @@ describe("Projects API (Integration)", () => {
         it("should get a specific project by ID", async () => {
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -284,7 +284,7 @@ describe("Projects API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/projects/${projectId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body).toMatchObject({
@@ -296,7 +296,7 @@ describe("Projects API (Integration)", () => {
         it("should return 404 for non-existent project", async () => {
             const response = await request(app)
                 .get("/projects/99999")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });
@@ -306,7 +306,7 @@ describe("Projects API (Integration)", () => {
         it("should update a project successfully", async () => {
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Original Title",
                     description: "Original Description",
@@ -318,7 +318,7 @@ describe("Projects API (Integration)", () => {
 
             const response = await request(app)
                 .patch(`/projects/${projectId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Updated Title",
                     description: "Updated Description",
@@ -335,7 +335,7 @@ describe("Projects API (Integration)", () => {
         it("should return 404 when updating non-existent project", async () => {
             const response = await request(app)
                 .patch(`/projects/99999`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Updated Project",
                 });
@@ -347,7 +347,7 @@ describe("Projects API (Integration)", () => {
             // Create a project as first user
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -376,7 +376,7 @@ describe("Projects API (Integration)", () => {
             // Try to update as non-owner
             const updateResponse = await request(app)
                 .patch(`/projects/${projectId}`)
-                .set("Authorization", `Bearer ${anotherUserToken}`)
+                .set("Authorization", `${anotherUserToken}`)
                 .send({
                     title: "Hacked Project",
                 });
@@ -390,7 +390,7 @@ describe("Projects API (Integration)", () => {
         it("should delete a project successfully", async () => {
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "To Be Deleted",
                     description: "Will be deleted",
@@ -402,14 +402,14 @@ describe("Projects API (Integration)", () => {
 
             const deleteResponse = await request(app)
                 .delete(`/projects/${projectId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(deleteResponse.status).toBe(204);
 
             // Verify project is deleted
             const getResponse = await request(app)
                 .get(`/projects/${projectId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(getResponse.status).toBe(404);
         });
@@ -417,7 +417,7 @@ describe("Projects API (Integration)", () => {
         it("should return 404 when deleting non-existent project", async () => {
             const response = await request(app)
                 .delete(`/projects/99999`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });
@@ -426,7 +426,7 @@ describe("Projects API (Integration)", () => {
             // Create a project as first user
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -455,7 +455,7 @@ describe("Projects API (Integration)", () => {
             // Try to delete as non-owner
             const deleteResponse = await request(app)
                 .delete(`/projects/${projectId}`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
 
             expect(deleteResponse.status).toBe(403);
             expect(deleteResponse.body.errors).toContain("Forbidden");
@@ -465,7 +465,7 @@ describe("Projects API (Integration)", () => {
     describe("GET /projects/my-projects", () => {
         it("should get only user's projects", async () => {
             // Create projects for current user
-            await request(app).post("/projects").set("Authorization", `Bearer ${authToken}`).send({
+            await request(app).post("/projects").set("Authorization", `${authToken}`).send({
                 title: "My Project",
                 description: "My Description",
                 startDate: "2026-01-01",
@@ -474,7 +474,7 @@ describe("Projects API (Integration)", () => {
 
             const response = await request(app)
                 .get("/projects/my-projects")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -491,7 +491,7 @@ describe("Projects API (Integration)", () => {
             // Create a project
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -503,7 +503,7 @@ describe("Projects API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/projects/${projectId}/users`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -512,7 +512,7 @@ describe("Projects API (Integration)", () => {
         it("should return 400 for invalid project ID", async () => {
             const response = await request(app)
                 .get(`/projects/invalid/users`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(400);
         });
@@ -520,7 +520,7 @@ describe("Projects API (Integration)", () => {
         it("should return 404 for non-existent project", async () => {
             const response = await request(app)
                 .get(`/projects/99999/users`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });
@@ -529,7 +529,7 @@ describe("Projects API (Integration)", () => {
             // Create a project as first user
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -558,7 +558,7 @@ describe("Projects API (Integration)", () => {
             // Try to get users as non-member
             const response = await request(app)
                 .get(`/projects/${projectId}/users`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
 
             expect(response.status).toBe(403);
         });
@@ -569,7 +569,7 @@ describe("Projects API (Integration)", () => {
             // Create a project
             const createResponse = await request(app)
                 .post("/projects")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     title: "Test Project",
                     description: "Test Description",
@@ -581,7 +581,7 @@ describe("Projects API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/projects/${projectId}/author`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body.id).toBe(userId);
@@ -590,7 +590,7 @@ describe("Projects API (Integration)", () => {
         it("should return 400 for invalid project ID", async () => {
             const response = await request(app)
                 .get(`/projects/invalid/author`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(400);
         });
@@ -598,7 +598,7 @@ describe("Projects API (Integration)", () => {
         it("should return 404 for non-existent project", async () => {
             const response = await request(app)
                 .get(`/projects/99999/author`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });

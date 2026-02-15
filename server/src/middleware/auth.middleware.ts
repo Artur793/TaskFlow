@@ -6,24 +6,16 @@ export const prepareAuthentication = async (req: Request, _res: Response, next: 
 
     if (authHeader) {
         try {
-            // Extract token from "Bearer <token>" format
-            const tokenParts = authHeader.split(" ");
-            const scheme = tokenParts[0];
-            const token = tokenParts[1];
-
-            if (scheme !== "Bearer" || !token) {
-                throw new Error("Invalid authorization header format");
-            }
-
-            const decodedToken = DI.utils.jwt.verifyToken(token);
-            const user = await DI.repositories.user.getUserById(decodedToken.id);
+            // The whole header as the token
+            const token = DI.utils.jwt.verifyToken(authHeader);
+            const user = await DI.repositories.user.getUserById(token.id);
 
             if (!user) {
                 throw new Error("User not found");
             }
 
             req.user = user;
-            req.token = decodedToken;
+            req.token = token;
         } catch (err) {
             console.error("Auth error:", err);
         }

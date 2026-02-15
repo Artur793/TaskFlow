@@ -194,7 +194,7 @@ describe("Task Assignment Controller API (Integration)", () => {
 
         const projectRes = await request(app)
             .post("/projects")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "Task Assignment Project",
                 description: "Test Description",
@@ -206,12 +206,12 @@ describe("Task Assignment Controller API (Integration)", () => {
         // Add assignee as project member
         await request(app)
             .post(`/projects/${projectId}/members`)
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({ userId: assigneeId });
 
         const taskRes = await request(app)
             .post("/tasks")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "Assignment Test Task",
                 description: "Test Description",
@@ -227,7 +227,7 @@ describe("Task Assignment Controller API (Integration)", () => {
         it("should handle user assignment", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: assigneeId });
 
             expect([200, 201]).toContain(response.status);
@@ -236,7 +236,7 @@ describe("Task Assignment Controller API (Integration)", () => {
         it("should reject invalid user", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: 99999 });
 
             expect(response.status).toBe(404);
@@ -246,7 +246,7 @@ describe("Task Assignment Controller API (Integration)", () => {
         it("should return 404 when task does not exist", async () => {
             const response = await request(app)
                 .post(`/tasks/99999/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: assigneeId });
 
             expect(response.status).toBe(404);
@@ -269,7 +269,7 @@ describe("Task Assignment Controller API (Integration)", () => {
 
             const response = await request(app)
                 .post(`/tasks/${taskId}/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: outsiderId });
 
             expect(response.status).toBe(400);
@@ -282,13 +282,13 @@ describe("Task Assignment Controller API (Integration)", () => {
             // First assign a user
             await request(app)
                 .post(`/tasks/${taskId}/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: assigneeId });
 
             // Then unassign
             const response = await request(app)
                 .delete(`/tasks/${taskId}/unassign/${assigneeId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(204);
         });
@@ -296,7 +296,7 @@ describe("Task Assignment Controller API (Integration)", () => {
         it("should return 404 when task does not exist", async () => {
             const response = await request(app)
                 .delete(`/tasks/99999/unassign/${assigneeId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
             expect(response.body.errors).toContain("Task not found");
@@ -306,7 +306,7 @@ describe("Task Assignment Controller API (Integration)", () => {
             // Try to unassign a user who was never assigned
             const response = await request(app)
                 .delete(`/tasks/${taskId}/unassign/99999`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect([204, 400, 404]).toContain(response.status);
         });
@@ -317,12 +317,12 @@ describe("Task Assignment Controller API (Integration)", () => {
             // First assign a user
             await request(app)
                 .post(`/tasks/${taskId}/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: assigneeId });
 
             const response = await request(app)
                 .get(`/tasks/${taskId}/users`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -334,12 +334,12 @@ describe("Task Assignment Controller API (Integration)", () => {
             // First assign a task to user
             await request(app)
                 .post(`/tasks/${taskId}/assign`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: assigneeId });
 
             const response = await request(app)
                 .get(`/users/${assigneeId}/tasks`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);

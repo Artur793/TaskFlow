@@ -139,7 +139,7 @@ describe("Files API (Integration)", () => {
         // Create a project
         const projectResponse = await request(app)
             .post("/projects")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "File Project",
                 description: "Project for file tests",
@@ -157,7 +157,7 @@ describe("Files API (Integration)", () => {
         it("should upload a file", async () => {
             const response = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             expect(response.status).toBe(201);
             expect(response.body.fileName).toBe("test.txt");
@@ -167,7 +167,7 @@ describe("Files API (Integration)", () => {
             const largeBuffer = Buffer.alloc(11 * 1024 * 1024); // 11MB > 10MB limit
             const response = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", largeBuffer, "large.txt");
             expect(response.status).toBe(400);
             expect(response.body.errors).toContain("too large");
@@ -176,7 +176,7 @@ describe("Files API (Integration)", () => {
         it("should return 400 when file has forbidden extension", async () => {
             const response = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("malware"), "malware.exe");
             expect(response.status).toBe(400);
             expect(response.body.errors).toContain("not allowed");
@@ -185,7 +185,7 @@ describe("Files API (Integration)", () => {
         it("should return 403 when user is not a project member", async () => {
             const response = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${anotherUserToken}`)
+                .set("Authorization", `${anotherUserToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             expect(response.status).toBe(403);
         });
@@ -196,11 +196,11 @@ describe("Files API (Integration)", () => {
             // Upload a file first
             await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             const response = await request(app)
                 .get(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
             expect(response.body[0].fileName).toBe("test.txt");
@@ -215,7 +215,7 @@ describe("Files API (Integration)", () => {
         it("should return 403 when user is not a project member", async () => {
             const response = await request(app)
                 .get(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
             expect(response.status).toBe(403);
         });
     });
@@ -225,12 +225,12 @@ describe("Files API (Integration)", () => {
             // Upload a file first
             const uploadRes = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             const fileId = uploadRes.body.id;
             const response = await request(app)
                 .get(`/files/${fileId}/download`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(200);
             expect(response.header["content-disposition"]).toContain("test.txt");
         });
@@ -238,7 +238,7 @@ describe("Files API (Integration)", () => {
         it("should return 404 when file does not exist", async () => {
             const response = await request(app)
                 .get(`/files/99999/download`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(404);
             expect(response.body.errors).toContain("not found");
         });
@@ -247,12 +247,12 @@ describe("Files API (Integration)", () => {
             // Upload a file first
             const uploadRes = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             const fileId = uploadRes.body.id;
             const response = await request(app)
                 .get(`/files/${fileId}/download`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
             expect(response.status).toBe(403);
         });
     });
@@ -262,19 +262,19 @@ describe("Files API (Integration)", () => {
             // Upload a file first
             const uploadRes = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             const fileId = uploadRes.body.id;
             const response = await request(app)
                 .delete(`/files/${fileId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(204);
         });
 
         it("should return 404 when file does not exist", async () => {
             const response = await request(app)
                 .delete(`/files/99999`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(404);
         });
 
@@ -282,14 +282,14 @@ describe("Files API (Integration)", () => {
             // Upload a file as first user
             const uploadRes = await request(app)
                 .post(`/projects/${projectId}/files`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .attach("file", Buffer.from("Hello world!"), "test.txt");
             const fileId = uploadRes.body.id;
 
             // Try to delete as another user (not in project)
             const response = await request(app)
                 .delete(`/files/${fileId}`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
             expect(response.status).toBe(403);
             expect(response.body.errors).toContain("Forbidden");
         });

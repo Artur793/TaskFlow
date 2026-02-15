@@ -203,7 +203,7 @@ describe("User Controller API (Integration)", () => {
         it("should return list of all users", async () => {
             const response = await request(app)
                 .get("/users")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -213,7 +213,7 @@ describe("User Controller API (Integration)", () => {
         it("should return users with full details", async () => {
             const response = await request(app)
                 .get("/users")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body[0]).toHaveProperty("id");
@@ -225,7 +225,7 @@ describe("User Controller API (Integration)", () => {
         it("should filter users by search term", async () => {
             const response = await request(app)
                 .get("/users?search=User%20One")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -234,7 +234,7 @@ describe("User Controller API (Integration)", () => {
         it("should include relations when withRelations=true", async () => {
             const response = await request(app)
                 .get("/users?withRelations=true")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -243,7 +243,7 @@ describe("User Controller API (Integration)", () => {
         it("should exclude relations when withRelations=false", async () => {
             const response = await request(app)
                 .get("/users?withRelations=false")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -281,7 +281,7 @@ describe("User Controller API (Integration)", () => {
         it("should return user's own profile", async () => {
             const response = await request(app)
                 .get(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body.id).toBe(userId);
@@ -309,7 +309,7 @@ describe("User Controller API (Integration)", () => {
             // Try to access other user's profile
             const response = await request(app)
                 .get(`/users/${otherUserId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(403);
         });
@@ -317,7 +317,7 @@ describe("User Controller API (Integration)", () => {
         it("should return 404 for non-existent user", async () => {
             const response = await request(app)
                 .get(`/users/99999`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect([403, 404]).toContain(response.status);
         });
@@ -348,7 +348,7 @@ describe("User Controller API (Integration)", () => {
         it("should update user's first name", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "UpdatedFirst",
                 });
@@ -360,7 +360,7 @@ describe("User Controller API (Integration)", () => {
         it("should update user's last name", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     lastName: "UpdatedLast",
                 });
@@ -372,7 +372,7 @@ describe("User Controller API (Integration)", () => {
         it("should update user's phone number", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     phoneNumber: "9876543210",
                 });
@@ -384,7 +384,7 @@ describe("User Controller API (Integration)", () => {
         it("should update multiple fields at once", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "NewFirst",
                     lastName: "NewLast",
@@ -412,7 +412,7 @@ describe("User Controller API (Integration)", () => {
             // Try to update other user
             const response = await request(app)
                 .patch(`/users/${otherUserId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "Hacked",
                 });
@@ -433,7 +433,7 @@ describe("User Controller API (Integration)", () => {
         it("should return 404 when trying to update non-existent user", async () => {
             const response = await request(app)
                 .patch("/users/99999")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "NewName",
                 });
@@ -456,7 +456,7 @@ describe("User Controller API (Integration)", () => {
             // Try to update other user without proper auth
             const response = await request(app)
                 .patch(`/users/${otherUserId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "Attempted",
                 });
@@ -500,7 +500,7 @@ describe("User Controller API (Integration)", () => {
         it("should change password with strong new password", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "NewSecurePassword456!",
                 });
@@ -511,7 +511,7 @@ describe("User Controller API (Integration)", () => {
         it("should reject password shorter than 8 characters", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "short",
                 });
@@ -523,7 +523,7 @@ describe("User Controller API (Integration)", () => {
         it("should reject change without new password", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({});
 
             expect(response.status).toBe(400);
@@ -555,7 +555,7 @@ describe("User Controller API (Integration)", () => {
             // Try to change other user's password
             const response = await request(app)
                 .patch(`/users/${otherUserId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "NewSecurePassword456!",
                 });
@@ -566,7 +566,7 @@ describe("User Controller API (Integration)", () => {
         it("should return 404 when changing password for non-existent user", async () => {
             const response = await request(app)
                 .patch("/users/99999/password")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "NewSecurePassword456!",
                 });
@@ -577,7 +577,7 @@ describe("User Controller API (Integration)", () => {
         it("should return 400 when empty password provided", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "",
                 });
@@ -588,7 +588,7 @@ describe("User Controller API (Integration)", () => {
         it("should return 400 when null password provided", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: null,
                 });
@@ -599,7 +599,7 @@ describe("User Controller API (Integration)", () => {
         it("should return 200 on successful password change", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "AnotherSecurePassword789!",
                 });
@@ -634,7 +634,7 @@ describe("User Controller API (Integration)", () => {
         it("should update only firstName without file upload", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "UpdatedName",
                 });
@@ -646,7 +646,7 @@ describe("User Controller API (Integration)", () => {
         it("should clear image URL when imageUrl is empty string", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     imageUrl: "",
                 });
@@ -658,7 +658,7 @@ describe("User Controller API (Integration)", () => {
         it("should update lastName and phoneNumber together", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     lastName: "NewLastName",
                     phoneNumber: "5555555555",
@@ -694,7 +694,7 @@ describe("User Controller API (Integration)", () => {
             // Try to update other user
             const response = await request(app)
                 .patch(`/users/${otherUserId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     firstName: "Hacked",
                 });
@@ -726,7 +726,7 @@ describe("User Controller API (Integration)", () => {
         it("should return users without relations by default", async () => {
             const response = await request(app)
                 .get("/users")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -735,7 +735,7 @@ describe("User Controller API (Integration)", () => {
         it("should handle search with special characters", async () => {
             const response = await request(app)
                 .get("/users?search=Query%20Tester")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -744,7 +744,7 @@ describe("User Controller API (Integration)", () => {
         it("should handle withRelations parameter correctly", async () => {
             const response = await request(app)
                 .get("/users?withRelations=true&search=Query")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -776,7 +776,7 @@ describe("User Controller API (Integration)", () => {
         it("should return user profile with all fields", async () => {
             const response = await request(app)
                 .get(`/users/${userId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body.id).toBe(userId);
@@ -789,7 +789,7 @@ describe("User Controller API (Integration)", () => {
         it("should reject request with invalid user ID format", async () => {
             const response = await request(app)
                 .get("/users/invalid")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect([400, 403, 404, 500]).toContain(response.status);
         });
@@ -823,7 +823,7 @@ describe("User Controller API (Integration)", () => {
 
             const response = await request(app)
                 .get(`/users/${user2Id}`)
-                .set("Authorization", `Bearer ${user1Token}`);
+                .set("Authorization", `${user1Token}`);
 
             expect(response.status).toBe(403);
         });
@@ -854,7 +854,7 @@ describe("User Controller API (Integration)", () => {
         it("should accept 8-character password", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "Pass8chr",
                 });
@@ -865,7 +865,7 @@ describe("User Controller API (Integration)", () => {
         it("should reject 7-character password", async () => {
             const response = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "Pass7ch",
                 });
@@ -878,7 +878,7 @@ describe("User Controller API (Integration)", () => {
             // First change
             const response1 = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "FirstNewPassword123!",
                 });
@@ -888,7 +888,7 @@ describe("User Controller API (Integration)", () => {
             // Second change with different password
             const response2 = await request(app)
                 .patch(`/users/${userId}/password`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({
                     newPassword: "SecondNewPassword456!",
                 });
