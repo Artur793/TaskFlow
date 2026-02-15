@@ -152,9 +152,8 @@ export default function ProjectPage() {
                 </div>
 
                 {/* Action Buttons */}
-                <div className="flex flex-wrap gap-3 w-full xl:w-auto shrink-0 mt-6 xl:mt-0">
-                    
-                    {user?.id === project.createdByUserId && (
+                {user?.id === project.createdByUserId && (
+                    <div className="flex flex-wrap gap-3 w-full xl:w-auto shrink-0 mt-6 xl:mt-0">
                         <button
                             onClick={() => navigate(`/project/${project.id}/calendar`)}
                             className="justify-center cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2 grow sm:grow-0"
@@ -187,28 +186,29 @@ export default function ProjectPage() {
                             <Users size={18}/>
                             <span>Team verwalten</span>
                         </button>
-                    )}
 
-                    <button
-                        onClick={() => setIsTaskModalOpen(true)}
-                        className="justify-center cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2 w-full sm:w-auto"
-                        style={{ backgroundColor: colors.primary }}
-                        onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
-                        onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
-                    >
-                        <CheckSquare size={18} />
-                        <span>Aufgabe erstellen</span>
-                    </button>
+                        <button
+                            onClick={() => setIsTaskModalOpen(true)}
+                            className="justify-center cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2 w-full sm:w-auto"
+                            style={{backgroundColor: colors.primary}}
+                            onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
+                            onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                        >
+                            <CheckSquare size={18}/>
+                            <span>Aufgabe erstellen</span>
+                        </button>
 
-                    {user?.id === project.createdByUserId && (
+                        {user?.id === project.createdByUserId && (
                         <DeleteProjectButton 
                             projectId={project.id} 
                             projectName={project.title} 
                             redirectAfterDelete={true} 
                         />
                     )}
-                </div>
+                    </div>
+                )}
             </div>
+
 
             {/* --- KANBAN BOARD --- */}
             <div className="mt-8 border-b border-gray-200 pb-12">
