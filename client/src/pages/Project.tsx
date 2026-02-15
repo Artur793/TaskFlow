@@ -1,7 +1,8 @@
 // src/pages/Project.tsx
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useEffect, useState,  } from "react";
+import { useParams, Link, useNavigate } from "react-router-dom";
 import { Users, Calendar, CheckSquare } from "lucide-react";
+
 
 import { useAuth } from "../hooks/useAuth";
 import { useColor } from "../providers/useColor";
@@ -36,6 +37,7 @@ export default function ProjectPage() {
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
     const colors = useColor();
+    const navigate = useNavigate();
 
     // -----------------------------
     // Load Data
@@ -137,12 +139,7 @@ export default function ProjectPage() {
                         </div>
                         <div className="flex items-center gap-1">
                             <Calendar size={16} />
-                            <Link
-                                to={`/project/${project.id}/calendar`}
-                                className="hover:text-indigo-800 font-medium"
-                            >
-                                Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}
-                            </Link>
+                            <span> Fällig: {new Date(project.dueDate).toLocaleDateString("de-DE")}</span>
                         </div>
                         <div className="flex items-center gap-1">
                             <CheckSquare size={16} />
@@ -159,6 +156,20 @@ export default function ProjectPage() {
                     
                     {user?.id === project.createdByUserId && (
                         <button
+                            onClick={() => navigate(`/project/${project.id}/calendar`)}
+                            className="justify-center cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2 grow sm:grow-0"
+                            style={{
+                                backgroundColor: "#ffffff",
+                                border: `1px solid ${colors.border}`,
+                                color: colors.contentText,
+                            }}
+                            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.hover)}
+                            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#ffffff")}
+                        >
+                            <Calendar size={18}/>
+                            <span>Kalender</span>
+                        </button>
+                        <button
                             onClick={() => setIsAddMemberModalOpen(true)}
                             className="justify-center cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2 grow sm:grow-0"
                             style={{
@@ -173,7 +184,7 @@ export default function ProjectPage() {
                                 (e.currentTarget.style.backgroundColor = "#ffffff")
                             }
                         >
-                            <Users size={18} />
+                            <Users size={18}/>
                             <span>Team verwalten</span>
                         </button>
                     )}
