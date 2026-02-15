@@ -331,6 +331,59 @@ describe("Projects API (Integration)", () => {
                 description: "Updated Description",
             });
         });
+
+        it("should return 404 when updating non-existent project", async () => {
+            const response = await request(app)
+                .patch(`/projects/99999`)
+                .set("Authorization", `Bearer ${authToken}`)
+                .send({
+                    title: "Updated Project",
+                });
+
+            expect(response.status).toBe(404);
+        });
+
+        it("should return 403 when non-owner tries to update project", async () => {
+            // Create a project as first user
+            const createResponse = await request(app)
+                .post("/projects")
+                .set("Authorization", `Bearer ${authToken}`)
+                .send({
+                    title: "Test Project",
+                    description: "Test Description",
+                    startDate: "2026-01-01",
+                    dueDate: "2026-12-31",
+                });
+
+            const projectId = createResponse.body.id;
+
+            // Register another user
+            const anotherUserResponse = await request(app).post("/auth/register").send({
+                email: "anotheruser@example.com",
+                password: "SecurePassword123!",
+                firstName: "Another",
+                lastName: "User",
+                telefonnummer: "9876543210",
+            });
+
+            const anotherLoginResponse = await request(app).post("/auth/login").send({
+                email: "anotheruser@example.com",
+                password: "SecurePassword123!",
+            });
+
+            const anotherUserToken = anotherLoginResponse.body.accessToken;
+
+            // Try to update as non-owner
+            const updateResponse = await request(app)
+                .patch(`/projects/${projectId}`)
+                .set("Authorization", `Bearer ${anotherUserToken}`)
+                .send({
+                    title: "Hacked Project",
+                });
+
+            expect(updateResponse.status).toBe(403);
+            expect(updateResponse.body.errors).toContain("Forbidden");
+        });
     });
 
     describe("DELETE /projects/:id", () => {
@@ -360,6 +413,53 @@ describe("Projects API (Integration)", () => {
 
             expect(getResponse.status).toBe(404);
         });
+
+        it("should return 404 when deleting non-existent project", async () => {
+            const response = await request(app)
+                .delete(`/projects/99999`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(404);
+        });
+
+        it("should return 403 when non-owner tries to delete project", async () => {
+            // Create a project as first user
+            const createResponse = await request(app)
+                .post("/projects")
+                .set("Authorization", `Bearer ${authToken}`)
+                .send({
+                    title: "Test Project",
+                    description: "Test Description",
+                    startDate: "2026-01-01",
+                    dueDate: "2026-12-31",
+                });
+
+            const projectId = createResponse.body.id;
+
+            // Register another user
+            const anotherUserResponse = await request(app).post("/auth/register").send({
+                email: "deletetest@example.com",
+                password: "SecurePassword123!",
+                firstName: "Delete",
+                lastName: "Tester",
+                telefonnummer: "1111111111",
+            });
+
+            const anotherLoginResponse = await request(app).post("/auth/login").send({
+                email: "deletetest@example.com",
+                password: "SecurePassword123!",
+            });
+
+            const anotherUserToken = anotherLoginResponse.body.accessToken;
+
+            // Try to delete as non-owner
+            const deleteResponse = await request(app)
+                .delete(`/projects/${projectId}`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+
+            expect(deleteResponse.status).toBe(403);
+            expect(deleteResponse.body.errors).toContain("Forbidden");
+        });
     });
 
     describe("GET /projects/my-projects", () => {
@@ -383,6 +483,124 @@ describe("Projects API (Integration)", () => {
                 title: "My Project",
                 createdByUserId: userId,
             });
+        });
+    });
+
+    describe("GET /projects/:id/users", () => {
+        it("should get users for a project", async () => {
+            // Create a project
+            const createResponse = await request(app)
+                .post("/projects")
+                .set("Authorization", `Bearer ${authToken}`)
+                .send({
+                    title: "Test Project",
+                    description: "Test Description",
+                    startDate: "2026-01-01",
+                    dueDate: "2026-12-31",
+                });
+
+            const projectId = createResponse.body.id;
+
+            const response = await request(app)
+                .get(`/projects/${projectId}/users`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(200);
+            expect(Array.isArray(response.body)).toBe(true);
+        });
+
+        it("should return 400 for invalid project ID", async () => {
+            const response = await request(app)
+                .get(`/projects/invalid/users`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(400);
+        });
+
+        it("should return 404 for non-existent project", async () => {
+            const response = await request(app)
+                .get(`/projects/99999/users`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(404);
+        });
+
+        it("should return 403 when user is not member or owner", async () => {
+            // Create a project as first user
+            const createResponse = await request(app)
+                .post("/projects")
+                .set("Authorization", `Bearer ${authToken}`)
+                .send({
+                    title: "Test Project",
+                    description: "Test Description",
+                    startDate: "2026-01-01",
+                    dueDate: "2026-12-31",
+                });
+
+            const projectId = createResponse.body.id;
+
+            // Register another user
+            const anotherUserResponse = await request(app).post("/auth/register").send({
+                email: "membertest@example.com",
+                password: "SecurePassword123!",
+                firstName: "Member",
+                lastName: "Tester",
+                telefonnummer: "2222222222",
+            });
+
+            const anotherLoginResponse = await request(app).post("/auth/login").send({
+                email: "membertest@example.com",
+                password: "SecurePassword123!",
+            });
+
+            const anotherUserToken = anotherLoginResponse.body.accessToken;
+
+            // Try to get users as non-member
+            const response = await request(app)
+                .get(`/projects/${projectId}/users`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+
+            expect(response.status).toBe(403);
+        });
+    });
+
+    describe("GET /projects/:id/author", () => {
+        it("should get project author", async () => {
+            // Create a project
+            const createResponse = await request(app)
+                .post("/projects")
+                .set("Authorization", `Bearer ${authToken}`)
+                .send({
+                    title: "Test Project",
+                    description: "Test Description",
+                    startDate: "2026-01-01",
+                    dueDate: "2026-12-31",
+                });
+
+            const projectId = createResponse.body.id;
+
+            const response = await request(app)
+                .get(`/projects/${projectId}/author`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(200);
+            expect(response.body.id).toBe(userId);
+        });
+
+        it("should return 400 for invalid project ID", async () => {
+            const response = await request(app)
+                .get(`/projects/invalid/author`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(400);
+        });
+
+        it("should return 404 for non-existent project", async () => {
+            const response = await request(app)
+                .get(`/projects/99999/author`)
+                .set("Authorization", `Bearer ${authToken}`);
+
+            expect(response.status).toBe(404);
         });
     });
 });

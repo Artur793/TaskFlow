@@ -1,0 +1,116 @@
+
+> server@1.0.0 test
+> jest --silent test --coverage
+
+ts-jest[ts-jest-transformer] (WARN) Define `ts-jest` config under `globals` is deprecated. Please do
+transform: {
+    <transform_regex>: ['ts-jest', { /* ts-jest config goes here in Jest */ }],
+},
+See more at https://kulshekhar.github.io/ts-jest/docs/getting-started/presets#advanced
+PASS test/integration/api/conversations.api.spec.ts (17.806 s)
+PASS test/smoke.spec.ts (10.331 s)
+PASS test/integration/api/notification.api.spec.ts (12.392 s)
+PASS test/integration/api/user.api.spec.ts (8.497 s)
+PASS test/integration/api/messages.api.spec.ts (8.383 s)
+PASS test/integration/api/comment.api.spec.ts (8.759 s)
+PASS test/integration/api/projectMembers.api.spec.ts (5.015 s)
+PASS test/integration/api/files.api.spec.ts
+PASS test/integration/project.repository.spec.ts (5.171 s)
+PASS test/integration/api/projects.api.spec.ts
+PASS test/integration/api/taskAssignment.api.spec.ts
+PASS test/integration/api/tasks.api.spec.ts
+PASS test/integration/task.repository.spec.ts
+PASS test/integration/user.repository.spec.ts
+PASS test/integration/api/auth.api.spec.ts
+PASS test/integration/file.repository.spec.ts
+PASS test/unit/project.repository.spec.ts
+PASS test/unit/file.repository.spec.ts
+PASS test/unit/message.repository.spec.ts
+PASS test/unit/taskAssignment.repository.spec.ts
+PASS test/unit/conversation.repository.spec.ts
+PASS test/unit/task.repository.spec.ts
+PASS test/unit/user.repository.spec.ts
+PASS test/unit/notification.repository.spec.ts
+PASS test/unit/userNotificationPreference.repository.spec.ts
+PASS test/unit/comment.repository.spec.ts
+PASS test/unit/projectMember.reposity.spec.ts
+PASS test/unit/email.service.spec.ts
+PASS test/unit/notification.service.spec.ts
+-------------------------------------------|---------|----------|---------|---------|----------------------------------------------------------------------
+File                                       | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                    
+-------------------------------------------|---------|----------|---------|---------|----------------------------------------------------------------------
+All files                                  |   84.89 |    75.35 |   85.09 |   85.05 |                                                                      
+ src                                       |   63.49 |        0 |   28.57 |      64 |                                                                      
+  app.ts                                   |     100 |      100 |     100 |     100 |                                                                      
+  dependency-injection.ts                  |     100 |      100 |     100 |     100 |                                                                      
+  server.ts                                |   17.85 |        0 |    6.25 |   18.18 | 17-87,93-99,104-110,114-117                                          
+ src/config                                |   65.38 |       25 |      60 |   65.38 |                                                                      
+  env.config.ts                            |     100 |      100 |     100 |     100 |                                                                      
+  multer.config.ts                         |   59.09 |       25 |      60 |   59.09 | 8-9,26-35                                                            
+ src/controller                            |   80.62 |    71.63 |   94.87 |   81.18 |                                                                      
+  auth.controller.ts                       |   94.28 |    77.77 |     100 |   94.28 | 77-80                                                                
+  comment.controller.ts                    |    57.5 |     42.3 |      75 |   58.97 | 49-63,76-104,121-131,149-157                                         
+  conversation.controller.ts               |   90.12 |    83.33 |     100 |   89.61 | 12-13,63-64,97-98,146-150                                            
+  file.controller.ts                       |   78.48 |    69.44 |     100 |   79.45 | 22-23,63-65,108-124,159-160                                          
+  message.controller.ts                    |      84 |    77.77 |     100 |      84 | 15-16,42-43,70-71,84-85                                              
+  notification.controller.ts               |     100 |      100 |     100 |     100 |                                                                      
+  project.controller.ts                    |   91.13 |    86.11 |     100 |   91.13 | 37-38,53-54,102-103,129                                              
+  projectMembers.controller.ts             |   81.81 |    92.85 |     100 |   81.81 | 26-27,50-51,97-98,108-109,125-126,145-146                            
+  task.controller.ts                       |   84.31 |    77.27 |    87.5 |      84 | 52,60,73,95-96,109-111                                               
+  taskAssignment.controller.ts             |     100 |    72.22 |     100 |     100 | 62,96-132                                                            
+  user.controller.ts                       |   54.94 |    47.82 |   83.33 |   56.81 | 27-28,38-39,52-53,58-60,71-83,91-107,122-124,133-134,157-158,163-164 
+ src/database                              |     100 |      100 |     100 |     100 |                                                                      
+  db.ts                                    |     100 |      100 |     100 |     100 |                                                                      
+ src/database/repository                   |   97.13 |    91.86 |   96.66 |   97.46 |                                                                      
+  comment.repository.ts                    |     100 |      100 |     100 |     100 |                                                                      
+  conversation.repository.ts               |    82.5 |       75 |   83.33 |   83.33 | 85-102                                                               
+  file.repository.ts                       |     100 |      100 |     100 |     100 |                                                                      
+  message.repository.ts                    |     100 |    66.66 |     100 |     100 | 74                                                                   
+  notification.repository.ts               |     100 |      100 |     100 |     100 |                                                                      
+  project.repository.ts                    |     100 |    89.18 |     100 |     100 | 20,64,68,225                                                         
+  projectMembers.repository.ts             |     100 |      100 |     100 |     100 |                                                                      
+  task.repository.ts                       |     100 |      100 |     100 |     100 |                                                                      
+  taskAssignment.repository.ts             |     100 |      100 |     100 |     100 |                                                                      
+  user.repository.ts                       |     100 |      100 |     100 |     100 |                                                                      
+  userNotificationPreference.repository.ts |     100 |      100 |     100 |     100 |                                                                      
+ src/database/schema                       |    87.5 |      100 |   48.48 |   86.17 |                                                                      
+  comments.schema.ts                       |   81.81 |      100 |      50 |      80 | 14-18                                                                
+  common.ts                                |     100 |      100 |     100 |     100 |                                                                      
+  conversationParticipants.schema.ts       |      80 |      100 |   33.33 |   77.77 | 10-13                                                                
+  conversations.schema.ts                  |    90.9 |      100 |      50 |      90 | 18                                                                   
+  files.schema.ts                          |   77.77 |      100 |   33.33 |      75 | 14-18                                                                
+  index.ts                                 |     100 |      100 |     100 |     100 |                                                                      
+  messages.schema.ts                       |      80 |      100 |   33.33 |   77.77 | 10-12                                                                
+  notifications.schema.ts                  |    87.5 |      100 |      50 |   85.71 | 13                                                                   
+  projectMembers.schema.ts                 |      80 |      100 |      50 |   77.77 | 11-14                                                                
+  projects.schema.ts                       |      90 |      100 |      50 |   88.88 | 16                                                                   
+  taskAssignments.schema.ts                |      80 |      100 |      50 |   77.77 | 11-14                                                                
+  tasks.schema.ts                          |      90 |      100 |      50 |   88.88 | 12                                                                   
+  userNotificationPreferences.schema.ts    |    87.5 |      100 |      50 |    87.5 | 13                                                                   
+  users.schema.ts                          |     100 |      100 |     100 |     100 |                                                                      
+ src/listeners                             |   46.66 |        0 |   16.66 |      50 |                                                                      
+  notificationListeners.ts                 |   46.66 |        0 |   16.66 |      50 | 7,19,31,43,55-58                                                     
+ src/middleware                            |   91.66 |       80 |     100 |    90.9 |                                                                      
+  auth.middleware.ts                       |   91.66 |       80 |     100 |    90.9 | 15,22                                                                
+ src/routes                                |   99.16 |      100 |   98.27 |   99.09 |                                                                      
+  routes.ts                                |   99.16 |      100 |   98.27 |   99.09 | 239                                                                  
+ src/services                              |     100 |      100 |     100 |     100 |                                                                      
+  email.service.ts                         |     100 |      100 |     100 |     100 |                                                                      
+  notification.service.ts                  |     100 |      100 |     100 |     100 |                                                                      
+ src/utils                                 |   94.11 |      100 |     100 |   94.11 |                                                                      
+  eventEmitter.ts                          |     100 |      100 |     100 |     100 |                                                                      
+  jwt.ts                                   |     100 |      100 |     100 |     100 |                                                                      
+  password-hasher.ts                       |   85.71 |      100 |     100 |   85.71 | 14                                                                   
+ src/validation                            |   97.77 |    16.66 |    87.5 |   97.77 |                                                                      
+  comment.validation.ts                    |     100 |      100 |     100 |     100 |                                                                      
+  conversation.validation.ts               |     100 |      100 |     100 |     100 |                                                                      
+  message.validation.ts                    |     100 |      100 |     100 |     100 |                                                                      
+  project.validation.ts                    |    87.5 |        0 |      50 |    87.5 | 37                                                                   
+  task.validation.ts                       |     100 |    33.33 |     100 |     100 | 42                                                                   
+  user.validation.ts                       |     100 |      100 |     100 |     100 |                                                                      
+-------------------------------------------|---------|----------|---------|---------|----------------------------------------------------------------------
+
+Test Suites: 29 passed, 29 total
+Tests:       477 passed, 477 total
+Snapshots:   0 total
+Time:        101.484 s

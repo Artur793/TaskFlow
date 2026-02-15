@@ -1,0 +1,1675 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<coverage generated="1771177821824" clover="3.2.0">
+  <project timestamp="1771177821824" name="All files">
+    <metrics statements="1465" coveredstatements="1243" conditionals="426" coveredconditionals="317" methods="322" coveredmethods="274" elements="2213" coveredelements="1834" complexity="0" loc="1465" ncloc="1465" packages="12" files="56" classes="56"/>
+    <package name="src">
+      <metrics statements="125" coveredstatements="80" conditionals="6" coveredconditionals="0" methods="21" coveredmethods="6"/>
+      <file name="app.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\app.ts">
+        <metrics statements="27" coveredstatements="27" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="4"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="17" count="12" type="stmt"/>
+        <line num="18" count="12" type="stmt"/>
+        <line num="20" count="12" type="stmt"/>
+        <line num="24" count="1" type="stmt"/>
+        <line num="25" count="1" type="stmt"/>
+        <line num="26" count="1" type="stmt"/>
+        <line num="27" count="1" type="stmt"/>
+        <line num="28" count="1" type="stmt"/>
+        <line num="29" count="1" type="stmt"/>
+        <line num="30" count="1" type="stmt"/>
+        <line num="31" count="1" type="stmt"/>
+        <line num="32" count="1" type="stmt"/>
+        <line num="33" count="1" type="stmt"/>
+        <line num="34" count="1" type="stmt"/>
+        <line num="36" count="1" type="stmt"/>
+        <line num="37" count="1" type="stmt"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="42" count="12" type="stmt"/>
+        <line num="46" count="1" type="stmt"/>
+        <line num="47" count="1" type="stmt"/>
+        <line num="48" count="1" type="stmt"/>
+        <line num="49" count="1" type="stmt"/>
+        <line num="53" count="1" type="stmt"/>
+        <line num="66" count="1" type="stmt"/>
+      </file>
+      <file name="dependency-injection.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\dependency-injection.ts">
+        <metrics statements="43" coveredstatements="43" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="7" count="12" type="stmt"/>
+        <line num="8" count="12" type="stmt"/>
+        <line num="9" count="12" type="stmt"/>
+        <line num="10" count="12" type="stmt"/>
+        <line num="11" count="12" type="stmt"/>
+        <line num="12" count="12" type="stmt"/>
+        <line num="15" count="12" type="stmt"/>
+        <line num="16" count="12" type="stmt"/>
+        <line num="17" count="12" type="stmt"/>
+        <line num="18" count="12" type="stmt"/>
+        <line num="19" count="12" type="stmt"/>
+        <line num="20" count="12" type="stmt"/>
+        <line num="21" count="12" type="stmt"/>
+        <line num="22" count="12" type="stmt"/>
+        <line num="23" count="12" type="stmt"/>
+        <line num="24" count="12" type="stmt"/>
+        <line num="25" count="12" type="stmt"/>
+        <line num="27" count="12" type="stmt"/>
+        <line num="28" count="12" type="stmt"/>
+        <line num="29" count="12" type="stmt"/>
+        <line num="31" count="12" type="stmt"/>
+        <line num="32" count="12" type="stmt"/>
+        <line num="33" count="12" type="stmt"/>
+        <line num="34" count="12" type="stmt"/>
+        <line num="35" count="12" type="stmt"/>
+        <line num="37" count="12" type="stmt"/>
+        <line num="77" count="12" type="stmt"/>
+        <line num="78" count="1" type="stmt"/>
+        <line num="79" count="1" type="stmt"/>
+        <line num="81" count="1" type="stmt"/>
+        <line num="89" count="1" type="stmt"/>
+        <line num="103" count="1" type="stmt"/>
+        <line num="105" count="1" type="stmt"/>
+        <line num="114" count="1" type="stmt"/>
+        <line num="116" count="1" type="stmt"/>
+        <line num="146" count="1" type="stmt"/>
+        <line num="159" count="1" type="stmt"/>
+      </file>
+      <file name="server.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\server.ts">
+        <metrics statements="55" coveredstatements="10" conditionals="6" coveredconditionals="0" methods="16" coveredmethods="1"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="7" count="12" type="stmt"/>
+        <line num="11" count="1" type="stmt"/>
+        <line num="12" count="1" type="stmt"/>
+        <line num="15" count="1" type="stmt"/>
+        <line num="17" count="0" type="stmt"/>
+        <line num="20" count="0" type="stmt"/>
+        <line num="28" count="0" type="stmt"/>
+        <line num="31" count="0" type="stmt"/>
+        <line num="32" count="0" type="stmt"/>
+        <line num="35" count="0" type="stmt"/>
+        <line num="36" count="0" type="stmt"/>
+        <line num="40" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="42" count="0" type="stmt"/>
+        <line num="43" count="0" type="stmt"/>
+        <line num="46" count="0" type="stmt"/>
+        <line num="47" count="0" type="stmt"/>
+        <line num="48" count="0" type="stmt"/>
+        <line num="49" count="0" type="stmt"/>
+        <line num="53" count="0" type="stmt"/>
+        <line num="54" count="0" type="stmt"/>
+        <line num="55" count="0" type="stmt"/>
+        <line num="58" count="0" type="stmt"/>
+        <line num="64" count="0" type="stmt"/>
+        <line num="67" count="0" type="stmt"/>
+        <line num="68" count="0" type="stmt"/>
+        <line num="72" count="0" type="stmt"/>
+        <line num="73" count="0" type="stmt"/>
+        <line num="74" count="0" type="stmt"/>
+        <line num="75" count="0" type="stmt"/>
+        <line num="79" count="0" type="stmt"/>
+        <line num="80" count="0" type="stmt"/>
+        <line num="81" count="0" type="stmt"/>
+        <line num="82" count="0" type="stmt"/>
+        <line num="86" count="0" type="stmt"/>
+        <line num="87" count="0" type="stmt"/>
+        <line num="92" count="1" type="stmt"/>
+        <line num="93" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="94" count="0" type="stmt"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="96" count="0" type="stmt"/>
+        <line num="99" count="0" type="stmt"/>
+        <line num="103" count="1" type="stmt"/>
+        <line num="104" count="0" type="stmt"/>
+        <line num="105" count="0" type="stmt"/>
+        <line num="106" count="0" type="stmt"/>
+        <line num="109" count="0" type="stmt"/>
+        <line num="110" count="0" type="stmt"/>
+        <line num="113" count="1" type="stmt"/>
+        <line num="114" count="0" type="stmt"/>
+        <line num="115" count="0" type="stmt"/>
+        <line num="116" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="117" count="0" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.config">
+      <metrics statements="26" coveredstatements="17" conditionals="4" coveredconditionals="1" methods="5" coveredmethods="3"/>
+      <file name="env.config.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\config\env.config.ts">
+        <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="10" count="12" type="stmt"/>
+      </file>
+      <file name="multer.config.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\config\multer.config.ts">
+        <metrics statements="22" coveredstatements="13" conditionals="4" coveredconditionals="1" methods="5" coveredmethods="3"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="7" count="9" type="cond" truecount="1" falsecount="1"/>
+        <line num="8" count="0" type="stmt"/>
+        <line num="9" count="0" type="stmt"/>
+        <line num="13" count="12" type="stmt"/>
+        <line num="15" count="9" type="stmt"/>
+        <line num="16" count="9" type="stmt"/>
+        <line num="19" count="9" type="stmt"/>
+        <line num="20" count="9" type="stmt"/>
+        <line num="24" count="12" type="stmt"/>
+        <line num="26" count="0" type="stmt"/>
+        <line num="27" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="28" count="0" type="stmt"/>
+        <line num="30" count="0" type="stmt"/>
+        <line num="33" count="0" type="stmt"/>
+        <line num="34" count="0" type="stmt"/>
+        <line num="35" count="0" type="stmt"/>
+        <line num="39" count="12" type="stmt"/>
+        <line num="40" count="12" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.controller">
+      <metrics statements="691" coveredstatements="558" conditionals="282" coveredconditionals="198" methods="78" coveredmethods="74"/>
+      <file name="auth.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\auth.controller.ts">
+        <metrics statements="35" coveredstatements="30" conditionals="18" coveredconditionals="10" methods="3" coveredmethods="3"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="7" count="12" type="stmt"/>
+        <line num="9" count="12" type="stmt"/>
+        <line num="10" count="12" type="stmt"/>
+        <line num="11" count="12" type="stmt"/>
+        <line num="15" count="439" type="stmt"/>
+        <line num="16" count="439" type="stmt"/>
+        <line num="17" count="438" type="stmt"/>
+        <line num="19" count="438" type="stmt"/>
+        <line num="20" count="438" type="cond" truecount="2" falsecount="0"/>
+        <line num="21" count="1" type="stmt"/>
+        <line num="22" count="1" type="stmt"/>
+        <line num="25" count="437" type="stmt"/>
+        <line num="27" count="437" type="stmt"/>
+        <line num="36" count="437" type="stmt"/>
+        <line num="38" count="1" type="cond" truecount="3" falsecount="1"/>
+        <line num="39" count="1" type="stmt"/>
+        <line num="42" count="1" type="stmt"/>
+        <line num="44" count="0" type="stmt"/>
+        <line num="49" count="392" type="stmt"/>
+        <line num="50" count="392" type="stmt"/>
+        <line num="52" count="392" type="stmt"/>
+        <line num="53" count="392" type="cond" truecount="2" falsecount="0"/>
+        <line num="54" count="1" type="stmt"/>
+        <line num="55" count="1" type="stmt"/>
+        <line num="58" count="391" type="stmt"/>
+        <line num="62" count="391" type="cond" truecount="2" falsecount="0"/>
+        <line num="63" count="1" type="stmt"/>
+        <line num="64" count="1" type="stmt"/>
+        <line num="67" count="390" type="stmt"/>
+        <line num="74" count="390" type="stmt"/>
+        <line num="76" count="0" type="cond" truecount="0" falsecount="4"/>
+        <line num="77" count="0" type="stmt"/>
+        <line num="80" count="0" type="stmt"/>
+        <line num="82" count="0" type="stmt"/>
+      </file>
+      <file name="comment.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\comment.controller.ts">
+        <metrics statements="78" coveredstatements="46" conditionals="26" coveredconditionals="11" methods="8" coveredmethods="6"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="7" count="12" type="stmt"/>
+        <line num="15" count="12" type="stmt"/>
+        <line num="17" count="11" type="stmt"/>
+        <line num="18" count="11" type="stmt"/>
+        <line num="23" count="5" type="stmt"/>
+        <line num="24" count="5" type="stmt"/>
+        <line num="25" count="5" type="cond" truecount="2" falsecount="0"/>
+        <line num="26" count="2" type="stmt"/>
+        <line num="27" count="2" type="stmt"/>
+        <line num="29" count="3" type="stmt"/>
+        <line num="30" count="3" type="stmt"/>
+        <line num="35" count="28" type="stmt"/>
+        <line num="36" count="28" type="stmt"/>
+        <line num="37" count="28" type="cond" truecount="2" falsecount="0"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="39" count="1" type="stmt"/>
+        <line num="42" count="27" type="stmt"/>
+        <line num="43" count="12" type="stmt"/>
+        <line num="45" count="12" type="stmt"/>
+        <line num="46" count="12" type="stmt"/>
+        <line num="48" count="12" type="stmt"/>
+        <line num="49" count="0" type="stmt"/>
+        <line num="51" count="0" type="stmt"/>
+        <line num="52" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="54" count="0" type="stmt"/>
+        <line num="63" count="0" type="stmt"/>
+        <line num="68" count="5" type="stmt"/>
+        <line num="70" count="5" type="stmt"/>
+        <line num="71" count="5" type="cond" truecount="1" falsecount="1"/>
+        <line num="72" count="5" type="stmt"/>
+        <line num="73" count="5" type="stmt"/>
+        <line num="76" count="0" type="stmt"/>
+        <line num="82" count="0" type="stmt"/>
+        <line num="84" count="0" type="stmt"/>
+        <line num="85" count="0" type="stmt"/>
+        <line num="87" count="0" type="stmt"/>
+        <line num="88" count="0" type="cond" truecount="0" falsecount="4"/>
+        <line num="89" count="0" type="stmt"/>
+        <line num="90" count="0" type="stmt"/>
+        <line num="91" count="0" type="stmt"/>
+        <line num="92" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="94" count="0" type="stmt"/>
+        <line num="104" count="0" type="stmt"/>
+        <line num="109" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="110" count="1" type="stmt"/>
+        <line num="111" count="1" type="stmt"/>
+        <line num="113" count="5" type="stmt"/>
+        <line num="114" count="5" type="stmt"/>
+        <line num="116" count="5" type="stmt"/>
+        <line num="117" count="5" type="cond" truecount="1" falsecount="1"/>
+        <line num="118" count="5" type="stmt"/>
+        <line num="119" count="5" type="stmt"/>
+        <line num="121" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="122" count="0" type="stmt"/>
+        <line num="123" count="0" type="stmt"/>
+        <line num="125" count="0" type="stmt"/>
+        <line num="126" count="0" type="stmt"/>
+        <line num="129" count="0" type="stmt"/>
+        <line num="130" count="0" type="stmt"/>
+        <line num="131" count="0" type="stmt"/>
+        <line num="136" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="137" count="1" type="stmt"/>
+        <line num="138" count="1" type="stmt"/>
+        <line num="140" count="6" type="stmt"/>
+        <line num="141" count="6" type="stmt"/>
+        <line num="143" count="6" type="stmt"/>
+        <line num="144" count="6" type="cond" truecount="1" falsecount="1"/>
+        <line num="145" count="6" type="stmt"/>
+        <line num="146" count="6" type="stmt"/>
+        <line num="149" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="150" count="0" type="stmt"/>
+        <line num="151" count="0" type="stmt"/>
+        <line num="153" count="0" type="stmt"/>
+        <line num="154" count="0" type="stmt"/>
+        <line num="156" count="0" type="stmt"/>
+        <line num="157" count="0" type="stmt"/>
+      </file>
+      <file name="conversation.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\conversation.controller.ts">
+        <metrics statements="77" coveredstatements="69" conditionals="30" coveredconditionals="25" methods="11" coveredmethods="11"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="11" type="stmt"/>
+        <line num="10" count="13" type="stmt"/>
+        <line num="11" count="13" type="cond" truecount="1" falsecount="1"/>
+        <line num="12" count="0" type="stmt"/>
+        <line num="13" count="0" type="stmt"/>
+        <line num="16" count="13" type="stmt"/>
+        <line num="18" count="13" type="stmt"/>
+        <line num="19" count="10" type="stmt"/>
+        <line num="20" count="10" type="stmt"/>
+        <line num="23" count="10" type="cond" truecount="2" falsecount="0"/>
+        <line num="24" count="10" type="stmt"/>
+        <line num="25" count="5" type="cond" truecount="1" falsecount="1"/>
+        <line num="26" count="5" type="stmt"/>
+        <line num="27" count="5" type="stmt"/>
+        <line num="31" count="10" type="cond" truecount="2" falsecount="0"/>
+        <line num="33" count="23" type="stmt"/>
+        <line num="41" count="10" type="stmt"/>
+        <line num="56" count="13" type="stmt"/>
+        <line num="61" count="38" type="stmt"/>
+        <line num="62" count="38" type="cond" truecount="1" falsecount="1"/>
+        <line num="63" count="0" type="stmt"/>
+        <line num="64" count="0" type="stmt"/>
+        <line num="67" count="38" type="stmt"/>
+        <line num="68" count="38" type="stmt"/>
+        <line num="70" count="38" type="cond" truecount="2" falsecount="0"/>
+        <line num="71" count="1" type="stmt"/>
+        <line num="72" count="1" type="stmt"/>
+        <line num="76" count="37" type="stmt"/>
+        <line num="78" count="37" type="cond" truecount="2" falsecount="0"/>
+        <line num="80" count="1" type="stmt"/>
+        <line num="81" count="1" type="stmt"/>
+        <line num="85" count="36" type="stmt"/>
+        <line num="86" count="35" type="stmt"/>
+        <line num="89" count="1" type="stmt"/>
+        <line num="95" count="12" type="stmt"/>
+        <line num="96" count="12" type="cond" truecount="1" falsecount="1"/>
+        <line num="97" count="0" type="stmt"/>
+        <line num="98" count="0" type="stmt"/>
+        <line num="101" count="12" type="stmt"/>
+        <line num="102" count="12" type="stmt"/>
+        <line num="105" count="10" type="stmt"/>
+        <line num="107" count="10" type="stmt"/>
+        <line num="110" count="2" type="stmt"/>
+        <line num="116" count="6" type="stmt"/>
+        <line num="117" count="6" type="stmt"/>
+        <line num="119" count="6" type="stmt"/>
+        <line num="120" count="6" type="stmt"/>
+        <line num="123" count="6" type="stmt"/>
+        <line num="124" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="125" count="1" type="stmt"/>
+        <line num="126" count="1" type="stmt"/>
+        <line num="131" count="8" type="stmt"/>
+        <line num="132" count="5" type="cond" truecount="2" falsecount="0"/>
+        <line num="133" count="1" type="stmt"/>
+        <line num="134" count="1" type="stmt"/>
+        <line num="137" count="4" type="cond" truecount="2" falsecount="0"/>
+        <line num="138" count="1" type="stmt"/>
+        <line num="139" count="1" type="stmt"/>
+        <line num="142" count="3" type="cond" truecount="1" falsecount="1"/>
+        <line num="143" count="3" type="stmt"/>
+        <line num="144" count="3" type="stmt"/>
+        <line num="146" count="0" type="stmt"/>
+        <line num="150" count="0" type="stmt"/>
+        <line num="156" count="6" type="stmt"/>
+        <line num="157" count="6" type="stmt"/>
+        <line num="160" count="6" type="stmt"/>
+        <line num="161" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="162" count="1" type="stmt"/>
+        <line num="163" count="1" type="stmt"/>
+        <line num="166" count="7" type="stmt"/>
+        <line num="167" count="5" type="cond" truecount="2" falsecount="0"/>
+        <line num="168" count="1" type="stmt"/>
+        <line num="169" count="1" type="stmt"/>
+        <line num="172" count="4" type="stmt"/>
+        <line num="173" count="4" type="stmt"/>
+      </file>
+      <file name="file.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\file.controller.ts">
+        <metrics statements="73" coveredstatements="58" conditionals="36" coveredconditionals="25" methods="6" coveredmethods="6"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="7" count="12" type="stmt"/>
+        <line num="9" count="12" type="stmt"/>
+        <line num="10" count="12" type="stmt"/>
+        <line num="16" count="9" type="stmt"/>
+        <line num="17" count="9" type="stmt"/>
+        <line num="18" count="9" type="stmt"/>
+        <line num="21" count="9" type="cond" truecount="3" falsecount="1"/>
+        <line num="22" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="23" count="0" type="stmt"/>
+        <line num="27" count="9" type="stmt"/>
+        <line num="28" count="9" type="cond" truecount="2" falsecount="0"/>
+        <line num="29" count="1" type="stmt"/>
+        <line num="30" count="1" type="stmt"/>
+        <line num="34" count="8" type="stmt"/>
+        <line num="35" count="8" type="stmt"/>
+        <line num="37" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="39" count="1" type="stmt"/>
+        <line num="45" count="7" type="stmt"/>
+        <line num="46" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="47" count="1" type="stmt"/>
+        <line num="48" count="1" type="stmt"/>
+        <line num="51" count="6" type="stmt"/>
+        <line num="52" count="6" type="stmt"/>
+        <line num="61" count="6" type="stmt"/>
+        <line num="63" count="0" type="stmt"/>
+        <line num="64" count="0" type="stmt"/>
+        <line num="65" count="0" type="stmt"/>
+        <line num="71" count="2" type="stmt"/>
+        <line num="72" count="2" type="stmt"/>
+        <line num="74" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="77" count="2" type="stmt"/>
+        <line num="78" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="80" count="1" type="stmt"/>
+        <line num="81" count="1" type="stmt"/>
+        <line num="86" count="3" type="stmt"/>
+        <line num="87" count="3" type="stmt"/>
+        <line num="89" count="3" type="stmt"/>
+        <line num="90" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="93" count="2" type="stmt"/>
+        <line num="97" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="100" count="1" type="stmt"/>
+        <line num="102" count="1" type="stmt"/>
+        <line num="103" count="1" type="stmt"/>
+        <line num="105" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="106" count="1" type="stmt"/>
+        <line num="107" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="108" count="0" type="stmt"/>
+        <line num="110" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="111" count="0" type="stmt"/>
+        <line num="116" count="0" type="stmt"/>
+        <line num="118" count="0" type="stmt"/>
+        <line num="121" count="0" type="stmt"/>
+        <line num="123" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="124" count="0" type="stmt"/>
+        <line num="131" count="3" type="stmt"/>
+        <line num="132" count="3" type="stmt"/>
+        <line num="134" count="3" type="stmt"/>
+        <line num="135" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="138" count="2" type="stmt"/>
+        <line num="140" count="2" type="stmt"/>
+        <line num="141" count="2" type="stmt"/>
+        <line num="143" count="2" type="cond" truecount="4" falsecount="0"/>
+        <line num="144" count="1" type="stmt"/>
+        <line num="149" count="1" type="stmt"/>
+        <line num="151" count="1" type="stmt"/>
+        <line num="154" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="155" count="1" type="stmt"/>
+        <line num="157" count="1" type="stmt"/>
+        <line num="159" count="0" type="stmt"/>
+        <line num="160" count="0" type="stmt"/>
+      </file>
+      <file name="message.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\message.controller.ts">
+        <metrics statements="50" coveredstatements="42" conditionals="18" coveredconditionals="14" methods="5" coveredmethods="5"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="11" type="stmt"/>
+        <line num="11" count="9" type="stmt"/>
+        <line num="12" count="9" type="stmt"/>
+        <line num="14" count="9" type="cond" truecount="1" falsecount="1"/>
+        <line num="15" count="0" type="stmt"/>
+        <line num="16" count="0" type="stmt"/>
+        <line num="19" count="9" type="cond" truecount="2" falsecount="0"/>
+        <line num="20" count="1" type="stmt"/>
+        <line num="21" count="1" type="stmt"/>
+        <line num="24" count="8" type="stmt"/>
+        <line num="25" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="26" count="2" type="stmt"/>
+        <line num="27" count="2" type="stmt"/>
+        <line num="30" count="6" type="stmt"/>
+        <line num="33" count="6" type="stmt"/>
+        <line num="39" count="79" type="stmt"/>
+        <line num="41" count="79" type="cond" truecount="1" falsecount="1"/>
+        <line num="42" count="0" type="stmt"/>
+        <line num="43" count="0" type="stmt"/>
+        <line num="46" count="79" type="stmt"/>
+        <line num="47" count="79" type="stmt"/>
+        <line num="49" count="78" type="stmt"/>
+        <line num="50" count="78" type="cond" truecount="2" falsecount="0"/>
+        <line num="51" count="2" type="stmt"/>
+        <line num="52" count="2" type="stmt"/>
+        <line num="55" count="76" type="stmt"/>
+        <line num="60" count="76" type="stmt"/>
+        <line num="62" count="1" type="stmt"/>
+        <line num="68" count="1" type="stmt"/>
+        <line num="69" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="70" count="0" type="stmt"/>
+        <line num="71" count="0" type="stmt"/>
+        <line num="74" count="1" type="stmt"/>
+        <line num="75" count="1" type="stmt"/>
+        <line num="80" count="4" type="stmt"/>
+        <line num="81" count="4" type="stmt"/>
+        <line num="83" count="4" type="cond" truecount="1" falsecount="1"/>
+        <line num="84" count="0" type="stmt"/>
+        <line num="85" count="0" type="stmt"/>
+        <line num="88" count="4" type="cond" truecount="2" falsecount="0"/>
+        <line num="89" count="1" type="stmt"/>
+        <line num="90" count="1" type="stmt"/>
+        <line num="93" count="3" type="stmt"/>
+        <line num="94" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="95" count="1" type="stmt"/>
+        <line num="96" count="1" type="stmt"/>
+        <line num="99" count="2" type="stmt"/>
+        <line num="100" count="2" type="stmt"/>
+      </file>
+      <file name="notification.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\notification.controller.ts">
+        <metrics statements="53" coveredstatements="53" conditionals="4" coveredconditionals="4" methods="12" coveredmethods="12"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="7" count="11" type="stmt"/>
+        <line num="8" count="11" type="stmt"/>
+        <line num="12" count="11" type="stmt"/>
+        <line num="13" count="4" type="stmt"/>
+        <line num="15" count="4" type="stmt"/>
+        <line num="16" count="4" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="4" type="stmt"/>
+        <line num="23" count="4" type="stmt"/>
+        <line num="27" count="11" type="stmt"/>
+        <line num="28" count="3" type="stmt"/>
+        <line num="30" count="3" type="stmt"/>
+        <line num="31" count="3" type="stmt"/>
+        <line num="35" count="11" type="stmt"/>
+        <line num="36" count="1" type="stmt"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="39" count="1" type="stmt"/>
+        <line num="43" count="11" type="stmt"/>
+        <line num="44" count="1" type="stmt"/>
+        <line num="45" count="1" type="stmt"/>
+        <line num="47" count="1" type="stmt"/>
+        <line num="52" count="1" type="stmt"/>
+        <line num="56" count="11" type="stmt"/>
+        <line num="57" count="1" type="stmt"/>
+        <line num="59" count="1" type="stmt"/>
+        <line num="60" count="1" type="stmt"/>
+        <line num="64" count="11" type="stmt"/>
+        <line num="65" count="1" type="stmt"/>
+        <line num="66" count="1" type="stmt"/>
+        <line num="68" count="1" type="stmt"/>
+        <line num="69" count="1" type="stmt"/>
+        <line num="73" count="11" type="stmt"/>
+        <line num="74" count="1" type="stmt"/>
+        <line num="76" count="1" type="stmt"/>
+        <line num="77" count="1" type="stmt"/>
+        <line num="81" count="11" type="stmt"/>
+        <line num="82" count="4" type="stmt"/>
+        <line num="84" count="4" type="stmt"/>
+        <line num="85" count="4" type="stmt"/>
+        <line num="89" count="11" type="stmt"/>
+        <line num="90" count="2" type="stmt"/>
+        <line num="92" count="2" type="stmt"/>
+        <line num="93" count="2" type="stmt"/>
+        <line num="97" count="11" type="stmt"/>
+        <line num="98" count="2" type="stmt"/>
+        <line num="99" count="2" type="stmt"/>
+        <line num="101" count="2" type="stmt"/>
+        <line num="102" count="2" type="stmt"/>
+        <line num="106" count="11" type="stmt"/>
+        <line num="107" count="2" type="stmt"/>
+        <line num="108" count="2" type="stmt"/>
+        <line num="110" count="2" type="stmt"/>
+        <line num="111" count="2" type="stmt"/>
+      </file>
+      <file name="project.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\project.controller.ts">
+        <metrics statements="79" coveredstatements="72" conditionals="36" coveredconditionals="31" methods="9" coveredmethods="9"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="8" count="12" type="stmt"/>
+        <line num="10" count="12" type="stmt"/>
+        <line num="15" count="1" type="stmt"/>
+        <line num="16" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="17" count="1" type="stmt"/>
+        <line num="18" count="1" type="stmt"/>
+        <line num="23" count="3" type="stmt"/>
+        <line num="24" count="3" type="stmt"/>
+        <line num="25" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="26" count="2" type="stmt"/>
+        <line num="28" count="3" type="stmt"/>
+        <line num="34" count="1" type="stmt"/>
+        <line num="36" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="37" count="0" type="stmt"/>
+        <line num="38" count="0" type="stmt"/>
+        <line num="42" count="1" type="stmt"/>
+        <line num="48" count="1" type="stmt"/>
+        <line num="50" count="1" type="stmt"/>
+        <line num="51" count="1" type="stmt"/>
+        <line num="53" count="0" type="stmt"/>
+        <line num="54" count="0" type="stmt"/>
+        <line num="60" count="4" type="stmt"/>
+        <line num="62" count="4" type="cond" truecount="2" falsecount="0"/>
+        <line num="63" count="1" type="stmt"/>
+        <line num="64" count="1" type="stmt"/>
+        <line num="68" count="3" type="stmt"/>
+        <line num="69" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="70" count="1" type="stmt"/>
+        <line num="71" count="1" type="stmt"/>
+        <line num="75" count="2" type="stmt"/>
+        <line num="77" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="78" count="1" type="stmt"/>
+        <line num="79" count="1" type="stmt"/>
+        <line num="82" count="1" type="stmt"/>
+        <line num="83" count="1" type="stmt"/>
+        <line num="88" count="3" type="stmt"/>
+        <line num="89" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="90" count="1" type="stmt"/>
+        <line num="91" count="1" type="stmt"/>
+        <line num="94" count="2" type="stmt"/>
+        <line num="95" count="2" type="stmt"/>
+        <line num="96" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="97" count="1" type="stmt"/>
+        <line num="98" count="1" type="stmt"/>
+        <line num="100" count="1" type="stmt"/>
+        <line num="102" count="0" type="stmt"/>
+        <line num="103" count="0" type="stmt"/>
+        <line num="109" count="96" type="stmt"/>
+        <line num="110" count="96" type="stmt"/>
+        <line num="112" count="95" type="stmt"/>
+        <line num="117" count="95" type="stmt"/>
+        <line num="119" count="95" type="stmt"/>
+        <line num="121" count="1" type="cond" truecount="3" falsecount="1"/>
+        <line num="123" count="1" type="stmt"/>
+        <line num="124" count="1" type="stmt"/>
+        <line num="127" count="1" type="stmt"/>
+        <line num="129" count="0" type="stmt"/>
+        <line num="135" count="3" type="stmt"/>
+        <line num="136" count="3" type="stmt"/>
+        <line num="139" count="3" type="stmt"/>
+        <line num="141" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="142" count="1" type="stmt"/>
+        <line num="143" count="1" type="stmt"/>
+        <line num="146" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="147" count="1" type="stmt"/>
+        <line num="148" count="1" type="stmt"/>
+        <line num="152" count="1" type="stmt"/>
+        <line num="153" count="1" type="stmt"/>
+        <line num="158" count="3" type="stmt"/>
+        <line num="161" count="3" type="stmt"/>
+        <line num="163" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="164" count="1" type="stmt"/>
+        <line num="165" count="1" type="stmt"/>
+        <line num="168" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="169" count="1" type="stmt"/>
+        <line num="170" count="1" type="stmt"/>
+        <line num="174" count="1" type="stmt"/>
+        <line num="175" count="1" type="stmt"/>
+      </file>
+      <file name="projectMembers.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\projectMembers.controller.ts">
+        <metrics statements="66" coveredstatements="54" conditionals="28" coveredconditionals="26" methods="5" coveredmethods="5"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="8" count="11" type="stmt"/>
+        <line num="9" count="11" type="stmt"/>
+        <line num="14" count="3" type="stmt"/>
+        <line num="16" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="17" count="1" type="stmt"/>
+        <line num="18" count="1" type="stmt"/>
+        <line num="21" count="2" type="stmt"/>
+        <line num="23" count="2" type="stmt"/>
+        <line num="24" count="2" type="stmt"/>
+        <line num="26" count="0" type="stmt"/>
+        <line num="27" count="0" type="stmt"/>
+        <line num="33" count="4" type="stmt"/>
+        <line num="34" count="4" type="stmt"/>
+        <line num="36" count="4" type="cond" truecount="4" falsecount="0"/>
+        <line num="37" count="1" type="stmt"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="41" count="3" type="stmt"/>
+        <line num="42" count="3" type="stmt"/>
+        <line num="44" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="45" count="1" type="stmt"/>
+        <line num="47" count="2" type="stmt"/>
+        <line num="50" count="0" type="stmt"/>
+        <line num="51" count="0" type="stmt"/>
+        <line num="58" count="21" type="stmt"/>
+        <line num="59" count="21" type="stmt"/>
+        <line num="61" count="21" type="cond" truecount="4" falsecount="0"/>
+        <line num="62" count="1" type="stmt"/>
+        <line num="63" count="1" type="stmt"/>
+        <line num="66" count="20" type="stmt"/>
+        <line num="68" count="20" type="stmt"/>
+        <line num="69" count="20" type="cond" truecount="2" falsecount="0"/>
+        <line num="70" count="1" type="stmt"/>
+        <line num="71" count="1" type="stmt"/>
+        <line num="75" count="19" type="cond" truecount="2" falsecount="0"/>
+        <line num="76" count="1" type="stmt"/>
+        <line num="79" count="1" type="stmt"/>
+        <line num="83" count="18" type="stmt"/>
+        <line num="86" count="18" type="stmt"/>
+        <line num="87" count="18" type="stmt"/>
+        <line num="95" count="18" type="stmt"/>
+        <line num="97" count="0" type="stmt"/>
+        <line num="98" count="0" type="stmt"/>
+        <line num="104" count="3" type="stmt"/>
+        <line num="105" count="3" type="stmt"/>
+        <line num="107" count="3" type="cond" truecount="3" falsecount="1"/>
+        <line num="108" count="0" type="stmt"/>
+        <line num="109" count="0" type="stmt"/>
+        <line num="112" count="3" type="stmt"/>
+        <line num="114" count="3" type="stmt"/>
+        <line num="115" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="116" count="1" type="stmt"/>
+        <line num="117" count="1" type="stmt"/>
+        <line num="121" count="2" type="stmt"/>
+        <line num="122" count="2" type="stmt"/>
+        <line num="124" count="2" type="cond" truecount="3" falsecount="1"/>
+        <line num="125" count="0" type="stmt"/>
+        <line num="126" count="0" type="stmt"/>
+        <line num="130" count="2" type="stmt"/>
+        <line num="133" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="134" count="1" type="stmt"/>
+        <line num="135" count="1" type="stmt"/>
+        <line num="143" count="2" type="stmt"/>
+        <line num="145" count="0" type="stmt"/>
+        <line num="146" count="0" type="stmt"/>
+      </file>
+      <file name="task.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\task.controller.ts">
+        <metrics statements="50" coveredstatements="42" conditionals="22" coveredconditionals="17" methods="8" coveredmethods="7"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="8" count="12" type="stmt"/>
+        <line num="10" count="11" type="stmt"/>
+        <line num="11" count="11" type="stmt"/>
+        <line num="12" count="11" type="stmt"/>
+        <line num="13" count="11" type="stmt"/>
+        <line num="18" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="19" count="3" type="stmt"/>
+        <line num="21" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="22" count="1" type="stmt"/>
+        <line num="24" count="2" type="stmt"/>
+        <line num="26" count="3" type="stmt"/>
+        <line num="31" count="3" type="stmt"/>
+        <line num="32" count="3" type="stmt"/>
+        <line num="33" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="34" count="2" type="stmt"/>
+        <line num="35" count="2" type="stmt"/>
+        <line num="37" count="1" type="stmt"/>
+        <line num="42" count="52" type="stmt"/>
+        <line num="43" count="51" type="stmt"/>
+        <line num="45" count="51" type="cond" truecount="2" falsecount="0"/>
+        <line num="46" count="1" type="stmt"/>
+        <line num="49" count="50" type="stmt"/>
+        <line num="51" count="50" type="cond" truecount="1" falsecount="1"/>
+        <line num="52" count="0" type="stmt"/>
+        <line num="57" count="50" type="stmt"/>
+        <line num="59" count="50" type="cond" truecount="1" falsecount="1"/>
+        <line num="60" count="0" type="stmt"/>
+        <line num="65" count="50" type="cond" truecount="4" falsecount="0"/>
+        <line num="66" count="1" type="stmt"/>
+        <line num="72" count="49" type="cond" truecount="1" falsecount="1"/>
+        <line num="73" count="0" type="stmt"/>
+        <line num="78" count="49" type="stmt"/>
+        <line num="80" count="49" type="cond" truecount="1" falsecount="1"/>
+        <line num="82" count="49" type="stmt"/>
+        <line num="84" count="49" type="stmt"/>
+        <line num="85" count="49" type="stmt"/>
+        <line num="91" count="1" type="stmt"/>
+        <line num="92" count="1" type="stmt"/>
+        <line num="93" count="1" type="stmt"/>
+        <line num="94" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="96" count="0" type="stmt"/>
+        <line num="98" count="1" type="stmt"/>
+        <line num="103" count="1" type="stmt"/>
+        <line num="104" count="1" type="stmt"/>
+        <line num="105" count="1" type="stmt"/>
+        <line num="109" count="0" type="stmt"/>
+        <line num="110" count="0" type="stmt"/>
+        <line num="111" count="0" type="stmt"/>
+      </file>
+      <file name="taskAssignment.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\taskAssignment.controller.ts">
+        <metrics statements="42" coveredstatements="42" conditionals="18" coveredconditionals="13" methods="5" coveredmethods="5"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="8" count="12" type="stmt"/>
+        <line num="10" count="12" type="stmt"/>
+        <line num="12" count="11" type="stmt"/>
+        <line num="13" count="11" type="stmt"/>
+        <line num="14" count="11" type="stmt"/>
+        <line num="15" count="11" type="stmt"/>
+        <line num="28" count="7" type="stmt"/>
+        <line num="29" count="7" type="stmt"/>
+        <line num="31" count="7" type="stmt"/>
+        <line num="32" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="33" count="1" type="stmt"/>
+        <line num="37" count="6" type="stmt"/>
+        <line num="38" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="39" count="1" type="stmt"/>
+        <line num="43" count="5" type="stmt"/>
+        <line num="48" count="5" type="cond" truecount="2" falsecount="0"/>
+        <line num="49" count="1" type="stmt"/>
+        <line num="55" count="4" type="stmt"/>
+        <line num="61" count="4" type="stmt"/>
+        <line num="62" count="4" type="cond" truecount="1" falsecount="1"/>
+        <line num="63" count="4" type="stmt"/>
+        <line num="64" count="4" type="stmt"/>
+        <line num="74" count="4" type="stmt"/>
+        <line num="84" count="3" type="stmt"/>
+        <line num="85" count="3" type="stmt"/>
+        <line num="88" count="3" type="stmt"/>
+        <line num="89" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="90" count="1" type="stmt"/>
+        <line num="93" count="2" type="stmt"/>
+        <line num="95" count="2" type="stmt"/>
+        <line num="96" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="97" count="2" type="stmt"/>
+        <line num="98" count="2" type="stmt"/>
+        <line num="108" count="2" type="stmt"/>
+        <line num="117" count="1" type="stmt"/>
+        <line num="118" count="1" type="stmt"/>
+        <line num="119" count="1" type="stmt"/>
+        <line num="127" count="1" type="stmt"/>
+        <line num="129" count="1" type="stmt"/>
+        <line num="135" count="1" type="stmt"/>
+        <line num="136" count="1" type="stmt"/>
+      </file>
+      <file name="user.controller.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\controller\user.controller.ts">
+        <metrics statements="88" coveredstatements="50" conditionals="46" coveredconditionals="22" methods="6" coveredmethods="5"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="8" count="12" type="stmt"/>
+        <line num="10" count="11" type="stmt"/>
+        <line num="11" count="11" type="stmt"/>
+        <line num="16" count="8" type="stmt"/>
+        <line num="17" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="18" count="8" type="stmt"/>
+        <line num="19" count="8" type="stmt"/>
+        <line num="24" count="6" type="stmt"/>
+        <line num="26" count="6" type="cond" truecount="1" falsecount="1"/>
+        <line num="27" count="0" type="stmt"/>
+        <line num="28" count="0" type="stmt"/>
+        <line num="31" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="32" count="4" type="stmt"/>
+        <line num="33" count="4" type="stmt"/>
+        <line num="36" count="2" type="stmt"/>
+        <line num="37" count="2" type="cond" truecount="1" falsecount="1"/>
+        <line num="38" count="0" type="stmt"/>
+        <line num="39" count="0" type="stmt"/>
+        <line num="42" count="2" type="stmt"/>
+        <line num="47" count="11" type="stmt"/>
+        <line num="48" count="11" type="stmt"/>
+        <line num="51" count="11" type="stmt"/>
+        <line num="52" count="0" type="cond" truecount="0" falsecount="4"/>
+        <line num="53" count="0" type="stmt"/>
+        <line num="57" count="11" type="cond" truecount="1" falsecount="1"/>
+        <line num="58" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="59" count="0" type="stmt"/>
+        <line num="60" count="0" type="stmt"/>
+        <line num="63" count="11" type="cond" truecount="2" falsecount="0"/>
+        <line num="64" count="4" type="cond" truecount="1" falsecount="1"/>
+        <line num="65" count="4" type="stmt"/>
+        <line num="66" count="4" type="stmt"/>
+        <line num="70" count="7" type="cond" truecount="1" falsecount="1"/>
+        <line num="71" count="0" type="stmt"/>
+        <line num="72" count="0" type="stmt"/>
+        <line num="74" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="75" count="0" type="stmt"/>
+        <line num="76" count="0" type="stmt"/>
+        <line num="77" count="0" type="stmt"/>
+        <line num="80" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="81" count="0" type="stmt"/>
+        <line num="82" count="0" type="stmt"/>
+        <line num="83" count="0" type="stmt"/>
+        <line num="87" count="7" type="stmt"/>
+        <line num="88" count="7" type="stmt"/>
+        <line num="90" count="7" type="cond" truecount="1" falsecount="1"/>
+        <line num="91" count="0" type="stmt"/>
+        <line num="93" count="0" type="stmt"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="97" count="0" type="stmt"/>
+        <line num="99" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="101" count="0" type="stmt"/>
+        <line num="103" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="104" count="0" type="stmt"/>
+        <line num="105" count="0" type="stmt"/>
+        <line num="107" count="0" type="stmt"/>
+        <line num="111" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="112" count="1" type="stmt"/>
+        <line num="115" count="7" type="stmt"/>
+        <line num="116" count="7" type="stmt"/>
+        <line num="118" count="7" type="stmt"/>
+        <line num="119" count="7" type="stmt"/>
+        <line num="122" count="0" type="stmt"/>
+        <line num="123" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="124" count="0" type="stmt"/>
+        <line num="130" count="12" type="stmt"/>
+        <line num="132" count="12" type="cond" truecount="1" falsecount="1"/>
+        <line num="133" count="0" type="stmt"/>
+        <line num="134" count="0" type="stmt"/>
+        <line num="137" count="12" type="cond" truecount="2" falsecount="0"/>
+        <line num="138" count="2" type="stmt"/>
+        <line num="139" count="2" type="stmt"/>
+        <line num="142" count="10" type="stmt"/>
+        <line num="144" count="10" type="cond" truecount="4" falsecount="0"/>
+        <line num="145" count="5" type="stmt"/>
+        <line num="146" count="5" type="stmt"/>
+        <line num="149" count="5" type="stmt"/>
+        <line num="150" count="5" type="stmt"/>
+        <line num="152" count="5" type="stmt"/>
+        <line num="156" count="5" type="cond" truecount="1" falsecount="1"/>
+        <line num="157" count="0" type="stmt"/>
+        <line num="158" count="0" type="stmt"/>
+        <line num="161" count="5" type="stmt"/>
+        <line num="163" count="0" type="stmt"/>
+        <line num="164" count="0" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.database">
+      <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+      <file name="db.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\db.ts">
+        <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.database.repository">
+      <metrics statements="237" coveredstatements="231" conditionals="86" coveredconditionals="79" methods="90" coveredmethods="87"/>
+      <file name="comment.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\comment.repository.ts">
+        <metrics statements="12" coveredstatements="12" conditionals="0" coveredconditionals="0" methods="7" coveredmethods="7"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="2" count="13" type="stmt"/>
+        <line num="6" count="13" type="stmt"/>
+        <line num="7" count="16" type="stmt"/>
+        <line num="10" count="4" type="stmt"/>
+        <line num="21" count="3" type="stmt"/>
+        <line num="26" count="29" type="stmt"/>
+        <line num="33" count="13" type="stmt"/>
+        <line num="34" count="13" type="stmt"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="43" count="1" type="stmt"/>
+        <line num="47" count="1" type="stmt"/>
+      </file>
+      <file name="conversation.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\conversation.repository.ts">
+        <metrics statements="36" coveredstatements="30" conditionals="8" coveredconditionals="6" methods="18" coveredmethods="15"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="2" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="6" count="13" type="stmt"/>
+        <line num="7" count="25" type="stmt"/>
+        <line num="12" count="53" type="stmt"/>
+        <line num="17" count="53" type="stmt"/>
+        <line num="19" count="53" type="cond" truecount="2" falsecount="0"/>
+        <line num="22" count="12" type="stmt"/>
+        <line num="42" count="10" type="stmt"/>
+        <line num="54" count="37" type="stmt"/>
+        <line num="56" count="37" type="stmt"/>
+        <line num="57" count="1" type="cond" truecount="2" falsecount="0"/>
+        <line num="58" count="2" type="stmt"/>
+        <line num="61" count="37" type="cond" truecount="2" falsecount="0"/>
+        <line num="66" count="38" type="stmt"/>
+        <line num="68" count="38" type="stmt"/>
+        <line num="74" count="38" type="stmt"/>
+        <line num="79" count="37" type="stmt"/>
+        <line num="85" count="0" type="stmt"/>
+        <line num="87" count="0" type="stmt"/>
+        <line num="94" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="95" count="0" type="stmt"/>
+        <line num="99" count="0" type="stmt"/>
+        <line num="102" count="0" type="stmt"/>
+        <line num="108" count="12" type="stmt"/>
+        <line num="109" count="12" type="stmt"/>
+        <line num="115" count="12" type="stmt"/>
+        <line num="117" count="31" type="stmt"/>
+        <line num="122" count="12" type="stmt"/>
+        <line num="124" count="12" type="stmt"/>
+        <line num="130" count="15" type="stmt"/>
+        <line num="140" count="5" type="stmt"/>
+        <line num="145" count="5" type="stmt"/>
+        <line num="150" count="6" type="stmt"/>
+        <line num="151" count="5" type="stmt"/>
+      </file>
+      <file name="file.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\file.repository.ts">
+        <metrics statements="11" coveredstatements="11" conditionals="2" coveredconditionals="2" methods="6" coveredmethods="6"/>
+        <line num="1" count="14" type="stmt"/>
+        <line num="3" count="14" type="stmt"/>
+        <line num="6" count="14" type="stmt"/>
+        <line num="7" count="18" type="stmt"/>
+        <line num="10" count="9" type="stmt"/>
+        <line num="12" count="9" type="cond" truecount="2" falsecount="0"/>
+        <line num="14" count="8" type="stmt"/>
+        <line num="18" count="3" type="stmt"/>
+        <line num="20" count="2" type="stmt"/>
+        <line num="33" count="18" type="stmt"/>
+        <line num="47" count="3" type="stmt"/>
+      </file>
+      <file name="message.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\message.repository.ts">
+        <metrics statements="13" coveredstatements="13" conditionals="3" coveredconditionals="2" methods="6" coveredmethods="6"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="2" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="7" count="13" type="stmt"/>
+        <line num="8" count="22" type="stmt"/>
+        <line num="12" count="79" type="stmt"/>
+        <line num="21" count="78" type="stmt"/>
+        <line num="26" count="10" type="stmt"/>
+        <line num="45" count="93" type="stmt"/>
+        <line num="51" count="93" type="stmt"/>
+        <line num="57" count="1" type="stmt"/>
+        <line num="74" count="1" type="cond" truecount="1" falsecount="1"/>
+        <line num="79" count="2" type="stmt"/>
+      </file>
+      <file name="notification.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\notification.repository.ts">
+        <metrics statements="26" coveredstatements="26" conditionals="4" coveredconditionals="4" methods="11" coveredmethods="11"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="9" count="13" type="stmt"/>
+        <line num="10" count="20" type="stmt"/>
+        <line num="13" count="1" type="stmt"/>
+        <line num="14" count="1" type="stmt"/>
+        <line num="18" count="8" type="cond" truecount="2" falsecount="0"/>
+        <line num="19" count="5" type="stmt"/>
+        <line num="26" count="3" type="stmt"/>
+        <line num="27" count="3" type="stmt"/>
+        <line num="29" count="3" type="stmt"/>
+        <line num="39" count="2" type="stmt"/>
+        <line num="48" count="2" type="stmt"/>
+        <line num="52" count="2" type="stmt"/>
+        <line num="66" count="1" type="stmt"/>
+        <line num="68" count="1" type="stmt"/>
+        <line num="85" count="5" type="stmt"/>
+        <line num="90" count="5" type="cond" truecount="2" falsecount="0"/>
+        <line num="98" count="2" type="stmt"/>
+        <line num="100" count="2" type="stmt"/>
+        <line num="112" count="2" type="stmt"/>
+        <line num="116" count="1" type="stmt"/>
+        <line num="127" count="1" type="stmt"/>
+        <line num="133" count="4" type="stmt"/>
+        <line num="134" count="4" type="stmt"/>
+        <line num="136" count="4" type="stmt"/>
+      </file>
+      <file name="project.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\project.repository.ts">
+        <metrics statements="57" coveredstatements="57" conditionals="37" coveredconditionals="33" methods="11" coveredmethods="11"/>
+        <line num="1" count="14" type="stmt"/>
+        <line num="4" count="14" type="stmt"/>
+        <line num="5" count="14" type="stmt"/>
+        <line num="6" count="14" type="stmt"/>
+        <line num="7" count="14" type="stmt"/>
+        <line num="17" count="14" type="stmt"/>
+        <line num="18" count="25" type="stmt"/>
+        <line num="21" count="11" type="stmt"/>
+        <line num="23" count="11" type="cond" truecount="2" falsecount="0"/>
+        <line num="24" count="5" type="stmt"/>
+        <line num="25" count="5" type="stmt"/>
+        <line num="28" count="11" type="stmt"/>
+        <line num="35" count="101" type="stmt"/>
+        <line num="42" count="14" type="cond" truecount="1" falsecount="0"/>
+        <line num="45" count="14" type="stmt"/>
+        <line num="50" count="14" type="cond" truecount="2" falsecount="0"/>
+        <line num="51" count="1" type="stmt"/>
+        <line num="52" count="1" type="stmt"/>
+        <line num="56" count="14" type="stmt"/>
+        <line num="60" count="14" type="cond" truecount="2" falsecount="0"/>
+        <line num="61" count="2" type="cond" truecount="2" falsecount="0"/>
+        <line num="62" count="12" type="cond" truecount="2" falsecount="0"/>
+        <line num="63" count="1" type="stmt"/>
+        <line num="66" count="11" type="cond" truecount="2" falsecount="0"/>
+        <line num="67" count="1" type="stmt"/>
+        <line num="71" count="10" type="stmt"/>
+        <line num="75" count="14" type="stmt"/>
+        <line num="106" count="14" type="stmt"/>
+        <line num="108" count="14" type="stmt"/>
+        <line num="109" count="50" type="cond" truecount="2" falsecount="0"/>
+        <line num="110" count="27" type="stmt"/>
+        <line num="123" count="50" type="cond" truecount="2" falsecount="0"/>
+        <line num="124" count="39" type="stmt"/>
+        <line num="126" count="39" type="cond" truecount="2" falsecount="0"/>
+        <line num="127" count="13" type="stmt"/>
+        <line num="129" count="26" type="stmt"/>
+        <line num="144" count="14" type="stmt"/>
+        <line num="148" count="6" type="stmt"/>
+        <line num="162" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="167" count="10" type="stmt"/>
+        <line num="171" count="10" type="cond" truecount="2" falsecount="0"/>
+        <line num="172" count="2" type="stmt"/>
+        <line num="176" count="8" type="stmt"/>
+        <line num="193" count="8" type="stmt"/>
+        <line num="197" count="8" type="stmt"/>
+        <line num="198" count="8" type="stmt"/>
+        <line num="199" count="16" type="stmt"/>
+        <line num="201" count="8" type="stmt"/>
+        <line num="205" count="20" type="stmt"/>
+        <line num="217" count="20" type="stmt"/>
+        <line num="222" count="112" type="stmt"/>
+        <line num="225" count="112" type="cond" truecount="1" falsecount="1"/>
+        <line num="226" count="112" type="stmt"/>
+        <line num="232" count="112" type="stmt"/>
+        <line num="236" count="12" type="stmt"/>
+        <line num="242" count="12" type="stmt"/>
+        <line num="246" count="7" type="stmt"/>
+      </file>
+      <file name="projectMembers.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\projectMembers.repository.ts">
+        <metrics statements="17" coveredstatements="17" conditionals="2" coveredconditionals="2" methods="6" coveredmethods="6"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="2" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="4" count="13" type="stmt"/>
+        <line num="5" count="13" type="stmt"/>
+        <line num="8" count="13" type="stmt"/>
+        <line num="9" count="16" type="stmt"/>
+        <line num="13" count="20" type="stmt"/>
+        <line num="14" count="20" type="cond" truecount="2" falsecount="0"/>
+        <line num="16" count="18" type="stmt"/>
+        <line num="20" count="18" type="stmt"/>
+        <line num="25" count="3" type="stmt"/>
+        <line num="27" count="3" type="stmt"/>
+        <line num="33" count="3" type="stmt"/>
+        <line num="43" count="3" type="stmt"/>
+        <line num="56" count="79" type="stmt"/>
+        <line num="63" count="3" type="stmt"/>
+      </file>
+      <file name="task.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\task.repository.ts">
+        <metrics statements="12" coveredstatements="12" conditionals="9" coveredconditionals="9" methods="7" coveredmethods="7"/>
+        <line num="1" count="14" type="stmt"/>
+        <line num="2" count="14" type="stmt"/>
+        <line num="6" count="14" type="stmt"/>
+        <line num="7" count="21" type="stmt"/>
+        <line num="10" count="7" type="stmt"/>
+        <line num="24" count="54" type="stmt"/>
+        <line num="40" count="55" type="stmt"/>
+        <line num="55" count="65" type="stmt"/>
+        <line num="59" count="65" type="stmt"/>
+        <line num="64" count="5" type="stmt"/>
+        <line num="69" count="5" type="stmt"/>
+        <line num="74" count="5" type="stmt"/>
+      </file>
+      <file name="taskAssignment.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\taskAssignment.repository.ts">
+        <metrics statements="20" coveredstatements="20" conditionals="10" coveredconditionals="10" methods="5" coveredmethods="5"/>
+        <line num="2" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="5" count="13" type="stmt"/>
+        <line num="6" count="13" type="stmt"/>
+        <line num="14" count="13" type="stmt"/>
+        <line num="15" count="16" type="stmt"/>
+        <line num="20" count="5" type="stmt"/>
+        <line num="24" count="5" type="stmt"/>
+        <line num="29" count="3" type="stmt"/>
+        <line num="42" count="2" type="stmt"/>
+        <line num="54" count="3" type="stmt"/>
+        <line num="56" count="3" type="cond" truecount="2" falsecount="0"/>
+        <line num="57" count="1" type="stmt"/>
+        <line num="58" count="1" type="stmt"/>
+        <line num="60" count="3" type="cond" truecount="4" falsecount="0"/>
+        <line num="61" count="1" type="stmt"/>
+        <line num="63" count="3" type="cond" truecount="4" falsecount="0"/>
+        <line num="64" count="1" type="stmt"/>
+        <line num="67" count="3" type="stmt"/>
+        <line num="84" count="3" type="stmt"/>
+      </file>
+      <file name="user.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\user.repository.ts">
+        <metrics statements="16" coveredstatements="16" conditionals="9" coveredconditionals="9" methods="7" coveredmethods="7"/>
+        <line num="1" count="14" type="stmt"/>
+        <line num="2" count="14" type="stmt"/>
+        <line num="6" count="14" type="stmt"/>
+        <line num="7" count="22" type="stmt"/>
+        <line num="10" count="15" type="stmt"/>
+        <line num="12" count="15" type="cond" truecount="2" falsecount="0"/>
+        <line num="13" count="5" type="stmt"/>
+        <line num="14" count="5" type="stmt"/>
+        <line num="21" count="15" type="stmt"/>
+        <line num="36" count="485" type="stmt"/>
+        <line num="51" count="833" type="stmt"/>
+        <line num="57" count="439" type="stmt"/>
+        <line num="58" count="439" type="stmt"/>
+        <line num="62" count="15" type="stmt"/>
+        <line num="63" count="15" type="stmt"/>
+        <line num="67" count="3" type="stmt"/>
+      </file>
+      <file name="userNotificationPreference.repository.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\repository\userNotificationPreference.repository.ts">
+        <metrics statements="17" coveredstatements="17" conditionals="2" coveredconditionals="2" methods="6" coveredmethods="6"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="9" count="13" type="stmt"/>
+        <line num="10" count="22" type="stmt"/>
+        <line num="13" count="6" type="stmt"/>
+        <line num="18" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="19" count="1" type="stmt"/>
+        <line num="22" count="5" type="stmt"/>
+        <line num="27" count="5" type="stmt"/>
+        <line num="34" count="3" type="stmt"/>
+        <line num="43" count="3" type="stmt"/>
+        <line num="51" count="4" type="stmt"/>
+        <line num="53" count="4" type="stmt"/>
+        <line num="60" count="4" type="stmt"/>
+        <line num="62" count="4" type="stmt"/>
+        <line num="72" count="4" type="stmt"/>
+        <line num="87" count="4" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.database.schema">
+      <metrics statements="123" coveredstatements="106" conditionals="1" coveredconditionals="1" methods="33" coveredmethods="16"/>
+      <file name="comments.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\comments.schema.ts">
+        <metrics statements="10" coveredstatements="8" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="2"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="6" count="27" type="stmt"/>
+        <line num="8" count="27" type="stmt"/>
+        <line num="14" count="0" type="stmt"/>
+        <line num="18" count="0" type="stmt"/>
+        <line num="27" count="27" type="stmt"/>
+        <line num="35" count="27" type="stmt"/>
+      </file>
+      <file name="common.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\common.ts">
+        <metrics statements="3" coveredstatements="3" conditionals="1" coveredconditionals="1" methods="1" coveredmethods="1"/>
+        <line num="2" count="27" type="stmt"/>
+        <line num="5" count="223" type="cond" truecount="1" falsecount="0"/>
+        <line num="8" count="27" type="stmt"/>
+      </file>
+      <file name="conversationParticipants.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\conversationParticipants.schema.ts">
+        <metrics statements="9" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="1"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="2" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="7" count="27" type="stmt"/>
+        <line num="10" count="0" type="stmt"/>
+        <line num="13" count="0" type="stmt"/>
+        <line num="18" count="27" type="stmt"/>
+      </file>
+      <file name="conversations.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\conversations.schema.ts">
+        <metrics statements="10" coveredstatements="9" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="1"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="2" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="6" count="27" type="stmt"/>
+        <line num="9" count="27" type="stmt"/>
+        <line num="15" count="27" type="stmt"/>
+        <line num="18" count="0" type="stmt"/>
+        <line num="25" count="27" type="stmt"/>
+      </file>
+      <file name="files.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\files.schema.ts">
+        <metrics statements="8" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="1"/>
+        <line num="1" count="17" type="stmt"/>
+        <line num="2" count="17" type="stmt"/>
+        <line num="3" count="17" type="stmt"/>
+        <line num="4" count="17" type="stmt"/>
+        <line num="6" count="17" type="stmt"/>
+        <line num="14" count="0" type="stmt"/>
+        <line num="18" count="0" type="stmt"/>
+        <line num="24" count="27" type="stmt"/>
+      </file>
+      <file name="index.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\index.ts">
+        <metrics statements="13" coveredstatements="13" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="2" count="16" type="stmt"/>
+        <line num="3" count="16" type="stmt"/>
+        <line num="4" count="16" type="stmt"/>
+        <line num="5" count="16" type="stmt"/>
+        <line num="6" count="16" type="stmt"/>
+        <line num="7" count="16" type="stmt"/>
+        <line num="8" count="16" type="stmt"/>
+        <line num="9" count="16" type="stmt"/>
+        <line num="10" count="16" type="stmt"/>
+        <line num="11" count="16" type="stmt"/>
+        <line num="12" count="16" type="stmt"/>
+        <line num="14" count="16" type="stmt"/>
+        <line num="15" count="16" type="stmt"/>
+      </file>
+      <file name="messages.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\messages.schema.ts">
+        <metrics statements="9" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="1"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="2" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="7" count="27" type="stmt"/>
+        <line num="10" count="0" type="stmt"/>
+        <line num="12" count="0" type="stmt"/>
+        <line num="18" count="27" type="stmt"/>
+      </file>
+      <file name="notifications.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\notifications.schema.ts">
+        <metrics statements="7" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="1"/>
+        <line num="1" count="17" type="stmt"/>
+        <line num="2" count="17" type="stmt"/>
+        <line num="4" count="17" type="stmt"/>
+        <line num="5" count="17" type="stmt"/>
+        <line num="7" count="17" type="stmt"/>
+        <line num="13" count="0" type="stmt"/>
+        <line num="23" count="27" type="stmt"/>
+      </file>
+      <file name="projectMembers.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\projectMembers.schema.ts">
+        <metrics statements="9" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="2"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="2" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="6" count="27" type="stmt"/>
+        <line num="11" count="0" type="stmt"/>
+        <line num="14" count="0" type="stmt"/>
+        <line num="17" count="27" type="stmt"/>
+        <line num="24" count="27" type="stmt"/>
+      </file>
+      <file name="projects.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\projects.schema.ts">
+        <metrics statements="9" coveredstatements="8" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="1"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="6" count="27" type="stmt"/>
+        <line num="7" count="27" type="stmt"/>
+        <line num="9" count="27" type="stmt"/>
+        <line num="16" count="0" type="stmt"/>
+        <line num="22" count="27" type="stmt"/>
+      </file>
+      <file name="taskAssignments.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\taskAssignments.schema.ts">
+        <metrics statements="9" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="2"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="7" count="27" type="stmt"/>
+        <line num="11" count="0" type="stmt"/>
+        <line num="14" count="0" type="stmt"/>
+        <line num="18" count="27" type="stmt"/>
+        <line num="24" count="27" type="stmt"/>
+      </file>
+      <file name="tasks.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\tasks.schema.ts">
+        <metrics statements="9" coveredstatements="8" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="1"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="6" count="27" type="stmt"/>
+        <line num="7" count="27" type="stmt"/>
+        <line num="9" count="27" type="stmt"/>
+        <line num="12" count="0" type="stmt"/>
+        <line num="25" count="27" type="stmt"/>
+      </file>
+      <file name="userNotificationPreferences.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\userNotificationPreferences.schema.ts">
+        <metrics statements="8" coveredstatements="7" conditionals="0" coveredconditionals="0" methods="2" coveredmethods="1"/>
+        <line num="1" count="17" type="stmt"/>
+        <line num="2" count="17" type="stmt"/>
+        <line num="4" count="17" type="stmt"/>
+        <line num="5" count="17" type="stmt"/>
+        <line num="7" count="17" type="stmt"/>
+        <line num="13" count="0" type="stmt"/>
+        <line num="29" count="17" type="stmt"/>
+        <line num="31" count="27" type="stmt"/>
+      </file>
+      <file name="users.schema.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\database\schema\users.schema.ts">
+        <metrics statements="10" coveredstatements="10" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
+        <line num="1" count="27" type="stmt"/>
+        <line num="3" count="27" type="stmt"/>
+        <line num="4" count="27" type="stmt"/>
+        <line num="5" count="27" type="stmt"/>
+        <line num="6" count="27" type="stmt"/>
+        <line num="7" count="27" type="stmt"/>
+        <line num="8" count="27" type="stmt"/>
+        <line num="9" count="27" type="stmt"/>
+        <line num="11" count="27" type="stmt"/>
+        <line num="23" count="27" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.listeners">
+      <metrics statements="14" coveredstatements="7" conditionals="2" coveredconditionals="0" methods="6" coveredmethods="1"/>
+      <file name="notificationListeners.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\listeners\notificationListeners.ts">
+        <metrics statements="14" coveredstatements="7" conditionals="2" coveredconditionals="0" methods="6" coveredmethods="1"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="6" count="1" type="stmt"/>
+        <line num="7" count="0" type="stmt"/>
+        <line num="18" count="1" type="stmt"/>
+        <line num="19" count="0" type="stmt"/>
+        <line num="30" count="1" type="stmt"/>
+        <line num="31" count="0" type="stmt"/>
+        <line num="42" count="1" type="stmt"/>
+        <line num="43" count="0" type="stmt"/>
+        <line num="54" count="1" type="stmt"/>
+        <line num="55" count="0" type="stmt"/>
+        <line num="56" count="0" type="cond" truecount="0" falsecount="2"/>
+        <line num="58" count="0" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.middleware">
+      <metrics statements="22" coveredstatements="20" conditionals="10" coveredconditionals="8" methods="2" coveredmethods="2"/>
+      <file name="auth.middleware.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\middleware\auth.middleware.ts">
+        <metrics statements="22" coveredstatements="20" conditionals="10" coveredconditionals="8" methods="2" coveredmethods="2"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="5" count="804" type="stmt"/>
+        <line num="7" count="804" type="cond" truecount="2" falsecount="0"/>
+        <line num="8" count="262" type="stmt"/>
+        <line num="10" count="262" type="stmt"/>
+        <line num="11" count="262" type="stmt"/>
+        <line num="12" count="262" type="stmt"/>
+        <line num="14" count="262" type="cond" truecount="3" falsecount="1"/>
+        <line num="15" count="0" type="stmt"/>
+        <line num="18" count="262" type="stmt"/>
+        <line num="19" count="255" type="stmt"/>
+        <line num="21" count="255" type="cond" truecount="1" falsecount="1"/>
+        <line num="22" count="0" type="stmt"/>
+        <line num="25" count="255" type="stmt"/>
+        <line num="26" count="255" type="stmt"/>
+        <line num="28" count="7" type="stmt"/>
+        <line num="32" count="804" type="stmt"/>
+        <line num="35" count="12" type="stmt"/>
+        <line num="36" count="425" type="cond" truecount="2" falsecount="0"/>
+        <line num="37" count="36" type="stmt"/>
+        <line num="39" count="389" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.routes">
+      <metrics statements="110" coveredstatements="109" conditionals="0" coveredconditionals="0" methods="58" coveredmethods="57"/>
+      <file name="routes.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\routes\routes.ts">
+        <metrics statements="110" coveredstatements="109" conditionals="0" coveredconditionals="0" methods="58" coveredmethods="57"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="13" count="12" type="stmt"/>
+        <line num="18" count="12" type="stmt"/>
+        <line num="31" count="12" type="stmt"/>
+        <line num="35" count="12" type="stmt"/>
+        <line num="39" count="9" type="stmt"/>
+        <line num="43" count="12" type="stmt"/>
+        <line num="44" count="2" type="stmt"/>
+        <line num="48" count="12" type="stmt"/>
+        <line num="49" count="3" type="stmt"/>
+        <line num="53" count="12" type="stmt"/>
+        <line num="54" count="3" type="stmt"/>
+        <line num="58" count="12" type="stmt"/>
+        <line num="59" count="439" type="stmt"/>
+        <line num="62" count="12" type="stmt"/>
+        <line num="63" count="392" type="stmt"/>
+        <line num="67" count="12" type="stmt"/>
+        <line num="68" count="8" type="stmt"/>
+        <line num="71" count="12" type="stmt"/>
+        <line num="72" count="6" type="stmt"/>
+        <line num="75" count="12" type="stmt"/>
+        <line num="76" count="11" type="stmt"/>
+        <line num="79" count="12" type="stmt"/>
+        <line num="80" count="12" type="stmt"/>
+        <line num="86" count="12" type="stmt"/>
+        <line num="87" count="1" type="stmt"/>
+        <line num="91" count="12" type="stmt"/>
+        <line num="92" count="3" type="stmt"/>
+        <line num="96" count="12" type="stmt"/>
+        <line num="97" count="4" type="stmt"/>
+        <line num="101" count="12" type="stmt"/>
+        <line num="102" count="3" type="stmt"/>
+        <line num="106" count="12" type="stmt"/>
+        <line num="107" count="21" type="stmt"/>
+        <line num="111" count="12" type="stmt"/>
+        <line num="112" count="3" type="stmt"/>
+        <line num="116" count="12" type="stmt"/>
+        <line num="118" count="12" type="stmt"/>
+        <line num="119" count="96" type="stmt"/>
+        <line num="122" count="12" type="stmt"/>
+        <line num="123" count="3" type="stmt"/>
+        <line num="127" count="12" type="stmt"/>
+        <line num="128" count="4" type="stmt"/>
+        <line num="131" count="12" type="stmt"/>
+        <line num="132" count="3" type="stmt"/>
+        <line num="135" count="12" type="stmt"/>
+        <line num="136" count="3" type="stmt"/>
+        <line num="140" count="12" type="stmt"/>
+        <line num="141" count="12" type="stmt"/>
+        <line num="142" count="52" type="stmt"/>
+        <line num="143" count="12" type="stmt"/>
+        <line num="144" count="12" type="stmt"/>
+        <line num="147" count="12" type="stmt"/>
+        <line num="148" count="7" type="stmt"/>
+        <line num="150" count="12" type="stmt"/>
+        <line num="151" count="3" type="stmt"/>
+        <line num="153" count="12" type="stmt"/>
+        <line num="154" count="1" type="stmt"/>
+        <line num="156" count="12" type="stmt"/>
+        <line num="157" count="1" type="stmt"/>
+        <line num="161" count="12" type="stmt"/>
+        <line num="162" count="5" type="stmt"/>
+        <line num="164" count="28" type="stmt"/>
+        <line num="165" count="12" type="stmt"/>
+        <line num="166" count="12" type="stmt"/>
+        <line num="167" count="12" type="stmt"/>
+        <line num="170" count="12" type="stmt"/>
+        <line num="171" count="4" type="stmt"/>
+        <line num="173" count="12" type="stmt"/>
+        <line num="174" count="3" type="stmt"/>
+        <line num="176" count="12" type="stmt"/>
+        <line num="177" count="1" type="stmt"/>
+        <line num="179" count="12" type="stmt"/>
+        <line num="180" count="1" type="stmt"/>
+        <line num="182" count="12" type="stmt"/>
+        <line num="183" count="1" type="stmt"/>
+        <line num="185" count="12" type="stmt"/>
+        <line num="186" count="1" type="stmt"/>
+        <line num="188" count="12" type="stmt"/>
+        <line num="189" count="1" type="stmt"/>
+        <line num="193" count="12" type="stmt"/>
+        <line num="194" count="4" type="stmt"/>
+        <line num="196" count="12" type="stmt"/>
+        <line num="197" count="2" type="stmt"/>
+        <line num="199" count="12" type="stmt"/>
+        <line num="200" count="2" type="stmt"/>
+        <line num="202" count="12" type="stmt"/>
+        <line num="203" count="2" type="stmt"/>
+        <line num="207" count="12" type="stmt"/>
+        <line num="208" count="13" type="stmt"/>
+        <line num="210" count="12" type="stmt"/>
+        <line num="211" count="38" type="stmt"/>
+        <line num="213" count="12" type="stmt"/>
+        <line num="214" count="12" type="stmt"/>
+        <line num="216" count="12" type="stmt"/>
+        <line num="217" count="6" type="stmt"/>
+        <line num="219" count="12" type="stmt"/>
+        <line num="220" count="6" type="stmt"/>
+        <line num="224" count="12" type="stmt"/>
+        <line num="225" count="9" type="stmt"/>
+        <line num="227" count="12" type="stmt"/>
+        <line num="228" count="1" type="stmt"/>
+        <line num="230" count="12" type="stmt"/>
+        <line num="231" count="4" type="stmt"/>
+        <line num="233" count="12" type="stmt"/>
+        <line num="234" count="79" type="stmt"/>
+        <line num="238" count="12" type="stmt"/>
+        <line num="239" count="0" type="stmt"/>
+        <line num="242" count="12" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.services">
+      <metrics statements="51" coveredstatements="51" conditionals="29" coveredconditionals="29" methods="14" coveredmethods="14"/>
+      <file name="email.service.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\services\email.service.ts">
+        <metrics statements="9" coveredstatements="9" conditionals="2" coveredconditionals="2" methods="2" coveredmethods="2"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="7" count="18" type="stmt"/>
+        <line num="19" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="21" count="6" type="stmt"/>
+        <line num="44" count="6" type="stmt"/>
+        <line num="45" count="6" type="stmt"/>
+        <line num="52" count="5" type="stmt"/>
+        <line num="54" count="1" type="stmt"/>
+      </file>
+      <file name="notification.service.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\services\notification.service.ts">
+        <metrics statements="42" coveredstatements="42" conditionals="27" coveredconditionals="27" methods="12" coveredmethods="12"/>
+        <line num="26" count="13" type="stmt"/>
+        <line num="28" count="39" type="stmt"/>
+        <line num="29" count="39" type="stmt"/>
+        <line num="30" count="39" type="stmt"/>
+        <line num="31" count="39" type="stmt"/>
+        <line num="35" count="16" type="stmt"/>
+        <line num="37" count="16" type="cond" truecount="2" falsecount="0"/>
+        <line num="38" count="1" type="stmt"/>
+        <line num="41" count="15" type="stmt"/>
+        <line num="42" count="15" type="cond" truecount="2" falsecount="0"/>
+        <line num="43" count="4" type="stmt"/>
+        <line num="46" count="11" type="stmt"/>
+        <line num="56" count="11" type="cond" truecount="2" falsecount="0"/>
+        <line num="57" count="3" type="stmt"/>
+        <line num="59" count="3" type="cond" truecount="4" falsecount="0"/>
+        <line num="60" count="1" type="stmt"/>
+        <line num="70" count="11" type="stmt"/>
+        <line num="74" count="6" type="stmt"/>
+        <line num="75" count="6" type="stmt"/>
+        <line num="79" count="4" type="stmt"/>
+        <line num="83" count="2" type="stmt"/>
+        <line num="87" count="2" type="stmt"/>
+        <line num="94" count="6" type="stmt"/>
+        <line num="97" count="6" type="stmt"/>
+        <line num="98" count="6" type="stmt"/>
+        <line num="99" count="5" type="stmt"/>
+        <line num="102" count="6" type="cond" truecount="2" falsecount="0"/>
+        <line num="103" count="1" type="stmt"/>
+        <line num="106" count="5" type="cond" truecount="4" falsecount="0"/>
+        <line num="108" count="2" type="stmt"/>
+        <line num="109" count="2" type="stmt"/>
+        <line num="113" count="3" type="stmt"/>
+        <line num="120" count="3" type="stmt"/>
+        <line num="121" count="3" type="stmt"/>
+        <line num="123" count="7" type="cond" truecount="2" falsecount="0"/>
+        <line num="129" count="2" type="stmt"/>
+        <line num="133" count="2" type="stmt"/>
+        <line num="137" count="15" type="cond" truecount="7" falsecount="0"/>
+        <line num="140" count="3" type="stmt"/>
+        <line num="143" count="3" type="stmt"/>
+        <line num="145" count="6" type="stmt"/>
+        <line num="148" count="3" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.utils">
+      <metrics statements="17" coveredstatements="16" conditionals="0" coveredconditionals="0" methods="7" coveredmethods="7"/>
+      <file name="eventEmitter.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\utils\eventEmitter.ts">
+        <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="46" count="12" type="stmt"/>
+        <line num="47" count="25" type="stmt"/>
+      </file>
+      <file name="jwt.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\utils\jwt.ts">
+        <metrics statements="6" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="3"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="9" count="390" type="stmt"/>
+        <line num="12" count="500" type="stmt"/>
+      </file>
+      <file name="password-hasher.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\utils\password-hasher.ts">
+        <metrics statements="7" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="3" coveredmethods="3"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="7" count="442" type="stmt"/>
+        <line num="11" count="391" type="stmt"/>
+        <line num="12" count="391" type="stmt"/>
+        <line num="14" count="0" type="stmt"/>
+      </file>
+    </package>
+    <package name="src.validation">
+      <metrics statements="45" coveredstatements="44" conditionals="6" coveredconditionals="1" methods="8" coveredmethods="7"/>
+      <file name="comment.validation.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\validation\comment.validation.ts">
+        <metrics statements="6" coveredstatements="6" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="7" count="12" type="stmt"/>
+        <line num="14" count="12" type="stmt"/>
+      </file>
+      <file name="conversation.validation.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\validation\conversation.validation.ts">
+        <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="9" count="12" type="stmt"/>
+        <line num="15" count="12" type="stmt"/>
+      </file>
+      <file name="message.validation.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\validation\message.validation.ts">
+        <metrics statements="5" coveredstatements="5" conditionals="0" coveredconditionals="0" methods="0" coveredmethods="0"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="9" count="12" type="stmt"/>
+      </file>
+      <file name="project.validation.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\validation\project.validation.ts">
+        <metrics statements="8" coveredstatements="7" conditionals="3" coveredconditionals="0" methods="2" coveredmethods="1"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="4" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="11" count="12" type="stmt"/>
+        <line num="17" count="96" type="stmt"/>
+        <line num="22" count="12" type="stmt"/>
+        <line num="37" count="0" type="cond" truecount="0" falsecount="3"/>
+      </file>
+      <file name="task.validation.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\validation\task.validation.ts">
+        <metrics statements="10" coveredstatements="10" conditionals="3" coveredconditionals="1" methods="2" coveredmethods="2"/>
+        <line num="1" count="12" type="stmt"/>
+        <line num="2" count="12" type="stmt"/>
+        <line num="3" count="12" type="stmt"/>
+        <line num="5" count="12" type="stmt"/>
+        <line num="6" count="12" type="stmt"/>
+        <line num="9" count="12" type="stmt"/>
+        <line num="12" count="12" type="stmt"/>
+        <line num="20" count="52" type="stmt"/>
+        <line num="26" count="12" type="stmt"/>
+        <line num="42" count="1" type="cond" truecount="1" falsecount="2"/>
+      </file>
+      <file name="user.validation.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\validation\user.validation.ts">
+        <metrics statements="12" coveredstatements="12" conditionals="0" coveredconditionals="0" methods="4" coveredmethods="4"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="2" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="5" count="13" type="stmt"/>
+        <line num="8" count="13" type="stmt"/>
+        <line num="18" count="13" type="stmt"/>
+        <line num="24" count="13" type="stmt"/>
+        <line num="28" count="13" type="stmt"/>
+        <line num="29" count="13" type="stmt"/>
+        <line num="30" count="13" type="stmt"/>
+        <line num="31" count="13" type="stmt"/>
+        <line num="32" count="13" type="stmt"/>
+      </file>
+    </package>
+  </project>
+</coverage>

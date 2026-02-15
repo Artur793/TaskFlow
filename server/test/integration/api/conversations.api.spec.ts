@@ -9,6 +9,12 @@ import { users } from "../../../src/database/schema/users.schema";
 import { conversations } from "../../../src/database/schema/conversations.schema";
 import { conversationParticipants } from "../../../src/database/schema/conversationParticipants.schema";
 import { messages } from "../../../src/database/schema/messages.schema";
+import { projects } from "../../../src/database/schema/projects.schema";
+import { projectMembers } from "../../../src/database/schema/projectMembers.schema";
+import { tasks } from "../../../src/database/schema/tasks.schema";
+import { taskAssignments } from "../../../src/database/schema/taskAssignments.schema";
+import { comments } from "../../../src/database/schema/comments.schema";
+import { notifications } from "../../../src/database/schema/notifications.schema";
 import { Database } from "../../../src/database/db";
 import { UserRepository } from "../../../src/database/repository/user.repository";
 import { MessageRepository } from "../../../src/database/repository/message.repository";
@@ -36,6 +42,8 @@ import { PasswordHasher } from "../../../src/utils/password-hasher";
 import { EmailService } from "../../../src/services/email.service";
 import { Jwt } from "../../../src/utils/jwt";
 import { NotificationService } from "../../../src/services/notification.service";
+import { prepareAuthentication } from "../../../src/middleware/auth.middleware";
+import { DI } from "../../../src/dependency-injection";
 
 describe("Conversations API (Integration)", () => {
     let app: Express;
@@ -61,6 +69,7 @@ describe("Conversations API (Integration)", () => {
         app = express();
         app.use(cors());
         app.use(express.json());
+        app.use(prepareAuthentication);
 
         // Create dependencies manually
         const passwordHasher = new PasswordHasher(10);
@@ -85,23 +94,24 @@ describe("Conversations API (Integration)", () => {
             conversation: new ConversationRepository(db),
         };
 
-        // Custom auth middleware for tests
-        app.use(async (req, res, next) => {
-            const authHeader = req.get("Authorization");
-            if (authHeader) {
-                try {
-                    const token = jwt.verifyToken(authHeader.replace("Bearer ", ""));
-                    const user = await repositories.user.getUserById(token.id);
-                    if (user) {
-                        (req as any).user = user;
-                        (req as any).token = token;
-                    }
-                } catch (err) {
-                    // Auth failed, continue without user
-                }
-            }
-            next();
-        });
+        // Initialize DI for middleware to use
+        DI.utils = {
+            passwordHasher: passwordHasher,
+            jwt: jwt,
+        };
+        DI.repositories = {
+            project: repositories.project,
+            task: repositories.task,
+            comment: repositories.comment,
+            taskAssignment: repositories.taskAssignment,
+            user: repositories.user,
+            projectMember: repositories.projectMember,
+            file: repositories.file,
+            notification: repositories.notification,
+            userNotificationPreference: repositories.userNotificationPreference,
+            conversation: repositories.conversation,
+            message: repositories.message,
+        };
 
         const projectController = new CreateProjectController(repositories.project);
         const authController = new AuthController(repositories.user, passwordHasher, jwt);
@@ -156,8 +166,13 @@ describe("Conversations API (Integration)", () => {
 
     beforeEach(async () => {
         // Clean database in reverse order of dependencies
-        // conversations.onDelete:cascade deletes messages and conversationParticipants
         await db.delete(conversations);
+        await db.delete(notifications);
+        await db.delete(taskAssignments);
+        await db.delete(comments);
+        await db.delete(tasks);
+        await db.delete(projectMembers);
+        await db.delete(projects);
         await db.delete(users);
 
         // Register three test users
