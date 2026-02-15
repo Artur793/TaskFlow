@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useUnreadMessagesBadge } from "../hooks/useUnreadMessagesBadge";
 import { useColor } from "../providers/useColor";
-import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight, MessageSquare  } from "lucide-react";
+import { Home, FolderOpen, CheckCircle, Users, User, LogOut, ChevronRight, MessageSquare  } from "lucide-react";
 import { useState } from "react";
 import { NotificationBell } from "../components/NotificationBell";
 
@@ -14,7 +14,7 @@ interface BaseLayoutProps {
 const navigation = [
     { name: "Homepage", href: "/", icon: Home },
     { name: "Projekte", href: "/projects", icon: FolderOpen },
-    { name: "Aufgaben", href: "/tasks", icon: CheckSquare },
+    { name: "Aufgaben", href: "/tasks", icon: CheckCircle },
     { name: "Team", href: "/team", icon: Users },
     { name: "Nachrichten", href: "/messages", icon: MessageSquare }, 
 
@@ -32,6 +32,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
 
     const displayName = user ? `${user.firstName} ${user.lastName}`.trim() : "Guest";
     const avatarUrl = user?.imageUrl ?? null;
+    const isMessagesPage = location.pathname === "/messages";
 
     const handleLogout = async () => {
         try {
@@ -48,7 +49,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
         >
             {/* Sidebar */}
             <aside
-                className="flex flex-col transition-all duration-300 ease-in-out"
+                className="relative z-50 flex flex-col transition-all duration-300 ease-in-out"
                 style={{
                     width: isOpen ? 256 : 80,
                     backgroundColor: colors.sidebarBg,
@@ -299,7 +300,7 @@ export default function BaseLayout({ children }: BaseLayoutProps) {
             <main className="flex-1 flex flex-col">
                 {/* Content */}
                 <div
-                    className="flex-1 overflow-y-auto px-8 py-6"
+                    className={`flex-1 ${isMessagesPage ? "p-0 overflow-hidden" : "overflow-y-auto px-8 py-6"}`}
                     style={{ color: colors.contentText }}
                 >
                     {children}

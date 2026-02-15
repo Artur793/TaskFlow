@@ -18,10 +18,6 @@ export class TaskAssignmentController {
     /**
      * POST /tasks/:taskId/assign
      * Body: { userId: number }
-     *
-     * Example:
-     *   POST /tasks/5/assign
-     *   { "userId": 3 }
      */
 
     async assignUser(req: Request, res: Response) {
@@ -76,9 +72,6 @@ export class TaskAssignmentController {
 
     /**
      * DELETE /tasks/:taskId/unassign/:userId
-     *
-     * Example:
-     *   DELETE /tasks/5/unassign/3
      */
     async unassignUser(req: Request, res: Response) {
         const validatedUserId = z.coerce.number().parse(req.params.userId);
@@ -111,7 +104,7 @@ export class TaskAssignmentController {
 
     /**
      * GET /tasks/:taskId/users
-     * → Returns all users assigned to a given task
+     * Returns all users assigned to a given task
      */
     async getUsersForTask(req: Request, res: Response) {
         const validatedTaskId = z.coerce.number().parse(req.params.taskId);
@@ -121,7 +114,7 @@ export class TaskAssignmentController {
 
     /**
      * GET /users/:userId/tasks
-     * → Returns all tasks assigned to a given user
+     * Returns all tasks assigned to a given user
      */
     async getTasksForUser(req: Request, res: Response) {
         const validatedUserId = z.coerce.number().parse(req.params.userId);
@@ -134,5 +127,36 @@ export class TaskAssignmentController {
 
         const tasks = await this.taskAssignmentRepository.getTasksForUser(validatedUserId, filter);
         res.json(tasks);
+    }
+
+    /**
+     * GET /users/:userId/tasks/stats/open
+     * Returns count of open tasks assigned to user
+     */
+    async getOpenTasksCount(req: Request, res: Response) {
+        const validatedUserId = z.coerce.number().parse(req.params.userId);
+        
+        // Sicherheit: Prüfen ob der abfragende User auch der User in der URL ist
+        if (req.user?.id !== validatedUserId) {
+                return res.status(403).json({ errors: "Forbidden" });
+        }
+
+        const count = await this.taskAssignmentRepository.getOpenAssignedTasksCount(validatedUserId);
+        res.json({ count });
+    }
+
+     /**
+     * GET /users/:userId/tasks/stats/upcoming
+     * Returns count of assigned tasks due in the next 7 days
+     */
+     async getUpcomingDeadlinesCount(req: Request, res: Response) {
+        const validatedUserId = z.coerce.number().parse(req.params.userId);
+
+        if (req.user?.id !== validatedUserId) {
+            return res.status(403).json({ errors: "Forbidden" });
+        }
+
+        const count = await this.taskAssignmentRepository.getUpcomingDeadlinesCount(validatedUserId);
+        res.json({ count });
     }
 }
