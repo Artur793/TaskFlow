@@ -2,9 +2,17 @@
 
 ## Über TaskFlow
 
-**TaskFlow** ist eine moderne, webbasierte Projektmanagement-Lösung, die speziell für agile Teams entwickelt wurde. Die Plattform kombiniert bewährte Projektmanagement-Methoden mit modernen Kollaborations-Tools und bietet eine intuitive Benutzeroberfläche, die Teams dabei unterstützt, ihre Arbeit effizient zu organisieren und zu verfolgen.
+**TaskFlow** ist eine moderne, webbasierte Projektmanagement-Lösung, 
+die speziell für agile Teams entwickelt wurde. Die Plattform kombiniert 
+bewährte Projektmanagement-Methoden mit modernen Kollaborations-Tools und 
+bietet eine intuitive Benutzeroberfläche, die Teams dabei unterstützt, ihre 
+Arbeit effizient zu organisieren und zu verfolgen.
 
 ###  Vision
+
+Wir glauben, dass Projektmanagement nicht kompliziert sein muss. 
+TaskFlow macht es Teams einfach, den Überblick zu behalten, 
+effektiv zu kommunizieren und gemeinsam Ziele zu erreichen – ohne sich in komplexen Tools zu verlieren.
 
 ---
 
@@ -22,11 +30,50 @@
 
 ---
 
-Wir glauben, dass Projektmanagement nicht kompliziert sein muss. TaskFlow macht es Teams einfach, den Überblick zu behalten, effektiv zu kommunizieren und gemeinsam Ziele zu erreichen – ohne sich in komplexen Tools zu verlieren.
+## Features
+TaskFlow bietet eine Reihe von Funktionen, die den gesamten Lebenszyklus von 
+Projekten und Aufgaben abdecken:
+
+### Projekt- & Aufgabenverwaltung
+Erstellen und verwalten von Projekten mit Start- und Fälligkeitsdatum, Beschreibung und Owner, 
+inklusive Aufgaben mit Status, Priorität, Fälligkeitsdatum und flexibler 
+Drag-&-Drop-Sortierung über das position-Feld.
+
+### Team- und Rollenstruktur
+Projekte können mehreren Benutzern zugeordnet werden (Projektmitglieder), 
+Aufgaben können direkt beim Erstellen oder nachträglich einem oder mehreren 
+Teammitgliedern zugewiesen werden.
+
+### Kommentarsystem mit Threads
+Aufgaben besitzen ein Kommentarsystem mit verschachtelten Antworten über 
+parent_comment_id, sodass Diskussions-Threads und Rückfragen entlang einer 
+Aufgabe nachvollziehbar bleiben.
+
+### Benachrichtigungen & Präferenzen
+Nutzer erhalten systemweite Benachrichtigungen zu relevanten Ereignissen 
+(z.B. Projektbeitritt, Task-Zuweisung, Kommentare, Fälligkeiten) und können 
+über UserNotificationPreferences granular steuern, welche Benachrichtigungen 
+(inklusive E-Mail) aktiv sind.
+
+### Chat & Konversationen
+Eigenes Chat-System mit Conversations (z.B. Direkt- oder Gruppen-Chats, 
+projektbezogene Konversationen) und Messages, inkl. Teilnehmerverwaltung über ConversationParticipants.
+
+### Datei-Uploads pro Projekt
+Projekte unterstützen Datei-Uploads mit Metadaten wie Dateiname, 
+Pfad, Größe und MIME-Typ, verknüpft mit dem hochladenden Benutzer.
+
+### Getrennte Frontend-/Backend-Architektur mit Tests
+Klar getrenntes React-Frontend und Node/Express-Backend mit automatisierten Unit-, 
+Integrations- und E2E-Tests zur Absicherung von API, Datenbanklogik und UI-Flows.
+
+---
+
 ##  TaskFlow – Lokales Setup
 
 Willkommen im TaskFlow-Projekt!  
-Diese Anleitung zeigt dir Schritt für Schritt, wie du das Projekt lokal starten kannst – komplett mit Frontend, Backend und PostgreSQL über Docker Compose.
+Diese Anleitung zeigt dir Schritt für Schritt, wie du das Projekt lokal starten 
+kannst – komplett mit Frontend, Backend und PostgreSQL über Docker Compose.
 
 ###  Voraussetzungen
 
