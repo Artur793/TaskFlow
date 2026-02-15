@@ -1,5 +1,5 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
-import { Send, MessageSquare, Loader2, MoreVertical, Trash2, Info } from "lucide-react";
+import { Send, MessageSquare, Loader2, MoreVertical, Trash2, Info, Users } from "lucide-react";
 import { type Message } from "../api/messages.api";
 import { type Conversation, updateConversation } from "../api/conversations.api";
 import { DeleteChatModal } from "./ChatWindowComponents/DeleteChatModal"; 
