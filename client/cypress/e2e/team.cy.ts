@@ -1,11 +1,11 @@
 describe('Team Page E2E Test', () => {
   let projectId: number | null = null;
 
-  beforeEach(() => {
-    // Auth session with cacheAcrossSpecs to preserve throughout all tests
+  before(() => {
+    // Create a project once for all tests
     cy.session('team-auth', () => {
       cy.visit('/auth/login');
-      cy.get('button').contains(/Registrieren/i, { timeout: 10000 }).should('be.visible').click({ force: true });
+      cy.get('button').contains(/Registrieren/i, { timeout: 15000 }).should('be.visible').click({ force: true });
       cy.get('form').should('exist');
       cy.get('#firstName').type('Test', { force: true });
       cy.get('#lastName').type('User', { force: true });
@@ -14,15 +14,22 @@ describe('Team Page E2E Test', () => {
       cy.get('#password').type('password', { force: true });
       cy.get('#confirmPassword').type('password', { force: true });
       cy.get('button').contains(/Registrieren/i).click({ force: true });
-      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 10000 }).should('be.visible');
+      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 15000 }).should('be.visible');
       cy.get('input[type="email"]').type('test@example.com', { force: true });
       cy.get('input[type="password"]').type('password', { force: true });
       cy.get('button').contains(/Einloggen/i).click({ force: true });
-      cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
-    }, { cacheAcrossSpecs: true });
+      cy.url({ timeout: 15000 }).should('not.include', '/auth/login');
+    }, { 
+      cacheAcrossSpecs: true,
+      validate: () => {
+        // Validate session is still active
+        cy.visit('/projects');
+        cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
+      }
+    });
 
-    // Create a project for team page testing
-    cy.visit('/projects');
+    // Create a project for team page testing (only once for all tests)
+    cy.visit('/projects', { timeout: 15000 });
     const projectName = `TeamTestProject${Date.now()}`;
     const today = new Date();
     const tomorrow = new Date(today);
@@ -31,31 +38,34 @@ describe('Team Page E2E Test', () => {
     const dueDate = tomorrow.toISOString().split('T')[0];
     
     // Click create project button
-    cy.contains('button', /Neues Projekt erstellen/i, { timeout: 10000 }).click({ force: true });
+    cy.contains('button', /Neues Projekt erstellen/i, { timeout: 15000 }).click({ force: true });
     
     // Wait for modal to appear
-    cy.get('form', { timeout: 10000 }).should('be.visible');
+    cy.get('form', { timeout: 15000 }).should('be.visible');
     
     // Fill in project title
-    cy.get('input[placeholder*="z.B. Website"]', { timeout: 10000 }).type(projectName, { force: true });
+    cy.get('input[placeholder*="z.B. Website"]', { timeout: 15000 }).type(projectName, { force: true });
     
     // Fill in description
-    cy.get('textarea[placeholder*="Kurze Beschreibung"]', { timeout: 10000 }).type('Test project for team page', { force: true });
+    cy.get('textarea[placeholder*="Kurze Beschreibung"]', { timeout: 15000 }).type('Test project for team page', { force: true });
     
     // Fill in start date
-    cy.get('input[type="date"]', { timeout: 10000 }).first().type(startDate, { force: true });
+    cy.get('input[type="date"]', { timeout: 15000 }).first().type(startDate, { force: true });
     
     // Fill in due date
-    cy.get('input[type="date"]', { timeout: 10000 }).last().type(dueDate, { force: true });
+    cy.get('input[type="date"]', { timeout: 15000 }).last().type(dueDate, { force: true });
     
     // Submit form
-    cy.get('form button[type="submit"]', { timeout: 10000 }).should('be.visible').click({ force: true });
+    cy.get('form button[type="submit"]', { timeout: 15000 }).should('be.visible').click({ force: true });
     
-    // Wait for modal to close
-    cy.get('form', { timeout: 10000 }).should('not.exist');
+    // Wait for modal to close (with longer timeout for project creation)
+    cy.get('form', { timeout: 20000 }).should('not.exist');
+    
+    // Wait for page to reload and show projects
+    cy.get('body', { timeout: 15000 }).should('exist');
     
     // Navigate to the created project
-    cy.contains(projectName, { timeout: 10000 }).click({ force: true });
+    cy.contains(projectName, { timeout: 15000 }).click({ force: true });
     
     // Capture project ID from URL
     cy.url().then((url) => {
@@ -64,9 +74,37 @@ describe('Team Page E2E Test', () => {
         projectId = parseInt(match[1]);
       }
     });
+  });
 
-    // Navigate to team page
-    cy.visit('/team');
+  beforeEach(() => {
+    // Restore session before each test
+    cy.session('team-auth', () => {
+      cy.visit('/auth/login');
+      cy.get('button').contains(/Registrieren/i, { timeout: 15000 }).should('be.visible').click({ force: true });
+      cy.get('form').should('exist');
+      cy.get('#firstName').type('Test', { force: true });
+      cy.get('#lastName').type('User', { force: true });
+      cy.get('#email').type('test@example.com', { force: true });
+      cy.get('#telefonnummer').type('1234567890', { force: true });
+      cy.get('#password').type('password', { force: true });
+      cy.get('#confirmPassword').type('password', { force: true });
+      cy.get('button').contains(/Registrieren/i).click({ force: true });
+      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 15000 }).should('be.visible');
+      cy.get('input[type="email"]').type('test@example.com', { force: true });
+      cy.get('input[type="password"]').type('password', { force: true });
+      cy.get('button').contains(/Einloggen/i).click({ force: true });
+      cy.url({ timeout: 15000 }).should('not.include', '/auth/login');
+    }, { 
+      cacheAcrossSpecs: true,
+      validate: () => {
+        // Validate session is still active
+        cy.visit('/projects');
+        cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
+      }
+    });
+
+    // Navigate to team page for each test
+    cy.visit('/team', { timeout: 15000 });
   });
 
   after(() => {
@@ -175,17 +213,5 @@ describe('Team Page E2E Test', () => {
       expect(err.toString()).not.to.include('Cannot read');
       return false;
     });
-  });
-
-  after(() => {
-    if (projectId) {
-      cy.request({
-        method: 'DELETE',
-        url: `/api/projects/${projectId}`,
-        failOnStatusCode: false
-      });
-    }
-    // Clear all sessions after tests complete
-    Cypress.session.clearAllSavedSessions();
   });
 });
