@@ -134,36 +134,83 @@ test_e2e_frontend:
     POSTGRES_PASSWORD: taskflow_pass
     DATABASE_URL: "postgresql://taskflow_user:taskflow_pass@db:5432/taskflow_dev"
     NODE_ENV: development
-  cache:
-    paths:
-      - server/node_modules/
-      - client/node_modules/
   script:
-    # Setup and start backend dev server
+    # Database setup
     - cd server
     - npm run db:migrate
-    - PORT=3000 npm run dev > /tmp/server.log 2>&1 &
-    - SERVER_PID=$!
-    - sleep 15
-    # Check if backend is ready
-    - for i in {1..30}; do curl -s http://localhost:3000/api/health && break || sleep 2; done
-    # Start frontend dev server
+    
+    # Start backend server on default port 5000
+    - npm run dev > /tmp/backend.log 2>&1 &
+    - BACKEND_PID=$!
+    - echo "Backend started with PID: $BACKEND_PID"
+    
+    # Wait for backend to be healthy
+    - echo "Waiting for backend to be ready..."
+    - |
+      for attempt in {1..40}; do
+        if curl -sf http://localhost:5000/api/health > /dev/null 2>&1; then
+          echo "Backend is healthy!"
+          break
+        fi
+        if [ $attempt -eq 40 ]; then
+          echo "Backend failed to start!"
+          cat /tmp/backend.log
+          exit 1
+        fi
+        echo "Attempt $attempt/40 - waiting..."
+        sleep 1
+      done
+    
+    # Start frontend server (Vite defaults to localhost:5000 when VITE_DOCKER not set)
     - cd ../client
-    - VITE_API_URL=http://localhost:3000 npm run dev > /tmp/client.log 2>&1 &
-    - CLIENT_PID=$!
-    - sleep 20
-    # Check if frontend is ready
-    - for i in {1..30}; do curl -s http://localhost:5173 && break || sleep 2; done
-    # Install Cypress binary (important for CI)
+    - npm run dev > /tmp/frontend.log 2>&1 &
+    - FRONTEND_PID=$!
+    - echo "Frontend started with PID: $FRONTEND_PID"
+    
+    # Wait for frontend to be ready
+    - echo "Waiting for frontend to be ready..."
+    - |
+      for attempt in {1..40}; do
+        if curl -sf http://localhost:5173 > /dev/null 2>&1; then
+          echo "Frontend is healthy!"
+          break
+        fi
+        if [ $attempt -eq 40 ]; then
+          echo "Frontend failed to start!"
+          cat /tmp/frontend.log
+          exit 1
+        fi
+        echo "Attempt $attempt/40 - waiting..."
+        sleep 1
+      done
+    
+    # Install Cypress and run E2E tests
     - npx cypress install
-    # Run E2E tests with headless mode
-    - npx cypress run --config requestTimeout=30000,responseTimeout=30000,pageLoadTimeout=30000
-    # Cleanup
-    - kill $SERVER_PID $CLIENT_PID 2>/dev/null || true
+    - echo "Running E2E tests..."
+    - npx cypress run --headless --config requestTimeout=15000,responseTimeout=15000,pageLoadTimeout=15000
+    
   after_script:
+    # Cleanup processes
+    - kill $BACKEND_PID $FRONTEND_PID 2>/dev/null || true
+    - sleep 2
+    
     # Show logs on failure
-    - if [ -f /tmp/server.log ]; then echo "=== SERVER LOGS ===" && tail -100 /tmp/server.log; fi
-    - if [ -f /tmp/client.log ]; then echo "=== CLIENT LOGS ===" && tail -100 /tmp/client.log; fi
+    - |
+      if [ -f /tmp/backend.log ]; then
+        echo "=== BACKEND LOGS ==="
+        tail -50 /tmp/backend.log
+      fi
+    - |
+      if [ -f /tmp/frontend.log ]; then
+        echo "=== FRONTEND LOGS ==="
+        tail -50 /tmp/frontend.log
+      fi
+  artifacts:
+    when: always
+    paths:
+      - client/cypress/screenshots/
+      - client/cypress/videos/
+    expire_in: 7 days
   allow_failure: true
 
 
