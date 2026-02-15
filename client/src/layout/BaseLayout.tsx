@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useUnreadMessagesBadge } from "../hooks/useUnreadMessagesBadge";
 import { useColor } from "../providers/useColor";
-import { Home, FolderOpen, CheckSquare, Users, User, LogOut, ChevronRight, MessageSquare  } from "lucide-react";
+import { Home, FolderOpen, CheckCircle, Users, User, LogOut, ChevronRight, MessageSquare  } from "lucide-react";
 import { useState } from "react";
 import { NotificationBell } from "../components/NotificationBell";
 
@@ -14,7 +14,7 @@ interface BaseLayoutProps {
 const navigation = [
     { name: "Homepage", href: "/", icon: Home },
     { name: "Projekte", href: "/projects", icon: FolderOpen },
-    { name: "Aufgaben", href: "/tasks", icon: CheckSquare },
+    { name: "Aufgaben", href: "/tasks", icon: CheckCircle },
     { name: "Team", href: "/team", icon: Users },
     { name: "Nachrichten", href: "/messages", icon: MessageSquare }, 
 

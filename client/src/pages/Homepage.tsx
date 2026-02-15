@@ -1,31 +1,60 @@
 // src/pages/Homepage.tsx
 import { useEffect, useState, useContext } from "react";
 import { Link } from "react-router-dom";
-import { Calendar } from "lucide-react";
+import { Calendar, Users, FolderOpen, CheckCircle, AlertCircle } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { getMyProjects, type Project } from "../api/projects.api";
 import { getProjectMembers } from "../api/projectMembers.api";
+import { getOpenTasksCount, getUpcomingDeadlinesCount } from "../api/taskAssignments.api";
 import { ColorContext } from "../providers/colorContext";
 
 export default function Homepage() {
-    const { accessToken } = useAuth();
+    const { accessToken, user } = useAuth();
     const colors = useContext(ColorContext);
 
     const [projects, setProjects] = useState<Project[]>([]);
     const [isLoading, setIsLoading] = useState(true);
 
     const [teamMembersCount, setTeamMembersCount] = useState<number>(0);
+    const [myOpenTasksCount, setMyOpenTasksCount] = useState<number>(0);
+    const [upcomingCount, setUpcomingCount] = useState<number>(0); 
 
     useEffect(() => {
-        const loadProjects = async () => {
-            if (!accessToken) {
+        const loadDashboardData = async () => {
+            if (!accessToken || !user) {
                 setIsLoading(false);
                 return;
             }
 
             try {
-                const data = await getMyProjects();
-                setProjects(data);
+                const [projectsData, openTasksData, upcomingData] = await Promise.all([
+                    getMyProjects(),
+                    getOpenTasksCount(user.id),
+                    getUpcomingDeadlinesCount(user.id),
+                ]);
+
+                let uniqueMemberCount = 0;
+                if (projectsData.length > 0) {
+                    const uniqueUserIds = new Set<number>();
+                    
+                    await Promise.all(
+                        projectsData.map(async (project) => {
+                            try {
+                                const members = await getProjectMembers(project.id);
+                                members.forEach((m) => uniqueUserIds.add(m.userId));
+                            } catch (err) {
+                                console.error(`Fehler bei Projekt ${project.id}:`, err);
+                            }
+                        })
+                    );
+                    uniqueMemberCount = uniqueUserIds.size;
+                }
+
+                setProjects(projectsData);
+                setMyOpenTasksCount(openTasksData.count);
+                setUpcomingCount(upcomingData.count);
+                setTeamMembersCount(uniqueMemberCount);
+
             } catch (err) {
                 console.error("Fehler beim Laden des Dashboards:", err);
             } finally {
@@ -33,46 +62,8 @@ export default function Homepage() {
             }
         };
 
-        loadProjects();
-    }, [accessToken]);
-
-    useEffect(() => {
-        const countAllUniqueMembers = async () => {
-            if (projects.length === 0) {
-                setTeamMembersCount(0);
-                return;
-            }
-
-            const uniqueUserIds = new Set<number>();
-
-            await Promise.all(
-                projects.map(async (project) => {
-                    try {
-                        const members = await getProjectMembers(project.id);
-                        members.forEach((m) => uniqueUserIds.add(m.userId));
-                    } catch (err) {
-                        console.error(`Fehler bei Projekt ${project.id}:`, err);
-                    }
-                }),
-            );
-
-            setTeamMembersCount(uniqueUserIds.size);
-        };
-
-        countAllUniqueMembers();
-    }, [projects]);
-
-    const allTasks = projects.flatMap((p) => p.tasks ?? []);
-
-    const openTasksCount = allTasks.filter((t) => t.status !== "done").length;
-
-    const upcomingDeadlinesCount = allTasks.filter((t) => {
-        if (t.status === "done" || !t.dueDate) return false;
-        const due = new Date(t.dueDate);
-        const now = new Date();
-        const diffDays = (due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24);
-        return diffDays <= 7 && diffDays >= -1;
-    }).length;
+        loadDashboardData();
+    }, [accessToken, user]);
 
     if (isLoading) {
         return (
@@ -98,14 +89,20 @@ export default function Homepage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <Link to="/tasks">
                     <StatCard
-                        value={openTasksCount}
+                        value={myOpenTasksCount}
                         label="Offene Aufgaben"
                         color={colors.success}
+                        icon={CheckCircle}
                     />
                 </Link>
 
                 <Link to="/projects">
-                    <StatCard value={projects.length} label="Aktive Projekte" color={colors.info} />
+                    <StatCard 
+                        value={projects.length} 
+                        label="Aktive Projekte" 
+                        color={colors.info} 
+                        icon={FolderOpen}
+                    />
                 </Link>
 
                 <Link to="/team">
@@ -113,14 +110,16 @@ export default function Homepage() {
                         value={teamMembersCount}
                         label="Teammitglieder"
                         color={colors.secondary}
+                        icon={Users}
                     />
                 </Link>
 
                 <Link to="/tasks">
                     <StatCard
-                        value={upcomingDeadlinesCount}
+                        value={upcomingCount}
                         label="Fällige Deadlines (7 Tage)"
                         color={colors.warning}
+                        icon={AlertCircle}
                     />
                 </Link>
             </div>
@@ -235,26 +234,31 @@ function StatCard({
     value,
     label,
     color,
+    icon: Icon
 }: {
     value: number | string;
     label: string;
     color: string;
+    icon?: any;
 }) {
     const colors = useContext(ColorContext);
     return (
         <div
-            className="rounded-xl shadow-sm p-6 hover:shadow-md transition"
+            className="rounded-xl shadow-sm p-6 hover:shadow-md transition flex items-center justify-between"
             style={{
                 backgroundColor: "#ffffff",
                 border: `1px solid ${colors.border}`,
             }}
         >
-            <div className="text-3xl font-bold" style={{ color }}>
-                {value}
+            <div>
+                <div className="text-3xl font-bold" style={{ color }}>
+                    {value}
+                </div>
+                <div className="text-sm mt-1" style={{ color: colors.disabledText }}>
+                    {label}
+                </div>
             </div>
-            <div className="text-sm mt-1" style={{ color: colors.disabledText }}>
-                {label}
-            </div>
+            {Icon && <Icon className="opacity-20 w-10 h-10" style={{ color }} />}
         </div>
     );
 }

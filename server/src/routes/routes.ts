@@ -155,6 +155,12 @@ export function createRoutes(
     router.get("/tasks/:taskId/users", (req, res) =>
         taskAssignmentController.getUsersForTask(req, res),
     );
+    router.get("/users/:userId/tasks/stats/open", (req, res) =>
+        taskAssignmentController.getOpenTasksCount(req, res),
+    );
+    router.get("/users/:userId/tasks/stats/upcoming", (req, res) =>
+        taskAssignmentController.getUpcomingDeadlinesCount(req, res),
+    );
     router.get("/users/:userId/tasks", (req, res) =>
         taskAssignmentController.getTasksForUser(req, res),
     );

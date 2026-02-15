@@ -1,5 +1,5 @@
 // assign a task to a user
-import { eq, and, like, sql, or } from "drizzle-orm";
+import { eq, and, like, sql, or, count, inArray, not, gte, lte } from "drizzle-orm";
 import { taskAssignments } from "../schema/taskAssignments.schema";
 import { Database } from "../db";
 import { users } from "../schema/users.schema";
@@ -82,5 +82,45 @@ export class TaskAssignmentRepository {
             .where(and(or(...conditions), eq(taskAssignments.userId, userId)));
 
         return rows;
+    }
+
+    // get Count of all tasks except done
+    async getOpenAssignedTasksCount(userId: number): Promise<number> {
+        const [result] = await this.db
+            .select({ value: count() })
+            .from(taskAssignments)
+            .innerJoin(tasks, eq(tasks.id, taskAssignments.taskId))
+            .where(
+                and(
+                    eq(taskAssignments.userId, userId),
+                    inArray(tasks.status, ["todo", "in_progress"])
+                )
+            );
+
+        return result.value;
+    }
+
+     // Zählt Aufgaben, die in den nächsten 7 Tagen fällig sind
+     async getUpcomingDeadlinesCount(userId: number): Promise<number> {
+        const now = new Date();
+        const nextWeek = new Date();
+        nextWeek.setDate(now.getDate() + 7);
+        
+        const [result] = await this.db
+            .select({ value: count() })
+            .from(taskAssignments)
+            .innerJoin(tasks, eq(tasks.id, taskAssignments.taskId))
+            .where(
+                and(
+                    eq(taskAssignments.userId, userId),
+                    // Status darf nicht 'done' oder 'unsuccessful' sein
+                    not(inArray(tasks.status, ["done", "unsuccessful"])),
+                    sql`${tasks.dueDate} IS NOT NULL`,
+                    gte(tasks.dueDate, now.toISOString().split('T')[0]), 
+                    lte(tasks.dueDate, nextWeek.toISOString().split('T')[0])
+                )
+            );
+
+        return result.value;
     }
 }
