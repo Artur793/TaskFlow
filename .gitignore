@@ -69,6 +69,10 @@ out/
 client/dist/
 server/dist/
 
+server/coverage/
+coverage/
+
+
 # =====================================================
 # Sonstige temporäre Dateien
 # =====================================================

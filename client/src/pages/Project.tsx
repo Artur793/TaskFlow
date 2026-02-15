@@ -1,6 +1,6 @@
 // src/pages/Project.tsx
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link , useNavigate } from "react-router-dom";
 import { Users, Calendar, CheckSquare } from "lucide-react";
 
 import { useAuth } from "../hooks/useAuth";
@@ -36,6 +36,7 @@ export default function ProjectPage() {
     const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
     const [isAddMemberModalOpen, setIsAddMemberModalOpen] = useState(false);
     const colors = useColor();
+    const navigate = useNavigate();
 
     // -----------------------------
     // Load Data
@@ -156,7 +157,22 @@ export default function ProjectPage() {
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-3 w-full xl:w-auto shrink-0 mt-6 xl:mt-0">
-                    
+
+                    <button
+                        onClick={() => navigate(`/project/${project.id}/calendar`)}
+                        className="justify-center cursor-pointer px-4 py-2 rounded-lg transition shadow-sm flex items-center gap-2 grow sm:grow-0"
+                        style={{
+                            backgroundColor: "#ffffff",
+                            border: `1px solid ${colors.border}`,
+                            color: colors.contentText,
+                        }}
+                        onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = colors.hover)}
+                        onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "#ffffff")}
+                    >
+                        <Calendar size={18}/>
+                        <span>Kalender</span>
+                    </button>
+
                     {user?.id === project.createdByUserId && (
                         <button
                             onClick={() => setIsAddMemberModalOpen(true)}
@@ -173,7 +189,7 @@ export default function ProjectPage() {
                                 (e.currentTarget.style.backgroundColor = "#ffffff")
                             }
                         >
-                            <Users size={18} />
+                            <Users size={18}/>
                             <span>Team verwalten</span>
                         </button>
                     )}
@@ -181,19 +197,19 @@ export default function ProjectPage() {
                     <button
                         onClick={() => setIsTaskModalOpen(true)}
                         className="justify-center cursor-pointer px-4 py-2 text-white rounded-lg transition shadow-sm flex items-center gap-2 w-full sm:w-auto"
-                        style={{ backgroundColor: colors.primary }}
+                        style={{backgroundColor: colors.primary}}
                         onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
                         onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
                     >
-                        <CheckSquare size={18} />
+                        <CheckSquare size={18}/>
                         <span>Aufgabe erstellen</span>
                     </button>
 
                     {user?.id === project.createdByUserId && (
-                        <DeleteProjectButton 
-                            projectId={project.id} 
-                            projectName={project.title} 
-                            redirectAfterDelete={true} 
+                        <DeleteProjectButton
+                            projectId={project.id}
+                            projectName={project.title}
+                            redirectAfterDelete={true}
                         />
                     )}
                 </div>
@@ -212,7 +228,7 @@ export default function ProjectPage() {
             </div>
 
             {/* --- PROJECT FILES --- */}
-            <ProjectFiles projectId={project.id} projectOwnerId={project.createdByUserId} />
+            <ProjectFiles projectId={project.id} projectOwnerId={project.createdByUserId}/>
 
             {/* --- MODALS --- */}
             <TaskFormModal
