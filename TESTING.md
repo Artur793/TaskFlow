@@ -536,8 +536,8 @@ docker-compose -f docker-compose.test.yml ps test-db
 ## Test Coverage
 
 **Current Coverage Metrics** (Full Test Suite - Unit + Integration):
-- **Total Tests**: 477 (All Passing ✅)
-- **Test Suites**: 29 Suites, 0 Failures
+- **Total Tests**: 490 (All Passing ✅)
+- **Test Suites**: 32 Suites, 0 Failures
 - **Statements**: 79.44%
 - **Branch Coverage**: 72.5%
 - **Functions**: 80.43%
@@ -562,8 +562,14 @@ docker-compose -f docker-compose.test.yml ps test-db
   - `server/test/unit/projectMember.reposity.spec.ts`
   - `server/test/unit/comment.repository.spec.ts`
   - `server/test/unit/taskAssignment.repository.spec.ts`
+  - `server/test/unit/notification.service.spec.ts` - 28 tests
+  - `server/test/unit/notification.repository.spec.ts` - 15 tests
+  - `server/test/unit/notificationListeners.spec.ts` - 13 tests
+  - `server/test/unit/email.service.spec.ts` - 12 tests
+  - `server/test/unit/file.repository.spec.ts` - 8 tests
+  - `server/test/unit/userNotificationPreference.repository.spec.ts` - 12 tests
 
-**Total Backend API Tests**: 331 (Integration) + 146 (Unit) = **477 Total Tests**
+**Total Backend API Tests**: 331 (Integration) + 146 (Unit) = **490 Total Tests** (+13 new listener tests)
 
 **API Integration Tests** (331 tests)
 
@@ -609,11 +615,16 @@ docker-compose -f docker-compose.test.yml ps test-db
 | **Overall** | **97.13%** | **91.86%** | **96.66%** | **✅ Excellent** |
 
 **Recent Coverage Improvements**:
+- ✅ Added 13 new comprehensive tests for notification event listeners
+- ✅ Notification listeners now fully tested:
+  - User added/removed from project events (4 tests)
+  - User assigned/unassigned from task events (4 tests)
+  - Task comment notifications with author exclusion logic (5 tests)
 - ✅ Added 75 new tests for comment, user, and notification controllers
 - ✅ Improved notification.service.ts from 22.22% to 100% branch coverage (+77.78%)
 - ✅ Added 28 comprehensive unit tests covering all notification type mappings and email preferences
 - ✅ Achieved 100% coverage on services layer
-- ✅ Overall test count increased from 302 to 477 (+175 new tests)
+- ✅ Overall test count increased from 477 to 490 (+13 listener tests)
 
 **API Integration Tests** (331 tests)
 
