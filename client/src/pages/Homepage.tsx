@@ -239,7 +239,7 @@ function StatCard({
     value: number | string;
     label: string;
     color: string;
-    icon?: any;
+    icon?: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
 }) {
     const colors = useContext(ColorContext);
     return (

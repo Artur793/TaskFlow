@@ -137,7 +137,6 @@ export default function MessagesPage() {
                 isLoading={isLoadingConvs}
                 onSelect={setActiveConvId}
                 onAddClick={() => setIsModalOpen(true)}
-                colors={colors}
             />
 
             <ChatWindow 

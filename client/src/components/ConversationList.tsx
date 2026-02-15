@@ -8,12 +8,6 @@ interface ConversationListProps {
     isLoading: boolean;
     onSelect: (id: number) => void;
     onAddClick: () => void;
-    colors: {
-        sidebarBorder: string;
-        sidebarBg: string;
-        sidebarText: string;
-        sidebarActiveBg: string;
-    };
 }
 
 export const ConversationList: React.FC<ConversationListProps> = ({
@@ -22,7 +16,6 @@ export const ConversationList: React.FC<ConversationListProps> = ({
     isLoading,
     onSelect,
     onAddClick,
-    colors,
 }) => {
     const [searchTerm, setSearchTerm] = useState("");
 
