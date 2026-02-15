@@ -43,8 +43,9 @@ export type RegisterResponse = {
 export type UpdateUserRequest = {
     firstName?: string;
     lastName?: string;
-    imageUrl?: string;
     phoneNumber?: string;
+    imageUrl?: string | null;
+    imageFile?: File;
 };
 
 export type UserProfile = {
@@ -95,9 +96,22 @@ export const authService = {
         token: string,
         data: UpdateUserRequest,
     ): Promise<UserProfile> => {
-        const response = await apiClient.patch<UserProfile>(`/users/${userId}`, data, {
+        const formData = new FormData();
+
+        if (data.firstName) formData.append("firstName", data.firstName);
+        if (data.lastName) formData.append("lastName", data.lastName);
+        if (data.phoneNumber) formData.append("phoneNumber", data.phoneNumber);
+
+        if (data.imageFile) {
+            formData.append("image", data.imageFile);
+        } else if (data.imageUrl === "" || data.imageUrl === null) {
+            formData.append("imageUrl", ""); 
+        }
+
+        const response = await apiClient.patch(`/users/${userId}`, formData, {
             headers: {
                 Authorization: token,
+                "Content-Type": "multipart/form-data",
             },
         });
         return response.data;

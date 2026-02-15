@@ -71,6 +71,7 @@ export class NotificationService {
     }
 
     async getNotifications(userId: number, days?: number): Promise<Notification[]> {
+        await this.notificationRepo.deleteOlderThan(14);
         return this.notificationRepo.getByUserId(userId, days);
     }
 
@@ -122,6 +123,14 @@ export class NotificationService {
                 n.relatedEntityType === target.relatedEntityType &&
                 n.relatedEntityId === target.relatedEntityId,
         );
+    }
+
+    async deleteNotification(notificationId: number, userId: number): Promise<void> {
+        await this.notificationRepo.deleteByIdForUser(notificationId, userId);
+    }
+
+    async deleteAllNotifications(userId: number): Promise<void> {
+        await this.notificationRepo.deleteAllForUser(userId);
     }
 
     private mapTypeToPreferenceField(type: NotificationType): keyof UserNotificationPreference {

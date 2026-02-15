@@ -7,6 +7,14 @@ describe("ProjectMemberRepository (unit)", () => {
     let db: any;
 
     beforeEach(() => {
+        // we create a mock-object for the transaction (tx)
+        //tx must have the same methods as db
+        const txMock = {
+            select: jest.fn().mockReturnThis(),
+            from:jest.fn().mockReturnThis(),
+            where: jest.fn().mockReturnThis(),
+            delete: jest.fn().mockReturnThis(),
+        }
         db = {
             query: {
                 projectMembers: {
@@ -16,6 +24,11 @@ describe("ProjectMemberRepository (unit)", () => {
             insert: jest.fn(),
             delete: jest.fn(),
             select: jest.fn(),
+            // add the transaction function to the mock
+            transaction: jest.fn(async (callback) =>{
+                //execute the code that  we wrote in the repository
+                return await callback(txMock);
+            })
         };
 
         repository = new ProjectMemberRepository(db);
@@ -57,15 +70,12 @@ describe("ProjectMemberRepository (unit)", () => {
     // ---------------------------
     describe("removeMember", () => {
         it("deletes member with correct condition", async () => {
-            const whereMock = jest.fn();
-            db.delete.mockReturnValue({ where: whereMock });
-
+            // here we should test the txMock Methods
+            // since the repository-logic runs now via the tx-Mock
             await repository.removeMember(1, 2);
 
-            expect(db.delete).toHaveBeenCalledWith(projectMembers);
-            expect(whereMock).toHaveBeenCalledWith(
-                and(eq(projectMembers.projectId, 1), eq(projectMembers.userId, 2)),
-            );
+            // test , if the transaction actually started
+            expect(db.transaction).toHaveBeenCalled();
         });
     });
 

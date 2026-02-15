@@ -1,6 +1,6 @@
 import { Router } from "express";
 
-import { uploadMiddleware } from "../config/multer.config";
+import { uploadMiddleware, uploadAvatar } from "../config/multer.config";
 
 import { CreateProjectController } from "../controller/project.controller";
 import { AuthController } from "../controller/auth.controller";
@@ -55,14 +55,27 @@ export function createRoutes(
     );
 
     // Auth (public)
-    router.post("/auth/register", (req, res) => authController.register(req, res));
+    router.post("/auth/register", (req, res) => 
+        authController.register(req, res)
+    );
 
-    router.post("/auth/login", (req, res) => authController.login(req, res));
+    router.post("/auth/login", (req, res) => 
+        authController.login(req, res)
+    );
 
     // User (protected)
-    router.get("/users", verifyAccess, (req, res) => userController.getAllUsers(req, res));
-    router.get("/users/:id", verifyAccess, (req, res) => userController.getUser(req, res));
-    router.patch("/users/:id", verifyAccess, (req, res) => userController.updateUser(req, res));
+    router.get("/users", verifyAccess, (req, res) =>
+        userController.getAllUsers(req, res)
+    );
+
+    router.get("/users/:id", verifyAccess, (req, res) => 
+        userController.getUser(req, res)
+    );
+
+    router.patch("/users/:id", verifyAccess, uploadAvatar.single("image"), (req, res) => 
+        userController.updateUser(req, res)
+    );
+
     router.patch("/users/:id/password", verifyAccess, (req, res) =>
         userController.changePassword(req, res),
     );
@@ -169,6 +182,12 @@ export function createRoutes(
     router.patch("/notifications/read-all", verifyAccess, (req, res) =>
         notificationController.markAllAsRead(req, res),
     );
+    router.delete("/notifications/:id", verifyAccess, (req, res) =>
+        notificationController.deleteNotification(req, res),
+    );
+    router.delete("/notifications", verifyAccess, (req, res) =>
+        notificationController.deleteAllNotifications(req, res),
+    );
 
     // Notification preferences
     router.get("/user-notification-preferences", verifyAccess, (req, res) =>
@@ -204,6 +223,12 @@ export function createRoutes(
     // 2. Messages
     router.get("/conversations/:conversationId/messages", verifyAccess, (req, res) => 
         messageController.getMessages(req, res)
+    );
+    router.get("/messages/unread-count", verifyAccess, (req, res) =>
+        messageController.getUnreadCount(req, res),
+    );
+    router.patch("/conversations/:conversationId/read", verifyAccess, (req, res) =>
+        messageController.markConversationRead(req, res),
     );
     router.post("/messages", verifyAccess, (req, res) => 
         messageController.createMessage(req, res)

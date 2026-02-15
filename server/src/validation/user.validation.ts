@@ -10,7 +10,7 @@ export const registerSchema = z.object({
     lastName: z.string().min(1, "Last name is required"),
     email: z.email("Invalid email address"),
     password: z.string().min(8, "Password must be at least 8 characters"),
-    imageUrl: z.url("Invalid image URL").optional(),
+    imageUrl: z.string().optional(),
     phoneNumber: z.string().optional(),
 });
 

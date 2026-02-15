@@ -1,6 +1,8 @@
-import { and, eq } from "drizzle-orm";
+import { and, eq , sql} from "drizzle-orm";
 import { projectMembers } from "../schema/projectMembers.schema";
 import { users } from "../schema/users.schema";
+import { tasks } from "../schema/tasks.schema";
+import { taskAssignments} from "../schema/taskAssignments.schema";
 import { Database } from "../db";
 
 export class ProjectMemberRepository {
@@ -20,9 +22,33 @@ export class ProjectMemberRepository {
 
     // User entfernen
     async removeMember(projectId: number, userId: number) {
-        return this.db
-            .delete(projectMembers)
-            .where(and(eq(projectMembers.projectId, projectId), eq(projectMembers.userId, userId)));
+        return this.db.transaction(async (tx) => {
+            // 1. Alle Task-Zuweisungen dieses Users innerhalb dieses Projekts finden
+            const projectTaskIds = tx
+                .select({ id: tasks.id })
+                .from(tasks)
+                .where(eq(tasks.projectId, projectId));
+
+            // 2. Diese Zuweisungen löschen
+            await tx
+                .delete(taskAssignments)
+                .where(
+                    and(
+                        eq(taskAssignments.userId, userId),
+                        sql`${taskAssignments.taskId} IN ${projectTaskIds}`
+                    )
+                );
+
+            // 3. Den User aus dem Projekt-Mitglieder-Verzeichnis löschen
+            await tx
+                .delete(projectMembers)
+                .where(
+                    and(
+                        eq(projectMembers.projectId, projectId),
+                        eq(projectMembers.userId, userId)
+                    )
+                );
+        });
     }
 
     // Prüfen ob User Mitglied ist

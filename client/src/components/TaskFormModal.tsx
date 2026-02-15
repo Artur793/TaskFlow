@@ -1,6 +1,7 @@
 // src/components/TaskFormModal.tsx
 import React, { useState, useEffect } from "react";
 import { useColor } from "../providers/useColor";
+import type { User } from "../providers/AuthProvider";
 
 export interface TaskFormData {
     title: string;
@@ -9,6 +10,7 @@ export interface TaskFormData {
     priority: "low" | "medium" | "high";
     startDate: string;
     dueDate: string;
+    assigneeId: number | null;
 }
 
 interface TaskFormModalProps {
@@ -17,6 +19,8 @@ interface TaskFormModalProps {
     onSubmit: (data: TaskFormData) => Promise<void>;
     projectStartDate: string;
     projectDueDate: string;
+    users: User[];
+    initialAssigneeId?: number;
 }
 
 export default function TaskFormModal({
@@ -25,6 +29,8 @@ export default function TaskFormModal({
     onSubmit,
     projectStartDate,
     projectDueDate,
+    users,
+    initialAssigneeId,
 }: TaskFormModalProps) {
     const [title, setTitle] = useState("");
     const [description, setDescription] = useState("");
@@ -32,6 +38,7 @@ export default function TaskFormModal({
     const [priority, setPriority] = useState<"low" | "medium" | "high">("medium");
     const [startDate, setStartDate] = useState("");
     const [dueDate, setDueDate] = useState("");
+    const [assigneeId, setAssigneeId] = useState<number | null>(initialAssigneeId ?? null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const colors = useColor();
@@ -45,8 +52,9 @@ export default function TaskFormModal({
             setStartDate("");
             setDueDate("");
             setErrorMessage(null);
+            setAssigneeId(initialAssigneeId ?? null);
         }
-    }, [isOpen]);
+    }, [isOpen, initialAssigneeId]);
 
     if (!isOpen) return null;
 
@@ -82,6 +90,7 @@ export default function TaskFormModal({
                 priority,
                 startDate,
                 dueDate,
+                assigneeId: assigneeId ?? null,
             });
             onClose();
         } catch (error) {
@@ -173,6 +182,27 @@ export default function TaskFormModal({
                                 <option value="high">Hoch</option>
                             </select>
                         </div>
+                    </div>
+
+                    {/* Verantwortliche Person */}
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Verantwortliche Person
+                        </label>
+                        <select
+                            value={assigneeId ?? ""}
+                            onChange={(e) =>
+                                setAssigneeId(e.target.value ? Number(e.target.value) : null)
+                            }
+                            className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
+                        >
+                            <option value="">Keine Zuordnung</option>
+                            {users.map((u) => (
+                                <option key={u.id} value={u.id}>
+                                    {u.firstName} {u.lastName}
+                                </option>
+                            ))}
+                        </select>
                     </div>
 
                     {/* Daten */}

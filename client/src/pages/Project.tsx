@@ -1,5 +1,5 @@
 // src/pages/Project.tsx
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import { Users, Calendar, CheckSquare } from "lucide-react";
 
@@ -14,6 +14,7 @@ import ProjectFiles from "../components/ProjectFiles";
 import { getProjectById, type Project } from "../api/projects.api";
 import { createTask } from "../api/tasks.api";
 import { getProjectMembers, type ProjectMember } from "../api/projectMembers.api";
+import { assignUserToTask } from "../api/taskAssignments.api";
 
 export default function ProjectPage() {
     const { id } = useParams<{ id: string }>();
@@ -22,6 +23,13 @@ export default function ProjectPage() {
 
     const [project, setProject] = useState<Project | null>(null);
     const [members, setMembers] = useState<ProjectMember[]>([]);
+    const usersForTasks = members.map((m) => ({
+        id: m.userId,
+        firstName: m.firstName ?? "",
+        lastName: m.lastName ?? "",
+        email: m.email,
+        imageUrl: m.imageUrl ?? undefined,
+    }));
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
 
@@ -32,28 +40,28 @@ export default function ProjectPage() {
     // -----------------------------
     // Load Data
     // -----------------------------
-    const loadData = useCallback(async () => {
-        if (!id) return;
-        try {
-            // Dateien laden hier entfernt, macht jetzt ProjectFiles selbst
-            const [projectData, membersData] = await Promise.all([
-                getProjectById(projectId),
-                getProjectMembers(projectId),
-            ]);
-
-            setProject(projectData);
-            setMembers(membersData);
-        } catch (err) {
-            console.error(err);
-            setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
-        } finally {
-            setIsLoading(false);
-        }
-    }, [id, projectId]);
-
     useEffect(() => {
-        loadData();
-    }, [loadData]);
+        if (!id) return;
+
+        const load = async () => {
+            try {
+                const [projectData, membersData] = await Promise.all([
+                    getProjectById(projectId),
+                    getProjectMembers(projectId),
+                ]);
+
+                setProject(projectData);
+                setMembers(membersData);
+            } catch (err) {
+                console.error(err);
+                setError(err instanceof Error ? err.message : "Daten konnten nicht geladen werden");
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        void load();
+    }, [id, projectId]);
 
     const handleMemberChanged = async () => {
         if (!id) return;
@@ -64,7 +72,17 @@ export default function ProjectPage() {
     const handleCreateTask = async (formData: TaskFormData) => {
         if (!project) return;
         try {
-            const newTask = await createTask({ ...formData, projectId: project.id });
+            const { assigneeId, ...rest } = formData;
+
+            // 1) Task erstellen
+            const newTask = await createTask({ ...rest, projectId: project.id });
+
+            // 2) Falls Verantwortliche Person gewählt wurde, direkt zuweisen
+            if (assigneeId != null) {
+                await assignUserToTask(newTask.id, assigneeId);
+            }
+
+            // 3) Task in lokalen State aufnehmen
             setProject((prev) =>
                 prev ? { ...prev, tasks: [...(prev.tasks ?? []), newTask] } : prev,
             );
@@ -74,6 +92,7 @@ export default function ProjectPage() {
             alert("Aufgabe konnte nicht erstellt werden.");
         }
     };
+
 
     const handleTaskStatusChange = (
         taskId: number,
@@ -196,6 +215,8 @@ export default function ProjectPage() {
                 onSubmit={handleCreateTask}
                 projectStartDate={project.startDate}
                 projectDueDate={project.dueDate}
+                users={usersForTasks}
+                initialAssigneeId={user?.id}
             />
 
             <AddMemberModal

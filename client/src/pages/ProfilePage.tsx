@@ -40,7 +40,9 @@ export default function ProfilePage() {
     const [lastName, setLastName] = useState(user?.lastName ?? "");
     const [email] = useState(user?.email ?? "");
     const [phoneNumber, setPhoneNumber] = useState(user?.phoneNumber ?? "");
+    
     const [imageUrl, setImageUrl] = useState(user?.imageUrl ?? "");
+    const [imageFile, setImageFile] = useState<File | null>(null);
 
     const [newPassword, setNewPassword] = useState("");
     const [confirmNewPassword, setConfirmNewPassword] = useState("");
@@ -60,16 +62,24 @@ export default function ProfilePage() {
     }, [user]);
 
     if (!user || !accessToken) {
-        return null; // ProtectedRoute should prevent this
+        return null; 
     }
 
     const handlePasswordChange = (value: string) => {
         setNewPassword(value);
         const strength = getPasswordStrength(value, colors.error, colors.warning, colors.success);
         setPasswordStrength(strength);
-        // if user clears the first field, also clear confirm field
         if (!value) {
             setConfirmNewPassword("");
+        }
+    };
+
+    const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        if (e.target.files && e.target.files[0]) {
+            const file = e.target.files[0];
+            setImageFile(file);
+            // Erstelle eine temporäre URL für die Vorschau
+            setImageUrl(URL.createObjectURL(file)); 
         }
     };
 
@@ -79,6 +89,7 @@ export default function ProfilePage() {
         setLastName(user.lastName);
         setPhoneNumber(user.phoneNumber ?? "");
         setImageUrl(user.imageUrl ?? "");
+        setImageFile(null);
         setNewPassword("");
         setConfirmNewPassword("");
         setPasswordStrength(null);
@@ -88,6 +99,7 @@ export default function ProfilePage() {
 
     const handleSave = async (e: React.FormEvent) => {
         e.preventDefault();
+
         setIsSaving(true);
         setSuccessMessage(null);
         setErrorMessage(null);
@@ -103,7 +115,8 @@ export default function ProfilePage() {
                 firstName,
                 lastName,
                 phoneNumber: phoneNumber || undefined,
-                imageUrl: imageUrl || undefined,
+                imageUrl: imageUrl || undefined, 
+                imageFile: imageFile || undefined,
             });
 
             if (newPassword) {
@@ -113,6 +126,7 @@ export default function ProfilePage() {
             actions.updateUserInContext(updated);
 
             setSuccessMessage("Änderungen wurden erfolgreich gespeichert.");
+            setImageFile(null);
             setNewPassword("");
             setConfirmNewPassword("");
             setPasswordStrength(null);
@@ -150,7 +164,7 @@ export default function ProfilePage() {
             )}
 
             <form onSubmit={handleSave} className="space-y-6">
-                {/* Avatar + Bild-URL bearbeiten */}
+                {/* Avatar + Datei Upload */}
                 <div className="flex items-center gap-4">
                     <div className="relative">
                         {imageUrl ? (
@@ -166,23 +180,34 @@ export default function ProfilePage() {
                         )}
                     </div>
                     <div className="flex-1">
-                        <label
-                            htmlFor="imageUrl"
-                            className="block text-sm font-medium text-gray-700"
-                        >
-                            Profilbild-URL
-                        </label>
                         <input
-                            id="imageUrl"
-                            type="url"
-                            value={imageUrl}
-                            onChange={(e) => setImageUrl(e.target.value)}
-                            className="mt-1 block w-full rounded-md border-gray-300 px-2 py-1 shadow-sm"
-                            placeholder="https://..."
+                            id="imageFile"
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileChange}
+                            className="hidden" 
                         />
-                        <p className="mt-1 text-xs text-gray-500">
-                            Füge hier die URL zu deinem Profilbild ein.
-                        </p>
+
+                        <div className="flex flex-col gap-2">
+                            <span className="block text-sm font-medium text-gray-700">
+                                Profilbild
+                            </span>
+                            
+                            <div className="flex items-center gap-3">
+                                <label
+                                    htmlFor="imageFile"
+                                    className="cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 active:bg-gray-100"
+                                >
+                                    Datei auswählen
+                                </label>
+
+                                {imageFile && (
+                                    <span className="text-sm text-gray-500 max-w-50 truncate">
+                                        {imageFile.name}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -299,7 +324,7 @@ export default function ProfilePage() {
                     <button
                         type="button"
                         onClick={handleDiscard}
-                        className="rounded-md border px-4 py-2 text-sm font-medium"
+                        className="rounded-md border px-4 py-2 text-sm font-medium cursor-pointer"
                         style={{
                             borderColor: colors.border,
                             color: colors.contentText,
@@ -313,7 +338,7 @@ export default function ProfilePage() {
                     <button
                         type="submit"
                         disabled={isSaving}
-                        className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-70"
+                        className="rounded-md px-4 py-2 text-sm font-medium text-white disabled:opacity-70 cursor-pointer"
                         style={{ backgroundColor: colors.primary }}
                         onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.9")}
                         onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
