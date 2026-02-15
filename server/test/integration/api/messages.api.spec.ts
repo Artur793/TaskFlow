@@ -9,6 +9,12 @@ import { users } from "../../../src/database/schema/users.schema";
 import { conversations } from "../../../src/database/schema/conversations.schema";
 import { messages } from "../../../src/database/schema/messages.schema";
 import { conversationParticipants } from "../../../src/database/schema/conversationParticipants.schema";
+import { projects } from "../../../src/database/schema/projects.schema";
+import { projectMembers } from "../../../src/database/schema/projectMembers.schema";
+import { tasks } from "../../../src/database/schema/tasks.schema";
+import { taskAssignments } from "../../../src/database/schema/taskAssignments.schema";
+import { comments } from "../../../src/database/schema/comments.schema";
+import { notifications } from "../../../src/database/schema/notifications.schema";
 import { Database } from "../../../src/database/db";
 import { UserRepository } from "../../../src/database/repository/user.repository";
 import { MessageRepository } from "../../../src/database/repository/message.repository";
@@ -155,8 +161,13 @@ describe("Messages API (Integration)", () => {
 
     beforeEach(async () => {
         // Clean database in reverse order of dependencies
-        // conversations.onDelete:cascade deletes messages and conversationParticipants
         await db.delete(conversations);
+        await db.delete(notifications);
+        await db.delete(comments);
+        await db.delete(taskAssignments);
+        await db.delete(tasks);
+        await db.delete(projectMembers);
+        await db.delete(projects);
         await db.delete(users);
 
         // Register first test user
@@ -530,6 +541,90 @@ describe("Messages API (Integration)", () => {
             expect(messagesResponse.body[0].content).toBe("Hi User 2!");
             expect(messagesResponse.body[1].content).toBe("Hi User 1! How are you?");
             expect(messagesResponse.body[2].content).toBe("I'm doing great, thanks!");
+        });
+    });
+
+    describe("GET /messages/unread-count", () => {
+        it("should return unread count for user", async () => {
+            const response = await request(app)
+                .get("/messages/unread-count")
+                .set("Authorization", `Bearer ${authToken1}`);
+            expect(response.status).toBe(200);
+            expect(response.body.unreadCount).toBeDefined();
+            expect(response.body.unreadCount >= 0).toBe(true);
+        });
+
+        it("should return 401 when user is not authenticated", async () => {
+            const response = await request(app)
+                .get("/messages/unread-count");
+            expect(response.status).toBe(401);
+        });
+    });
+
+    describe("PATCH /conversations/:conversationId/read - Mark Conversation as Read", () => {
+        it("should mark conversation as read", async () => {
+            const response = await request(app)
+                .patch(`/conversations/${conversationId}/read`)
+                .set("Authorization", `Bearer ${authToken1}`);
+            expect(response.status).toBe(204);
+        });
+
+        it("should return 401 when user is not authenticated", async () => {
+            const response = await request(app)
+                .patch(`/conversations/${conversationId}/read`);
+            expect(response.status).toBe(401);
+        });
+
+        it("should return 400 when conversation ID is invalid", async () => {
+            const response = await request(app)
+                .patch(`/conversations/invalid/read`)
+                .set("Authorization", `Bearer ${authToken1}`);
+            expect(response.status).toBe(400);
+        });
+
+        it("should return 403 when user is not a conversation participant", async () => {
+            // Register another user not in the conversation
+            const anotherUserResponse = await request(app)
+                .post("/auth/register")
+                .send({
+                    email: "unrelated@example.com",
+                    password: "SecurePass123!",
+                    firstName: "Unrelated",
+                    lastName: "User",
+                    telefonnummer: "1234567890",
+                });
+
+            const anotherLoginResponse = await request(app)
+                .post("/auth/login")
+                .send({
+                    email: "unrelated@example.com",
+                    password: "SecurePass123!",
+                });
+
+            const anotherUserToken = anotherLoginResponse.body.accessToken;
+
+            const response = await request(app)
+                .patch(`/conversations/${conversationId}/read`)
+                .set("Authorization", `Bearer ${anotherUserToken}`);
+            expect(response.status).toBe(403);
+        });
+
+        it("should mark conversation as read successfully", async () => {
+            // Send a message first
+            await request(app)
+                .post("/messages")
+                .set("Authorization", `Bearer ${authToken1}`)
+                .send({
+                    conversationId: conversationId,
+                    content: "Test message for read status",
+                });
+
+            // Mark as read
+            const response = await request(app)
+                .patch(`/conversations/${conversationId}/read`)
+                .set("Authorization", `Bearer ${authToken1}`);
+            
+            expect(response.status).toBe(204);
         });
     });
 });
