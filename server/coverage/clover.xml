@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1771177821824" clover="3.2.0">
-  <project timestamp="1771177821824" name="All files">
-    <metrics statements="1465" coveredstatements="1243" conditionals="426" coveredconditionals="317" methods="322" coveredmethods="274" elements="2213" coveredelements="1834" complexity="0" loc="1465" ncloc="1465" packages="12" files="56" classes="56"/>
+<coverage generated="1771181169695" clover="3.2.0">
+  <project timestamp="1771181169695" name="All files">
+    <metrics statements="1465" coveredstatements="1250" conditionals="426" coveredconditionals="319" methods="322" coveredmethods="279" elements="2213" coveredelements="1848" complexity="0" loc="1465" ncloc="1465" packages="12" files="56" classes="56"/>
     <package name="src">
       <metrics statements="125" coveredstatements="80" conditionals="6" coveredconditionals="0" methods="21" coveredmethods="6"/>
       <file name="app.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\app.ts">
@@ -1353,23 +1353,23 @@
       </file>
     </package>
     <package name="src.listeners">
-      <metrics statements="14" coveredstatements="7" conditionals="2" coveredconditionals="0" methods="6" coveredmethods="1"/>
+      <metrics statements="14" coveredstatements="14" conditionals="2" coveredconditionals="2" methods="6" coveredmethods="6"/>
       <file name="notificationListeners.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\listeners\notificationListeners.ts">
-        <metrics statements="14" coveredstatements="7" conditionals="2" coveredconditionals="0" methods="6" coveredmethods="1"/>
-        <line num="1" count="12" type="stmt"/>
-        <line num="4" count="12" type="stmt"/>
-        <line num="6" count="1" type="stmt"/>
-        <line num="7" count="0" type="stmt"/>
-        <line num="18" count="1" type="stmt"/>
-        <line num="19" count="0" type="stmt"/>
-        <line num="30" count="1" type="stmt"/>
-        <line num="31" count="0" type="stmt"/>
-        <line num="42" count="1" type="stmt"/>
-        <line num="43" count="0" type="stmt"/>
-        <line num="54" count="1" type="stmt"/>
-        <line num="55" count="0" type="stmt"/>
-        <line num="56" count="0" type="cond" truecount="0" falsecount="2"/>
-        <line num="58" count="0" type="stmt"/>
+        <metrics statements="14" coveredstatements="14" conditionals="2" coveredconditionals="2" methods="6" coveredmethods="6"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="4" count="13" type="stmt"/>
+        <line num="6" count="14" type="stmt"/>
+        <line num="7" count="2" type="stmt"/>
+        <line num="18" count="14" type="stmt"/>
+        <line num="19" count="2" type="stmt"/>
+        <line num="30" count="14" type="stmt"/>
+        <line num="31" count="2" type="stmt"/>
+        <line num="42" count="14" type="stmt"/>
+        <line num="43" count="2" type="stmt"/>
+        <line num="54" count="14" type="stmt"/>
+        <line num="55" count="5" type="stmt"/>
+        <line num="56" count="9" type="cond" truecount="2" falsecount="0"/>
+        <line num="58" count="6" type="stmt"/>
       </file>
     </package>
     <package name="src.middleware">
@@ -1580,9 +1580,9 @@
       <metrics statements="17" coveredstatements="16" conditionals="0" coveredconditionals="0" methods="7" coveredmethods="7"/>
       <file name="eventEmitter.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\utils\eventEmitter.ts">
         <metrics statements="4" coveredstatements="4" conditionals="0" coveredconditionals="0" methods="1" coveredmethods="1"/>
-        <line num="1" count="12" type="stmt"/>
-        <line num="3" count="12" type="stmt"/>
-        <line num="46" count="12" type="stmt"/>
+        <line num="1" count="13" type="stmt"/>
+        <line num="3" count="13" type="stmt"/>
+        <line num="46" count="13" type="stmt"/>
         <line num="47" count="25" type="stmt"/>
       </file>
       <file name="jwt.ts" path="C:\Users\dauphong123\Desktop\app\fwe-ws-25-26-50-50\server\src\utils\jwt.ts">
