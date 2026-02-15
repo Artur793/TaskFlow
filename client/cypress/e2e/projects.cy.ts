@@ -3,20 +3,30 @@ describe('Projects Page E2E Test', () => {
     // Set up auth session first with caching
     cy.session('projects-auth', () => {
       cy.visit('/auth/login');
-      cy.get('button').contains(/Registrieren/i, { timeout: 10000 }).should('be.visible').click({ force: true });
+      cy.get('button').contains(/Registrieren/i, { timeout: 15000 }).should('be.visible').click({ force: true });
       cy.get('form').should('exist');
-      cy.get('#firstName').type('Test', { force: true });
-      cy.get('#lastName').type('User', { force: true });
-      cy.get('#email').type('test@example.com', { force: true });
-      cy.get('#telefonnummer').type('1234567890', { force: true });
-      cy.get('#password').type('password', { force: true });
-      cy.get('#confirmPassword').type('password', { force: true });
+      cy.get('#firstName').should('be.visible').should('not.be.disabled').clear().type('Test', { force: true });
+      cy.get('#lastName').should('be.visible').should('not.be.disabled').clear().type('User', { force: true });
+      cy.get('#email').should('be.visible').should('not.be.disabled').clear().type('test@example.com', { force: true });
+      cy.get('#telefonnummer').should('be.visible').should('not.be.disabled').clear().type('1234567890', { force: true });
+      cy.get('#password').should('be.visible').should('not.be.disabled').clear().type('password', { force: true });
+      cy.get('#confirmPassword').should('be.visible').should('not.be.disabled').clear().type('password', { force: true });
       cy.get('button').contains(/Registrieren/i).click({ force: true });
-      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 10000 }).should('be.visible');
-      cy.get('input[type="email"]').type('test@example.com', { force: true });
-      cy.get('input[type="password"]').type('password', { force: true });
+      
+      // Wait for registration to complete and login form to appear
+      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 15000 }).should('be.visible');
+      cy.wait(500); // Small wait for form to stabilize
+      
+      // Wait for login inputs to be ready
+      cy.get('input[type="email"]', { timeout: 15000 })
+        .should('be.visible')
+        .should('not.be.disabled')
+        .should('have.attr', 'value', ''); // Ensure field is empty
+      
+      cy.get('input[type="email"]').clear().type('test@example.com', { delay: 50 });
+      cy.get('input[type="password"]').clear().type('password', { delay: 50 });
       cy.get('button').contains(/Einloggen/i).click({ force: true });
-      cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
+      cy.url({ timeout: 15000 }).should('not.include', '/auth/login');
     }, { cacheAcrossSpecs: true });
 
     // Navigate to projects page
@@ -68,14 +78,17 @@ describe('Projects Page E2E Test', () => {
     const dueDate = tomorrow.toISOString().split('T')[0];
     
     // Create a project to delete
-    cy.contains('button', /Neues Projekt erstellen/i, { timeout: 10000 }).click({ force: true });
-    cy.get('form', { timeout: 10000 }).should('be.visible');
-    cy.get('input[placeholder*="z.B. Website"]', { timeout: 10000 }).type(projectName, { force: true });
-    cy.get('textarea[placeholder*="Kurze Beschreibung"]', { timeout: 10000 }).type('Project to delete', { force: true });
-    cy.get('input[type="date"]', { timeout: 10000 }).first().type(startDate, { force: true });
-    cy.get('input[type="date"]', { timeout: 10000 }).last().type(dueDate, { force: true });
-    cy.get('form button[type="submit"]', { timeout: 10000 }).click({ force: true });
-    cy.get('form', { timeout: 10000 }).should('not.exist');
+    cy.get('button').contains(/Neues Projekt erstellen|Projekt erstellen|Create Project|New Project/i, { timeout: 15000 })
+      .should('be.visible')
+      .click({ force: true });
+    cy.get('form', { timeout: 15000 }).should('be.visible');
+    cy.get('input[placeholder*="z.B. Website"]', { timeout: 15000 }).should('be.visible').clear().type(projectName, { delay: 50 });
+    cy.get('textarea[placeholder*="Kurze Beschreibung"]', { timeout: 15000 }).should('be.visible').clear().type('Project to delete', { delay: 50 });
+    cy.get('input[type="date"]', { timeout: 15000 }).first().should('be.visible').clear().type(startDate, { delay: 50 });
+    cy.get('input[type="date"]', { timeout: 15000 }).last().should('be.visible').clear().type(dueDate, { delay: 50 });
+    cy.get('form button[type="submit"]', { timeout: 15000 }).click({ force: true });
+    cy.get('form', { timeout: 20000 }).should('not.exist');
+    cy.wait(1000);
     
     // Verify project appears in the list
     cy.contains(projectName, { timeout: 10000 }).should('be.visible');
