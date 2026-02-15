@@ -283,7 +283,7 @@ Wenn alles funktioniert, bekommst du ein JSON mit einem Zeitstempel:
 }
 ```
 
-# 🧩 Datenmodell & ER-Diagramm
+# 🧩 Datenmodell & UML-Diagramm
 
 TaskFlow arbeitet mit einem umfassenden Datenmodell, das folgende Hauptbereiche abdeckt:
 
@@ -337,127 +337,10 @@ TaskFlow arbeitet mit einem umfassenden Datenmodell, das folgende Hauptbereiche 
 
 ---
 
-## 🎨 ER-Diagramm
+### 🎨 UML-Diagramm
 
-Das aktualisierte ER-Diagramm zeigt alle Entitäten und ihre Beziehungen:
-
-```
-┌─────────────────────┐
-│       users         │
-│ ─────────────────── │
-│ • id (PK)           │
-│ • first_name        │
-│ • last_name         │
-│ • email (unique)    │
-│ • password_hash     │
-│ • image_url         │
-│ • phone_number      │
-└─────────────────────┘
-     │    │    │    │
-     │    │    │    └─────────────────────┐
-     │    │    │                          │
-     │    │    └───────────┐              │
-     │    │                │              │
-     │    │                ▼              ▼
-     │    │    ┌─────────────────────────────────────┐
-     │    │    │  user_notification_preferences      │
-     │    │    │ ─────────────────────────────────   │
-     │    │    │ • id (PK)                           │
-     │    │    │ • user_id (FK, unique) ──┐          │
-     │    │    │ • notify_on_project_add   │         │
-     │    │    │ • notify_on_task_assign   │  (1:1)  │
-     │    │    │ • all_notifications_enabled│        │
-     │    │    └─────────────────────────────────────│     
-     │    │                                          │
-     │    │    ┌─────────────────────┐               │
-     │    │    │   notifications     │               │
-     │    │    │ ─────────────────── │               │
-     │    │    │ • id (PK)           │               │
-     │    └────┼─• user_id (FK)      │  (1:N)        │
-     │         │ • type              │               │
-     │         │ • title             │               │
-     │         │ • content           │               │
-     │         │ • is_read           │               │
-     │         └─────────────────────┘               │
-     │                                               │
-     │         ┌─────────────────────┐               │
-     │         │  project_members    │               │
-     │         │ ─────────────────── │               │
-     ├─────────┼─• project_id (PK,FK)│  (M:N)        │
-     │         ├─• user_id (PK,FK)   │               │
-     │         │ • joined_at         │               │
-     │         └─────────────────────┘               │
-     │                  │                            │
-     │                  │                            │
-     │         ┌─────────────────────┐               │
-     │         │      projects       │               │
-     │         │ ─────────────────── │               │
-     │         │ • id (PK)           │               │
-     │         │ • title             │               │
-     └─────────┼─• created_by_user_id│  (N:1)        │
-               │ • start_date        │               │
-               │ • due_date          │               │
-               │ • description       │               │
-               └─────────────────────┘               │
-                    │          │                     │
-                    │          │                     │
-                    │          └─────────────┐       │
-                    │                        │       │
-                    ▼                        ▼       ▼
-          ┌─────────────────────┐  ┌─────────────────────┐
-          │       tasks         │  │       files         │
-          │ ─────────────────── │  │ ─────────────────── │
-          │ • id (PK)           │  │ • id (PK)           │
-          │ • project_id (FK)   │  │ • file_name         │
-          │ • title             │  │ • file_path         │
-          │ • status            │  │ • file_size         │
-          │ • priority          │  │ • mime_type         │
-          │ • start_date        │  │ • project_id (FK)   │
-          │ • due_date          │  └─• uploaded_by_user_id (FK)
-          │ • position          │            
-          │ • description       │            
-          └─────────────────────┘            
-               │         │                   
-               │         │                   
-               │         │
-               │         └───────────────┐
-               │                         │
-               ▼                         ▼
-    ┌─────────────────────┐   ┌─────────────────────┐
-    │     comments        │   │  task_assignments   │
-    │ ─────────────────── │   │ ─────────────────── │
-    │ • id (PK)           │   │ • task_id (PK,FK) ──┤
-    │ • task_id (FK)      │   │ • user_id (PK,FK) ──┼──-┐
-    │ • author_user_id(FK)│   │ • assigned_at       │   │
-    │ • parent_comment_id │   └─────────────────────┘   │
-    │ • content           │            (M:N)            │
-    └──────────┬──────────┘                             │
-               │                                        │
-               │ (selbstreferenzierend)                 │
-               │                                        │
-               └────────┐                               │
-                        │                               │
-                        ▼                               │
-              ┌─────────────────────┐                   │
-              │  conversations      │                   │
-              │ ─────────────────── │                   │
-              │ • id (PK)           │                   │
-              └─────────────────────┘                   │
-                   │          │                         │
-                   │          │                         │
-                   │          └───────────────┐         │
-                   │                          │         │
-                   ▼                          ▼         ▼
-       ┌─────────────────────────┐   ┌────────────────────────┐
-       │ conversation_participants│  │      messages          │
-       │ ───────────────────────  │  │ ────────────────────── │
-       │ • id (PK)                │  │ • id (PK)              │
-       │ • conversation_id (FK)   │  │ • conversation_id (FK) │
-       │ • user_id (FK) ──────────┼──┼─• user_id (FK)         │
-       │ • created_at             │  │ • content              │
-       └──────────────────────────┘  │ • is_read              │
-                (M:N)                 └───────────────────────┘
-```
+Das vollständige UML-Diagramm des Datenmodells ist als PDF im Repository unter `docs/UML_Diagram.pdf` enthalten.
+Da können Sie die vollständige Struktur mit allen Entitäten, Attributen und Beziehungen grafisch sehen.
 
 ---
 
