@@ -22,7 +22,7 @@ describe('Login E2E Test', () => {
       cy.visit('/auth/login');
       cy.get('input[type="email"]', { timeout: 10000 }).type('test@example.com', { force: true });
       cy.get('input[type="password"]').type('password', { force: true });
-      cy.get('button').contains(/Anmelden|Sign In|Login|Einloggen/i, { timeout: 10000 }).click({ force: true });
+      cy.get('button').contains(/Einloggen|Anmelden|Sign In|Login/i, { timeout: 10000 }).click({ force: true });
       cy.url({ timeout: 10000 }).should('not.include', '/auth/login');
     }, { cacheAcrossSpecs: true });
     // Visit login page after session is established
@@ -41,7 +41,7 @@ describe('Login E2E Test', () => {
   });
 
   it('should display login submit button', () => {
-    cy.get('button').contains(/Anmelden|Sign In|Login|Einloggen/i, { timeout: 10000 }).should('be.visible');
+    cy.get('button').contains(/Einloggen|Anmelden|Sign In|Login/i, { timeout: 10000 }).should('be.visible');
   });
 
   it('should have register link to switch to register', () => {
@@ -63,7 +63,7 @@ describe('Login E2E Test', () => {
   it('should attempt login with valid credentials', () => {
     cy.get('input[type="email"]').type('test@example.com', { force: true });
     cy.get('input[type="password"]').type('password', { force: true });
-    cy.get('button').contains(/Anmelden|Sign In|Login|Einloggen/i).click({ force: true });
+    cy.get('button').contains(/Einloggen|Anmelden|Sign In|Login/i).click({ force: true });
     // Should either succeed (redirect away) or show error message
     cy.get('form, [class*="error"], [class*="alert"]', { timeout: 10000 }).should('exist');
   });
