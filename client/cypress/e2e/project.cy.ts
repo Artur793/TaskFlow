@@ -3,7 +3,6 @@ describe('Project Detail E2E Test', () => {
   let projectId: number | null = null;
 
   before(() => {
-    // Auth session with cacheAcrossSpecs to preserve throughout all tests
     cy.session('project-detail-auth', () => {
       cy.visit('/auth/login');
       cy.get('button').contains(/Registrieren/i, { timeout: 15000 }).should('be.visible').click({ force: true });
@@ -15,15 +14,8 @@ describe('Project Detail E2E Test', () => {
       cy.get('#password').clear().type('password', { force: true });
       cy.get('#confirmPassword').clear().type('password', { force: true });
       cy.get('button').contains(/Registrieren/i).click({ force: true });
-      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 15000 }).should('be.visible');
-      cy.wait(500); // Small wait for form to stabilize
-      
-      // Wait for inputs to be ready - ensure they're empty before typing
-      cy.get('input[type="email"]', { timeout: 15000 })
-        .should('be.visible')
-        .should('not.be.disabled')
-        .should('have.attr', 'value', '');
-      
+      cy.contains(/Anmeldung/i, { timeout: 15000 }).should('be.visible');
+      cy.get('input[type="email"]', { timeout: 15000 }).should('be.visible').should('not.be.disabled').should('have.attr', 'value', '');
       cy.get('input[type="email"]').clear().type('test@example.com', { delay: 50 });
       cy.get('input[type="password"]').clear().type('password', { delay: 50 });
       cy.get('button').contains(/Einloggen/i).click({ force: true });
@@ -31,20 +23,13 @@ describe('Project Detail E2E Test', () => {
     }, { 
       cacheAcrossSpecs: true,
       validate: () => {
-        // Check if still authenticated by visiting a protected page
         cy.visit('/projects');
         cy.url({ timeout: 15000 }).should('not.include', '/auth/login');
       }
     });
-    
-    // Create project and navigate
     cy.visit('/projects', { timeout: 15000 });
-    
-    // Wait for page to fully load and ensure we're not redirected
     cy.url({ timeout: 15000 }).should('include', '/projects');
     cy.get('body', { timeout: 15000 }).should('be.visible');
-    
-    // Wait for content to load
     cy.wait(1000);
     
     const projectName = `SessionProject${Date.now()}`;
@@ -54,42 +39,18 @@ describe('Project Detail E2E Test', () => {
     const startDate = today.toISOString().split('T')[0];
     const dueDate = tomorrow.toISOString().split('T')[0];
     
-    // Click create project button - try multiple possible text variations
-    cy.get('button').contains(/Neues Projekt erstellen|Projekt erstellen|Create Project|New Project/i, { timeout: 15000 })
-      .should('be.visible')
-      .click({ force: true });
-    
-    // Wait for modal to appear
+    cy.get('button').contains(/Neues Projekt erstellen/i, { timeout: 15000 }).should('be.visible').click({ force: true });
     cy.get('form', { timeout: 15000 }).should('be.visible');
-    
-    // Fill in project title
     cy.get('input[placeholder*="z.B. Website"]', { timeout: 15000 }).should('be.visible').clear().type(projectName, { delay: 50 });
-    
-    // Fill in description
     cy.get('textarea[placeholder*="Kurze Beschreibung"]', { timeout: 15000 }).should('be.visible').clear().type('Project for E2E tests', { delay: 50 });
-    
-    // Fill in start date
     cy.get('input[type="date"]', { timeout: 15000 }).first().should('be.visible').clear().type(startDate, { delay: 50 });
-    
-    // Fill in due date
     cy.get('input[type="date"]', { timeout: 15000 }).last().should('be.visible').clear().type(dueDate, { delay: 50 });
-    
-    // Submit form
     cy.get('form button[type="submit"]', { timeout: 15000 }).should('be.visible').click({ force: true });
-    
-    // Wait for modal to close
     cy.get('form', { timeout: 20000 }).should('not.exist');
-    
-    // Wait for page to update with new project
     cy.wait(1000);
-    
-    // Navigate to the created project
     cy.contains(projectName, { timeout: 15000 }).should('be.visible').click({ force: true });
-    
-    // Store the project URL for reuse in tests
     cy.url().then((url) => {
       projectUrl = url;
-      // Extract project ID from URL
       const match = url.match(/\/project\/(\d+)/);
       if (match) {
         projectId = parseInt(match[1]);

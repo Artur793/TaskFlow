@@ -93,7 +93,6 @@ export default function ProjectCalendarPage() {
     const colors = useColor();
     const { id } = useParams<{ id: string }>(); // Url parameter auslesen
     const projectId = Number(id); // string to number
-    const colors = useContext(ColorContext);
     const [showUnsuccessful, setShowUnsuccessful] = useState<boolean>(true); //standarmässig an
     // state für Projekt , ladetustand und Fehler
     const [project, setProject] = useState<Project | null>(null);
@@ -146,7 +145,7 @@ export default function ProjectCalendarPage() {
                 },
             };
         });
-    }, [project, showUnsuccessful]);
+    }, [project, showUnsuccessful, colors]);
 
     // lade oder fehlerzustände anzeigen
     if (loading) return <div className="p-8">Lade Kalendar ...</div>;

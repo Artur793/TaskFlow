@@ -11,57 +11,44 @@ describe('HomePage E2E Test', () => {
       cy.get('#password').should('be.visible').should('not.be.disabled').clear().type('password', { force: true });
       cy.get('#confirmPassword').should('be.visible').should('not.be.disabled').clear().type('password', { force: true });
       cy.get('button').contains(/Registrieren/i).click({ force: true });
-      
-      // Wait for registration to complete and login form to appear
-      cy.contains(/Anmeldung|Login|Sign In/i, { timeout: 15000 }).should('be.visible');
-      cy.wait(500); // Small wait for form to stabilize
-      
-      // Wait for login inputs to be ready
-      cy.get('input[type="email"]', { timeout: 15000 })
-        .should('be.visible')
-        .should('not.be.disabled')
-        .should('have.attr', 'value', ''); // Ensure field is empty
-      
+      cy.contains(/Anmeldung/i, { timeout: 15000 }).should('be.visible');
+      cy.wait(500);
+      cy.get('input[type="email"]', { timeout: 15000 }).should('be.visible').should('not.be.disabled').should('have.attr', 'value', '');
       cy.get('input[type="email"]').clear().type('test@example.com', { delay: 50 });
       cy.get('input[type="password"]').clear().type('password', { delay: 50 });
       cy.get('button').contains(/Einloggen/i).click({ force: true });
-      
-      // Wait for successful login
       cy.url({ timeout: 15000 }).should('not.include', '/auth/login');
     }, { cacheAcrossSpecs: true });
     cy.visit('/');
   });
 
-  it('should load the homepage and display welcome message', () => {
-    // Check for welcome heading in German or English
-    cy.contains(/Willkommen|Welcome/i).should('be.visible');
+  it('should load homepage', () => {
+    cy.contains(/Willkommen/i).should('be.visible');
   });
 
-  it('should display dashboard metrics', () => {
-    // Check that dashboard has metric cards
+  it('should display metric cards', () => {
     cy.get('[data-discover="true"]').should('have.length.greaterThan', 0);
   });
 
-  it('should have navigation links to main sections', () => {
-    // Check for links to key pages
-    cy.contains('a', /Tasks|Aufgaben/i).should('be.visible');
-    cy.contains('a', /Projects|Projekte/i).should('be.visible');
+  it('should display navigation links', () => {
+    cy.contains('a', /Aufgaben/i).should('be.visible');
+    cy.contains('a', /Projekte/i).should('be.visible');
     cy.contains('a', /Team/i).should('be.visible');
   });
 
-  it('should navigate to Projects page when clicking project link', () => {
-    cy.contains('a', /Projects|Projekte/i).click();
+  it('should navigate to Projects page', () => {
+    cy.contains('a', /Projekte/i).click();
     cy.url().should('include', '/projects');
-    cy.contains(/Projects|Projekte/i).should('be.visible');
+    cy.contains(/Projekte/i).should('be.visible');
   });
 
-  it('should navigate to Tasks page when clicking tasks link', () => {
-    cy.contains('a', /Tasks|Aufgaben/i).click();
+  it('should navigate to Tasks page', () => {
+    cy.contains('a', /Aufgaben/i).click();
     cy.url().should('include', '/tasks');
-    cy.contains(/Tasks|Aufgaben/i).should('be.visible');
+    cy.contains(/Aufgaben/i).should('be.visible');
   });
 
-  it('should navigate to Team page when clicking team link', () => {
+  it('should navigate to Team page', () => {
     cy.contains('a', /Team/i).click();
     cy.url().should('include', '/team');
     cy.contains(/Team/i).should('be.visible');

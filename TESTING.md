@@ -17,7 +17,8 @@ please start Docker before
 chmod +x scripts/run-tests
 ```
 
-## NPM Commands (run from `server/` directory)
+
+## NPM Commands (run from `server/` directory, run setup-test-db before)
 
 ```bash
 npm run test:integration          # Run integration tests
@@ -537,181 +538,142 @@ docker volume rm fwe-ws-25-26-50-50_pgdata_test
 ## Key Test Features
 
 ### API Integration Tests
-- **Authentication**: Custom middleware for test environment (bypasses dependency injection)
-- **Database Cleanup**: Proper foreign key order (taskAssignments → comments → tasks → projectMembers → projects → users)
-- **Error Handling**: Tests for validation errors, authentication failures, and edge cases
-- **TypeScript**: Type-safe request/response handling with Express type extensions
+- Custom test middleware for auth
+- Database cleanup with proper foreign key order
+- TypeScript type-safe handling
+- Validation, auth, and error case tests
 
 ### Test Database
-- Isolated PostgreSQL instance on port 5434
-- Separate from development database (port 5433)
-- Clean state before each test
-- Docker-managed for consistency
+- Port: 5434 (separate from dev: 5433)
+- Isolated instance per test run
+- Docker-managed
 
 ### Running Individual Tests
 ```bash
-# Run specific test file
 npm test -- auth.api.spec.ts
-
-# Run specific test suite
 npm test -- --testNamePattern="Auth API"
-
-# Run specific test case
-npm test -- --testNamePattern="should register a new user successfully"
+npm test -- --testNamePattern="should register new user"
 ```
 
 ## E2E Testing (Frontend)
 
-### E2E Test Framework
-- **Framework**: Cypress
-- **Configuration**: `client/cypress.config.ts`
-- **Tests Location**: `client/cypress/e2e/`
-- **Language**: TypeScript
+### Configuration
 
-### E2E Test Coverage
+| Setting | Value |
+|---------|-------|
+| Framework | Cypress 15.10.0 |
+| Tests | `client/cypress/e2e/` |
+| Config | `client/cypress.config.ts` |
+| Language | TypeScript |
 
-**E2E Tests** (9 Cypress tests)
+### Backend Proxy
 
-**Login E2E**
-- Load login page
-- Display login form
-- Show error messages for invalid credentials
-- Navigate to registration
-- Clear form on page load
-
-**Registration E2E**
-- Load registration page
-- Display registration form
-- Show validation errors
-- Navigate to login
-- Clear form on page load
-
-**Homepage E2E**
-- Load homepage
-- Display page title
-- Show user profile section
-- Display quick action buttons
-- Navigate to different sections
-
-**Projects E2E**
-- Load projects listing page
-- Display projects list
-- Show project cards with details
-- Navigate to project creation
-- Filter/search projects
-
-**Project Details E2E**
-- Load individual project page
-- Display project information
-- Show team members
-- Navigate to tasks
-- Edit project details
-
-**Tasks E2E**
-- Load tasks page
-- Display task list
-- Filter tasks by status
-- Create new task
-- Navigate to task details
-
-**Task Details E2E**
-- Load individual task page
-- Display task information
-- Show assigned users
-- Edit task details
-- Add comments
-
-**Team E2E**
-- Load team collaboration page
-- Display team members
-- Show member roles
-- Invite new members
-- Manage member permissions
-
-**Messages E2E**
-- Load messages page
-- Display messaging interface
-- Show conversations list
-- Send and receive messages
-- Create direct chats
-
-### Running E2E Tests
-
-```bash
-# Start the development server first (in another terminal)
-npm run dev
-
-# Then run E2E tests from client directory
-cd client
-
-# Run all E2E tests
-npm run e2e
-
-# Run E2E tests in headed mode (shows browser)
-npm run e2e:headed
-
-# Run specific E2E test
-npm run e2e -- --spec cypress/e2e/messages.cy.ts
-
-# Run E2E tests in watch mode
-npm run e2e:watch
+`client/vite.config.ts`:
+```typescript
+target: process.env.VITE_DOCKER === "true" ? "http://server:5000" : "http://localhost:5000"
 ```
 
-### E2E Test Structure
-- **Sessions**: Uses Cypress sessions for efficient login/registration reuse
-- **Data Isolation**: Each test has fresh state or cached authentication
-- **Selectors**: Uses semantic selectors (role, text, data-testid)
-- **Accessibility**: Includes checks for visibility and interactivity
+| Environment | VITE_DOCKER | Backend |
+|-------------|------------|---------|
+| Local       | (not set)  | localhost:5000 |
+| Docker      | true       | server:5000 |
+| CI          | (not set)  | localhost:5000 |
+
+### E2E Tests
+
+- `login.cy.ts`
+- `register.cy.ts`
+- `homepage.cy.ts`
+- `projects.cy.ts`
+- `project.cy.ts`
+- `tasks.cy.ts`
+- `task.cy.ts`
+- `team.cy.ts`
+- `messages.cy.ts`
+
+### Running Tests
+
+**Local Development**
+```bash
+# Terminal 1
+cd server && npm run dev
+
+# Terminal 2
+cd client && npm run dev
+
+# Terminal 3
+cd client && npm run e2e
+```
+
+**Docker Compose**
+```bash
+docker-compose up
+# In another terminal
+cd client && npm run e2e
+```
+
+**GitLab CI**
+```bash
+# Manually trigger test_e2e_frontend job
+# Points: CI/CD → Pipelines → Play button
+```
+
+### Test Features
+
+- Sessions cached with `cacheAcrossSpecs: true`
+- Each test file has unique session identifier
+- URL verification before running tests
+- Form `.clear()` before `.type()`
+- Input delay: `{ delay: 50 }`
+- Timeout: 15 seconds
+
 
 ## Test Pyramid
 
 ```
                     ▲
                    /│\      E2E Tests
-                  / │ \     (9 Cypress)
-                 /  │  \    Slow, Expensive
-                /───┼───\   User-focused
+                  / │ \     (9 tests)
+                 /  │  \    
+                /───┼───\   
                /    │    \  
               ╱     │     ╲
              ╱  Integration ╲  API Integration Tests
             ╱    Tests       ╲ (76 tests)
-           ╱   (76 tests)     ╲ Medium speed
-          ╱                     ╲ Database-driven
+           ╱   (76 tests)     ╲ 
+          ╱                     ╲
          ╱─────────────┬──────────╲
         ╱            │            ╲
        ╱  Unit Tests │ Repos       ╲ Unit Tests
-      ╱   (Fast)     │ (Mocked)     ╲ (Fast)
+      ╱             │              ╲
      ╱_______________┼________________╲ 
     ▼                ▼                ▼
 ```
 
 ## Frontend Testing
 
-### Frontend Test Configuration
+### Configuration
 - **Framework**: Jest with React Testing Library
-- **Configuration**: `client/jest.config.cjs`
+- **Config**: `client/jest.config.cjs`
 - **Setup**: `client/jest.setup.js`
 
-### Frontend Test Structure
-- Unit tests for components and utilities
-- Integration tests for user interactions
+### Commands
 
-### Running Frontend Tests
 ```bash
 cd client
 
 # Run all tests
 npm test
 
-# Run tests in watch mode
+# Watch mode
 npm test -- --watch
 
-# Run with coverage report
+# Coverage
 npm test -- --coverage
 
-# Run specific test file
+# Specific file
 npm test -- LoginForm.test.tsx
 
-# Run tests matching a pattern
+# Pattern
 npm test -- --testNamePattern="should render"
 ```

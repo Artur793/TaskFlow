@@ -85,7 +85,7 @@ export class UserController {
         }
 
         try {
-            const updateData: any = { ...req.body };
+            const updateData: Record<string, unknown> = { ...req.body };
 
             if (uploadedFile) {
                 const relativeFsPath = path.relative(process.cwd(), uploadedFile.path);
