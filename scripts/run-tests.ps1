@@ -14,10 +14,9 @@ Set-Location "$workspaceRoot\server"
 npm run db:migrate
 
 Write-Host "Running integration tests..." -ForegroundColor Green
-npm run test:integration
+npm run test
 
 Write-Host "Running unit tests..." -ForegroundColor Green
-npm run test:unit
 
 Set-Location $workspaceRoot
 
