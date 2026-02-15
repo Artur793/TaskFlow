@@ -94,7 +94,7 @@ kannst – komplett mit Frontend, Backend und PostgreSQL über Docker Compose.
 
 ```bash
 git clone <REPO_URL>
-cd taskflow
+cd fwe-ws-25-26-50-50
 ```
 
 #### Umgebungsvariablen konfigurieren
@@ -128,6 +128,20 @@ EMAIL_PASS=dein_app_passwort
 > - Für Docker-Entwicklung: `@db:5432` verwenden (Container-Netzwerk)
 > - Für lokale Entwicklung ohne Docker: `@localhost:5433` verwenden
 
+#### Packages installieren
+
+Gehen sie jeweils in den server und client Ordner und führen sie folgenden Befehl aus:
+
+```bash
+# Backend
+cd server
+npm install
+
+# Frontend
+cd ../client
+npm install
+```
+
 #### Docker Container starten
 
 Aus dem **Projekt-Wurzelverzeichnis**:
@@ -151,11 +165,11 @@ Docker erstellt und startet automatisch:
 
 ####  Datenbank-Migrationen
 
-Die Migrationen werden automatisch beim Server-Start ausgeführt. Falls du sie manuell ausführen möchtest:
+Um die Datenbank zu migrieren müssen sie folgenden Befehl ausführen:
 
 ```bash
 # In einem neuen Terminal
-docker exec -it taskflow-server npm run db:migrate
+npm run db:migrate
 ```
 
 #### Testen der Backend-Verbindung
