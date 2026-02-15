@@ -186,7 +186,7 @@ describe("Comment Controller API (Integration)", () => {
 
         const projectRes = await request(app)
             .post("/projects")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "Test Project",
                 description: "Test Description",
@@ -196,7 +196,7 @@ describe("Comment Controller API (Integration)", () => {
 
         const taskRes = await request(app)
             .post("/tasks")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "Test Task",
                 description: "Test Task Description",
@@ -212,7 +212,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return empty array for task with no comments", async () => {
             const response = await request(app)
                 .get(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
         });
@@ -220,12 +220,12 @@ describe("Comment Controller API (Integration)", () => {
         it("should return comments for a task", async () => {
             const createRes = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Test comment" });
 
             const response = await request(app)
                 .get(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
         });
@@ -233,7 +233,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return 404 when task does not exist", async () => {
             const response = await request(app)
                 .get("/tasks/99999/comments")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
             expect(response.status).toBe(404);
             expect(response.body.errors).toContain("Task not found");
         });
@@ -243,7 +243,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should create a comment", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "New comment" });
 
             expect([200, 201, 500]).toContain(response.status);
@@ -252,7 +252,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return 404 when task does not exist", async () => {
             const response = await request(app)
                 .post("/tasks/99999/comments")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Comment on non-existent task" });
 
             expect(response.status).toBe(404);
@@ -261,7 +261,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should handle validation errors", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "" });
 
             expect([400, 500]).toContain(response.status);
@@ -303,7 +303,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should update comment content", async () => {
             const response = await request(app)
                 .patch(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Updated comment" });
 
             expect([200, 201, 400, 404, 500]).toContain(response.status);
@@ -320,7 +320,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return 404 for non-existent comment", async () => {
             const response = await request(app)
                 .patch("/comments/99999")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Updated" });
 
             expect(response.status).toBe(404);
@@ -329,7 +329,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return 403 when user is not the author", async () => {
             const response = await request(app)
                 .patch(`/comments/${commentId}`)  
-                .set("Authorization", `Bearer ${anotherUserToken}`)
+                .set("Authorization", `${anotherUserToken}`)
                 .send({ content: "Updated by someone else" });
 
             expect([403, 404]).toContain(response.status);
@@ -371,7 +371,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should delete a comment", async () => {
             const response = await request(app)
                 .delete(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect([204, 404]).toContain(response.status);
         });
@@ -384,7 +384,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return 404 for non-existent comment", async () => {
             const response = await request(app)
                 .delete("/comments/99999")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });
@@ -392,7 +392,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return 403 when user is not the author", async () => {
             const response = await request(app)
                 .delete(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${anotherUserToken}`);
+                .set("Authorization", `${anotherUserToken}`);
 
             expect([403, 404]).toContain(response.status);
         });
@@ -445,7 +445,7 @@ describe("Comment Controller API (Integration)", () => {
             // This tests the branch where the task is looked up after creating the reply
             const response = await request(app)
                 .post(`/comments/${commentId}/replies`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Reply with auth", authorUserId: userId });
 
             expect([201, 404, 500, 400]).toContain(response.status);
@@ -461,7 +461,7 @@ describe("Comment Controller API (Integration)", () => {
             // Create a comment as the first user
             const commentRes = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Original comment" });
 
             if (commentRes.body?.id) {
@@ -489,7 +489,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should prevent non-author from updating comment", async () => {
             const response = await request(app)
                 .patch(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${secondUserToken}`)
+                .set("Authorization", `${secondUserToken}`)
                 .send({ content: "Hack attempt" });
 
             expect([403, 404]).toContain(response.status);
@@ -498,7 +498,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should prevent non-author from deleting comment", async () => {
             const response = await request(app)
                 .delete(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${secondUserToken}`);
+                .set("Authorization", `${secondUserToken}`);
 
             expect([403, 404]).toContain(response.status);
         });
@@ -507,13 +507,13 @@ describe("Comment Controller API (Integration)", () => {
             // First delete the comment
             const deleteRes = await request(app)
                 .delete(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             // Then try to update it (should fail)
             if (deleteRes.status === 204) {
                 const updateRes = await request(app)
                     .patch(`/comments/${commentId}`)
-                    .set("Authorization", `Bearer ${authToken}`)
+                    .set("Authorization", `${authToken}`)
                     .send({ content: "Update after delete" });
 
                 expect(updateRes.status).toBe(404);
@@ -523,7 +523,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should require owner to update own comment", async () => {
             const response = await request(app)
                 .patch(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Updated by owner" });
 
             expect([200, 201, 400, 404, 500]).toContain(response.status);
@@ -532,7 +532,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should require owner to delete own comment", async () => {
             const response = await request(app)
                 .delete(`/comments/${commentId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect([204, 404, 500]).toContain(response.status);
         });
@@ -544,7 +544,7 @@ describe("Comment Controller API (Integration)", () => {
             
             const response = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: longContent });
 
             expect([200, 201, 400, 500]).toContain(response.status);
@@ -553,7 +553,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should handle comment with special characters", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Test with <script>alert('XSS')</script>" });
 
             expect([200, 201, 400, 500]).toContain(response.status);
@@ -562,7 +562,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should handle comment with unicode characters", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Comment with emoji 🚀 and accents: é à ñ" });
 
             expect([200, 201, 400, 500]).toContain(response.status);
@@ -571,7 +571,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should handle comment with newlines and formatting", async () => {
             const response = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Line 1\nLine 2\n\nLine 4\t\tTabbed" });
 
             expect([200, 201, 400, 500]).toContain(response.status);
@@ -582,7 +582,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should return empty array or error for non-existent task", async () => {
             const response = await request(app)
                 .get("/tasks/999999/comments")
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });
@@ -591,7 +591,7 @@ describe("Comment Controller API (Integration)", () => {
             // Just verify we can query comments endpoint
             const response = await request(app)
                 .get(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -604,7 +604,7 @@ describe("Comment Controller API (Integration)", () => {
         beforeEach(async () => {
             const commentRes = await request(app)
                 .post(`/tasks/${taskId}/comments`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Parent comment for replies" });
 
             if (commentRes.body?.id) {
@@ -618,7 +618,7 @@ describe("Comment Controller API (Integration)", () => {
             if (parentCommentId !== 99999) {
                 const response = await request(app)
                     .post(`/comments/${parentCommentId}/replies`)
-                    .set("Authorization", `Bearer ${authToken}`)
+                    .set("Authorization", `${authToken}`)
                     .send({ content: "This is a reply" });
 
                 expect([200, 201, 400, 500]).toContain(response.status);
@@ -628,7 +628,7 @@ describe("Comment Controller API (Integration)", () => {
         it("should reject reply to non-existent parent", async () => {
             const response = await request(app)
                 .post("/comments/999999/replies")
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ content: "Reply to nothing" });
 
             expect([404, 400, 500]).toContain(response.status);
@@ -638,7 +638,7 @@ describe("Comment Controller API (Integration)", () => {
             if (parentCommentId !== 99999) {
                 const replyRes = await request(app)
                     .post(`/comments/${parentCommentId}/replies`)
-                    .set("Authorization", `Bearer ${authToken}`)
+                    .set("Authorization", `${authToken}`)
                     .send({ content: "Structured reply" });
 
                 // Check if reply has proper structure

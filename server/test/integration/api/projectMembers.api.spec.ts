@@ -193,7 +193,7 @@ describe("Project Members Controller API (Integration)", () => {
 
         const projectRes = await request(app)
             .post("/projects")
-            .set("Authorization", `Bearer ${authToken}`)
+            .set("Authorization", `${authToken}`)
             .send({
                 title: "Members Test Project",
                 description: "Test Description",
@@ -207,7 +207,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should return array of members", async () => {
             const response = await request(app)
                 .get(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -217,7 +217,7 @@ describe("Project Members Controller API (Integration)", () => {
             // Add a member first
             const addResponse = await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: memberId });
 
             expect(addResponse.status).toBe(201);
@@ -225,7 +225,7 @@ describe("Project Members Controller API (Integration)", () => {
             // Then get members
             const getResponse = await request(app)
                 .get(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(getResponse.status).toBe(200);
             expect(Array.isArray(getResponse.body)).toBe(true);
@@ -242,7 +242,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should reject invalid projectId", async () => {
             const response = await request(app)
                 .get(`/projects/nan/members`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(400);
             expect(response.body).toHaveProperty("errors");
@@ -253,7 +253,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should return isMember: false for non-member", async () => {
             const response = await request(app)
                 .get(`/projects/${projectId}/members/${memberId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body).toHaveProperty("isMember", false);
@@ -263,13 +263,13 @@ describe("Project Members Controller API (Integration)", () => {
             // Add member first
             await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: memberId });
 
             // Check membership
             const response = await request(app)
                 .get(`/projects/${projectId}/members/${memberId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(200);
             expect(response.body).toHaveProperty("isMember", true);
@@ -283,7 +283,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should reject invalid IDs", async () => {
             const response = await request(app)
                 .get(`/projects/nan/members/${memberId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(400);
         });
@@ -293,7 +293,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should add member successfully when owner", async () => {
             const response = await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: memberId });
 
             expect(response.status).toBe(201);
@@ -320,7 +320,7 @@ describe("Project Members Controller API (Integration)", () => {
             // Try to add member to project owned by different user
             const response = await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${otherToken}`)
+                .set("Authorization", `${otherToken}`)
                 .send({ userId: memberId });
 
             expect(response.status).toBe(403);
@@ -338,7 +338,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should reject missing userId", async () => {
             const response = await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({});
 
             expect(response.status).toBe(400);
@@ -347,7 +347,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should reject non-existent project", async () => {
             const response = await request(app)
                 .post(`/projects/99999/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: memberId });
 
             expect(response.status).toBe(404);
@@ -366,7 +366,7 @@ describe("Project Members Controller API (Integration)", () => {
             // Add member first
             const firstRes = await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId });
 
             expect([201, 409]).toContain(firstRes.status);
@@ -374,7 +374,7 @@ describe("Project Members Controller API (Integration)", () => {
             // Try to add same member again
             const secondRes = await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId });
 
             // Accept either success or conflict/error
@@ -400,21 +400,21 @@ describe("Project Members Controller API (Integration)", () => {
             // Add them as a project member
             await request(app)
                 .post(`/projects/${projectId}/members`)
-                .set("Authorization", `Bearer ${authToken}`)
+                .set("Authorization", `${authToken}`)
                 .send({ userId: memberToRemove });
         });
 
         it("should owner remove member successfully", async () => {
             const response = await request(app)
                 .delete(`/projects/${projectId}/members/${memberToRemove}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(204);
 
             // Verify member is removed
             const checkRes = await request(app)
                 .get(`/projects/${projectId}/members/${memberToRemove}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(checkRes.status).toBe(200);
             expect(checkRes.body.isMember).toBe(false);
@@ -430,7 +430,7 @@ describe("Project Members Controller API (Integration)", () => {
 
             const response = await request(app)
                 .delete(`/projects/${projectId}/members/${memberToRemove}`)
-                .set("Authorization", `Bearer ${memberToken}`);
+                .set("Authorization", `${memberToken}`);
 
             expect(response.status).toBe(204);
         });
@@ -443,7 +443,7 @@ describe("Project Members Controller API (Integration)", () => {
         it("should reject non-existent project", async () => {
             const response = await request(app)
                 .delete(`/projects/99999/members/${memberId}`)
-                .set("Authorization", `Bearer ${authToken}`);
+                .set("Authorization", `${authToken}`);
 
             expect(response.status).toBe(404);
         });

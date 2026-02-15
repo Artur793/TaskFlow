@@ -216,7 +216,7 @@ describe("Notification API (Integration)", () => {
         it("should return empty array when no notifications exist", async () => {
             const res = await request(app)
                 .get("/notifications")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
@@ -242,7 +242,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .get("/notifications?days=7")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
@@ -253,7 +253,7 @@ describe("Notification API (Integration)", () => {
         it("should handle invalid days parameter (non-numeric)", async () => {
             const res = await request(app)
                 .get("/notifications?days=invalid")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
@@ -269,7 +269,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .get("/notifications?days=30")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(Array.isArray(res.body)).toBe(true);
@@ -286,7 +286,7 @@ describe("Notification API (Integration)", () => {
         it("should return 0 when no unread notifications", async () => {
             const res = await request(app)
                 .get("/notifications/unread-count")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body.unreadCount).toBe(0);
@@ -307,7 +307,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .get("/notifications/unread-count")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body.unreadCount).toBe(2);
@@ -327,7 +327,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .get("/notifications/unread-count")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body.unreadCount).toBe(1);
@@ -352,7 +352,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .patch(`/notifications/${notificationId}/read`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body.isRead).toBe(true);
@@ -377,7 +377,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .patch(`/notifications/${notificationId}/read-all-entity`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body).toHaveProperty("updated");
@@ -405,7 +405,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .patch("/notifications/read-all")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body.success).toBe(true);
@@ -437,7 +437,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .delete(`/notifications/${notificationId}`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(204);
 
@@ -468,7 +468,7 @@ describe("Notification API (Integration)", () => {
 
             const res = await request(app)
                 .delete("/notifications")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(204);
 
@@ -491,7 +491,7 @@ describe("Notification API (Integration)", () => {
         it("should return user notification preferences", async () => {
             const res = await request(app)
                 .get("/user-notification-preferences")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body).toHaveProperty("userId");
@@ -503,7 +503,7 @@ describe("Notification API (Integration)", () => {
             // User 1 doesn't have preferences yet
             const res = await request(app)
                 .get("/user-notification-preferences")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(res.status).toBe(200);
             expect(res.body.userId).toBe(userId1);
@@ -521,11 +521,11 @@ describe("Notification API (Integration)", () => {
             // First get/create the preferences
             await request(app)
                 .get("/user-notification-preferences")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             const res = await request(app)
                 .patch("/user-notification-preferences")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     emailNotificationsEnabled: false,
                     allNotificationsEnabled: true,
@@ -540,11 +540,11 @@ describe("Notification API (Integration)", () => {
             // First get/create the preferences
             await request(app)
                 .get("/user-notification-preferences")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             const res = await request(app)
                 .patch("/user-notification-preferences")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     emailNotificationsEnabled: false,
                 });
@@ -566,7 +566,7 @@ describe("Notification API (Integration)", () => {
         it("should toggle all notifications on", async () => {
             const res = await request(app)
                 .patch("/user-notification-preferences/toggle-all")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({ enabled: true });
 
             expect(res.status).toBe(200);
@@ -576,7 +576,7 @@ describe("Notification API (Integration)", () => {
         it("should toggle all notifications off", async () => {
             const res = await request(app)
                 .patch("/user-notification-preferences/toggle-all")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({ enabled: false });
 
             expect(res.status).toBe(200);
@@ -596,7 +596,7 @@ describe("Notification API (Integration)", () => {
         it("should toggle email notifications on", async () => {
             const res = await request(app)
                 .patch("/user-notification-preferences/toggle-email")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({ enabled: true });
 
             expect(res.status).toBe(200);
@@ -606,7 +606,7 @@ describe("Notification API (Integration)", () => {
         it("should toggle email notifications off", async () => {
             const res = await request(app)
                 .patch("/user-notification-preferences/toggle-email")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({ enabled: false });
 
             expect(res.status).toBe(200);

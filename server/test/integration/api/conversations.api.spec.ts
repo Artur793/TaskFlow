@@ -236,7 +236,7 @@ describe("Conversations API (Integration)", () => {
         it("should create a direct conversation successfully", async () => {
             const response = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -257,7 +257,7 @@ describe("Conversations API (Integration)", () => {
         it("should reject if user tries to chat with themselves", async () => {
             const response = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId1,
                 });
@@ -270,7 +270,7 @@ describe("Conversations API (Integration)", () => {
             // Create first direct chat
             const response1 = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -281,7 +281,7 @@ describe("Conversations API (Integration)", () => {
             // Try to create the same chat again
             const response2 = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -294,7 +294,7 @@ describe("Conversations API (Integration)", () => {
         it("should reject with invalid target user ID", async () => {
             const response = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: 99999,
                 });
@@ -308,7 +308,7 @@ describe("Conversations API (Integration)", () => {
         it("should create a group conversation successfully", async () => {
             const response = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Test Group",
                     participantIds: [userId2, userId3],
@@ -332,7 +332,7 @@ describe("Conversations API (Integration)", () => {
         it("should automatically include creator as a participant", async () => {
             const response = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Test Group",
                     participantIds: [userId2],
@@ -343,7 +343,7 @@ describe("Conversations API (Integration)", () => {
             // Verify creator is in the group
             const conversationsResponse = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             const group = conversationsResponse.body.find((c: any) => c.id === response.body.id);
             expect(group).toBeDefined();
@@ -353,7 +353,7 @@ describe("Conversations API (Integration)", () => {
         it("should include multiple participants", async () => {
             const response = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Multi-User Group",
                     participantIds: [userId2, userId3],
@@ -364,7 +364,7 @@ describe("Conversations API (Integration)", () => {
             // Verify all participants are in the group
             const conversationsResponse = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             const group = conversationsResponse.body.find((c: any) => c.id === response.body.id);
             expect(group.participants.length).toBe(3); // creator + 2 others
@@ -373,7 +373,7 @@ describe("Conversations API (Integration)", () => {
         it("should reject group with missing name", async () => {
             const response = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     participantIds: [userId2],
                 });
@@ -384,7 +384,7 @@ describe("Conversations API (Integration)", () => {
         it("should reject group with empty participant list", async () => {
             const response = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Empty Group",
                     participantIds: [],
@@ -400,7 +400,7 @@ describe("Conversations API (Integration)", () => {
         it("should return empty list for new user", async () => {
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(Array.isArray(response.body)).toBe(true);
@@ -417,14 +417,14 @@ describe("Conversations API (Integration)", () => {
             // Create a direct conversation
             await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
 
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body.length).toBe(1);
@@ -435,7 +435,7 @@ describe("Conversations API (Integration)", () => {
             // Create a group conversation
             await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Test Group",
                     participantIds: [userId2],
@@ -443,7 +443,7 @@ describe("Conversations API (Integration)", () => {
 
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body.length).toBe(1);
@@ -455,14 +455,14 @@ describe("Conversations API (Integration)", () => {
             // Create a direct conversation
             const convResponse = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
 
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             const directChat = response.body.find((c: any) => c.type === "DIRECT");
@@ -473,14 +473,14 @@ describe("Conversations API (Integration)", () => {
             // Create a direct conversation
             await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
 
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body[0].participants).toBeDefined();
@@ -492,7 +492,7 @@ describe("Conversations API (Integration)", () => {
             // Create a direct conversation
             const convResponse = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -500,7 +500,7 @@ describe("Conversations API (Integration)", () => {
             // Send a message
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: convResponse.body.id,
                     content: "Test message",
@@ -508,7 +508,7 @@ describe("Conversations API (Integration)", () => {
 
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body[0].lastMessage).toBeDefined();
@@ -519,7 +519,7 @@ describe("Conversations API (Integration)", () => {
             // User1 creates a conversation with User2
             await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -527,7 +527,7 @@ describe("Conversations API (Integration)", () => {
             // User3 should not see this conversation
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken3}`);
+                .set("Authorization", `${authToken3}`);
 
             expect(response.status).toBe(200);
             expect(response.body.length).toBe(0);
@@ -539,7 +539,7 @@ describe("Conversations API (Integration)", () => {
             // Create a group conversation
             const convResponse = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Old Group Name",
                     participantIds: [userId2],
@@ -549,7 +549,7 @@ describe("Conversations API (Integration)", () => {
 
             const response = await request(app)
                 .patch(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "New Group Name",
                 });
@@ -572,7 +572,7 @@ describe("Conversations API (Integration)", () => {
             // Create a group conversation between User1 and User2
             const convResponse = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Private Group",
                     participantIds: [userId2],
@@ -583,7 +583,7 @@ describe("Conversations API (Integration)", () => {
             // User3 tries to update it
             const response = await request(app)
                 .patch(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken3}`)
+                .set("Authorization", `${authToken3}`)
                 .send({
                     name: "Hacked Name",
                 });
@@ -595,7 +595,7 @@ describe("Conversations API (Integration)", () => {
             // Create a direct conversation
             const convResponse = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -604,7 +604,7 @@ describe("Conversations API (Integration)", () => {
 
             const response = await request(app)
                 .patch(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "New Name",
                 });
@@ -615,7 +615,7 @@ describe("Conversations API (Integration)", () => {
         it("should reject if conversation not found", async () => {
             const response = await request(app)
                 .patch("/conversations/99999")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "New Name",
                 });
@@ -627,7 +627,7 @@ describe("Conversations API (Integration)", () => {
             // Create a group conversation
             const convResponse = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Shared Group",
                     participantIds: [userId2, userId3],
@@ -638,7 +638,7 @@ describe("Conversations API (Integration)", () => {
             // User2 updates the name
             const response = await request(app)
                 .patch(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken2}`)
+                .set("Authorization", `${authToken2}`)
                 .send({
                     name: "Updated by User2",
                 });
@@ -653,7 +653,7 @@ describe("Conversations API (Integration)", () => {
             // Create a conversation
             const convResponse = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -662,14 +662,14 @@ describe("Conversations API (Integration)", () => {
 
             const response = await request(app)
                 .delete(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(204);
 
             // Verify conversation is deleted
             const getResponse = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(getResponse.body.length).toBe(0);
         });
@@ -684,7 +684,7 @@ describe("Conversations API (Integration)", () => {
             // Create a conversation between User1 and User2
             const convResponse = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -694,7 +694,7 @@ describe("Conversations API (Integration)", () => {
             // User3 tries to delete it
             const response = await request(app)
                 .delete(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken3}`);
+                .set("Authorization", `${authToken3}`);
 
             expect(response.status).toBe(403);
         });
@@ -702,7 +702,7 @@ describe("Conversations API (Integration)", () => {
         it("should reject if conversation not found", async () => {
             const response = await request(app)
                 .delete("/conversations/99999")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(404);
         });
@@ -711,7 +711,7 @@ describe("Conversations API (Integration)", () => {
             // Create a conversation
             const convResponse = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
@@ -721,7 +721,7 @@ describe("Conversations API (Integration)", () => {
             // Add a message
             await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Test message",
@@ -730,14 +730,14 @@ describe("Conversations API (Integration)", () => {
             // Delete conversation
             const deleteResponse = await request(app)
                 .delete(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(deleteResponse.status).toBe(204);
 
             // Try to get messages from deleted conversation
             const messageResponse = await request(app)
                 .get(`/conversations/${conversationId}/messages`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             // Should return 403 or 404 since user is no longer a participant
             expect(messageResponse.status).toBeGreaterThanOrEqual(400);
@@ -747,7 +747,7 @@ describe("Conversations API (Integration)", () => {
             // Create a group conversation
             const convResponse = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Test Group",
                     participantIds: [userId2],
@@ -758,7 +758,7 @@ describe("Conversations API (Integration)", () => {
             // User2 deletes the conversation
             const response = await request(app)
                 .delete(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken2}`);
+                .set("Authorization", `${authToken2}`);
 
             expect(response.status).toBe(204);
         });
@@ -769,7 +769,7 @@ describe("Conversations API (Integration)", () => {
             // 1. Create a group conversation
             const createResponse = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Project Discussion",
                     participantIds: [userId2, userId3],
@@ -781,7 +781,7 @@ describe("Conversations API (Integration)", () => {
             // 2. Get conversations
             const getConvResponse = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(getConvResponse.status).toBe(200);
             expect(getConvResponse.body.length).toBe(1);
@@ -789,7 +789,7 @@ describe("Conversations API (Integration)", () => {
             // 3. Send messages
             const msgResponse = await request(app)
                 .post("/messages")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     conversationId: conversationId,
                     content: "Let's discuss the project",
@@ -800,7 +800,7 @@ describe("Conversations API (Integration)", () => {
             // 4. Update conversation name
             const updateResponse = await request(app)
                 .patch(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken2}`)
+                .set("Authorization", `${authToken2}`)
                 .send({
                     name: "Final Project Discussion",
                 });
@@ -810,14 +810,14 @@ describe("Conversations API (Integration)", () => {
             // 5. Delete conversation
             const deleteResponse = await request(app)
                 .delete(`/conversations/${conversationId}`)
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(deleteResponse.status).toBe(204);
 
             // 6. Verify deletion
             const finalGetResponse = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(finalGetResponse.body.length).toBe(0);
         });
@@ -826,14 +826,14 @@ describe("Conversations API (Integration)", () => {
             // User1 creates multiple conversations
             const directConv = await request(app)
                 .post("/conversations/direct")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     targetUserId: userId2,
                 });
 
             const groupConv = await request(app)
                 .post("/conversations/group")
-                .set("Authorization", `Bearer ${authToken1}`)
+                .set("Authorization", `${authToken1}`)
                 .send({
                     name: "Team Group",
                     participantIds: [userId2, userId3],
@@ -841,7 +841,7 @@ describe("Conversations API (Integration)", () => {
 
             const response = await request(app)
                 .get("/conversations")
-                .set("Authorization", `Bearer ${authToken1}`);
+                .set("Authorization", `${authToken1}`);
 
             expect(response.status).toBe(200);
             expect(response.body.length).toBe(2);
