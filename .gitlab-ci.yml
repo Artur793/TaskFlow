@@ -44,14 +44,12 @@ lint_frontend:
   script:
     - cd client
     - npm run lint
-    - npm run format
 
 lint_backend:
   stage: lint
   script:
     - cd server
     - npm run lint
-    - npm run format
 
 run_migration:
   stage: migrate
